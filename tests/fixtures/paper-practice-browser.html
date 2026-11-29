@@ -24,7 +24,7 @@
   ok($('epDiagnostic').textContent.includes(q.diagnostic.prompt),'New question-specific diagnostic, not legacy form');
   click('epHint');ok($('epSupport').textContent.includes(q.hints[0]),'Specific first hint');ok(data.draft.helped,'Hint records support');
   click('epHint');ok($('epSupport').textContent.includes(q.hints[1]),'Specific second hint');input('epAnswer',q.answerLabel);click('epCheckAnswer');ok(!data.attempts.at(-1).independent,'Correction/help never gets independent credit');
-  const backed=w.MochiReviewDownload.make();ok(backed.entrance.attempts.at(-1).rev===3&&backed.entrance.attempts.at(-1).helped,'Backup preserves revision and support');
+  const backed=w.MochiReviewDownload.make();ok(backed.entrance.attempts.at(-1).rev===E.REV&&backed.entrance.attempts.at(-1).helped,'Backup preserves revision and support');
   // Old saved work is still regenerated at the recorded revision, not silently replaced.
   w.MochiTodayUI.open();w.eval('S.entrance=MochiEntrance.fresh()');data=E.init(w.eval('S'));E.startPractice(data,'volume',{phase:'redo',form:2,rev:2,seed:713});UI.open('practice','volume');ok(d.querySelector('.ep-question-text').textContent===E.B.make('volume',2,713,2).text,'Historical question unchanged');
   // All diagram kinds render without overflow at narrow phone width; no WebGL is needed for these SVGs.

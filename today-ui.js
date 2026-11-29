@@ -87,7 +87,7 @@ function runTask(t){
  else {
   if(d?.draft&&d.attempts.find(a=>a.id===d.draft.id)?.correct)E.finishPractice(d);
   // A same-type microcycle step (v7.10) starts its exact problem type and support level here.
-  if(t.target&&d&&!d.draft&&E.startPractice(d,t.unit,{phase:t.phase,form:t.target.form,structure:t.target.structure||'',targeted:true,scaffold:t.scaffold||'',modelled:!!t.modelled}))ui.open('practice',t.unit);
+  if(t.target){if(!d||d.draft||!E.startPractice(d,t.unit,{phase:t.phase,form:t.target.form,structure:t.target.structure||'',targeted:true,scaffold:t.scaffold||'',modelled:!!t.modelled}))return;ui.open('practice',t.unit);}
   else ui.practice(t.unit,t.kind==='recall'?'recall':t.phase);
  }
  root.MochiNightlyPlan?.bind(t,ui.view(),S[stateKey(t.subject)]?.draft);

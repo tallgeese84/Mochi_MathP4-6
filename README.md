@@ -1,5 +1,7 @@
 # Mochi · Euna’s maths and science studio
 
+**v7.14.0 (29 November 2026).** Circle practice distinguishes an omitted π from a boundary error; lever practice links the diagram to a balance equation. Grown-ups can see supported, fresh independent and week-later answers for each target. The [nightly focus guide](docs/FOCUS_SKILLS.md) describes how to select these skills with the existing family relay.
+
 **v7.13.0 (21 November 2026).** Agreed learning goals now have a finish, explain and check step alongside the daily clock. A separate four-week family reward trial offers Maths 2 points, Science 2 points and return-and-remember 1 point per day, at US$0.20 per point. Grown-ups review the evidence and record weekly cash payments. Existing mastery, coins and Cat Points keep their own rules. See [Learning goals and family reward points](docs/LEARNING_GOALS_V713.md).
 
 **v7.12.0 (20 November 2026).** AMC 8 preparation: three new contest topics (right triangles and square roots, probability, coordinates and negative numbers) and timed contest sprints of 25 original multiple-choice questions in 40 minutes, with a review by topic. See `docs/CONTEST_PREP_V712.md`.

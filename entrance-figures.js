@@ -34,6 +34,8 @@ function diagram(spec,id='figure',help=false){
  }else if(spec.kind==='overlap'){
   const sx=spec.a-spec.ox,sy=spec.a-spec.oy,max=Math.max(spec.a,sx+spec.b,sy+spec.b),s=210/max,x=110,y=42;
   out=rect(x,y,s*spec.a,s*spec.a)+rect(x+s*sx,y+s*sy,s*spec.b,s*spec.b)+rect(x+s*sx,y+s*sy,s*spec.ox,s*spec.oy,`fill="${hatch}"`)+text(x-35,y+s*spec.a/2,`${spec.a} cm`)+text(x+s*(sx+spec.b)+37,y+s*(sy+spec.b/2),`${spec.b} cm`)+text(240,287,`Overlap: ${spec.ox} cm × ${spec.oy} cm`);
+ }else if(spec.kind==='halfOutline'){
+  alt='Semicircle with radius '+spec.radius+' cm.';out='<path d="M70 202 A160 160 0 0 1 390 202 Z"/>'+line([230,202],[230,42],'stroke-dasharray="5 4"')+text(280,132,spec.radius+' cm');
  }else if(spec.kind==='semicircles'){
   const sum=spec.ds.reduce((a,b)=>a+b,0),scale=350/sum;let x=65;out=line([65,200],[415,200]);spec.ds.forEach(d=>{const w=d*scale;out+=`<path d="M${n(x)} 200 A${n(w/2)} ${n(w/2)} 0 0 1 ${n(x+w)} 200"/>`+text(x+w/2,230,`${d} cm`);x+=w;});out+=text(240,282,'Only the semicircular arcs are counted.');
  }else if(spec.kind==='circleSquare'){

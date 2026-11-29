@@ -1,8 +1,8 @@
 {
  "student": "Euna",
  "subject": "maths",
- "bankRevision": 3,
- "note": "Optional nightly-plan fields: practice steps may add \"form\" (1 or 2) and, with form 2, one \"structure\" below. Omit both to let the app choose the type from her latest miss.",
+ "bankRevision": 4,
+ "note": "Optional nightly-plan fields: practice steps may add \"form\" (1 or 2) and, with form 2, a pb3 \"structure\" below. The focus: identifiers are app-local; select these via the documented relay focus sentence. Omit both to let the app choose the type from her latest miss.",
  "units": [
   {
    "unit": "relationships",
@@ -222,7 +222,12 @@
    "forms": {
     "1": [
      {
+      "structure": "focus:arc",
       "sample": "Three semicircular arcs have diameters 10, 4, 8 cm respectively. Find their total curved length, excluding the straight diameter segments. Give the answer in terms of π."
+     },
+     {
+      "structure": "focus:perimeter",
+      "sample": "A semicircular garden has radius 5 cm on a scale drawing. How long is its entire outline on the drawing? Give the exact length in terms of π."
      }
     ],
     "2": [

@@ -43,5 +43,17 @@ const w=dom.window,delay=ms=>new Promise(r=>setTimeout(r,ms));
  check('ep',M,md);w.MochiPlanUI.pause();const minutes=w.MochiPlanner.minutes(state.planner,'maths'),end=Date.now()-10000;state.planner.sessions.push({id:'synthetic-completed-time',subject:'maths',day:w.MochiPlanner.localDay(),start:end-minutes*60000,end});
  click('epNextPractice');assert.equal(w.document.getElementById('learningGoalDialog').open,true,'time boundary asks for an explained finish');w.document.getElementById('lgExplanation').value='I found the whole before finding the requested percentage.';w.document.getElementById('lgCheck').value='I substituted the result and checked that the percentage matched.';click('lgSaveFinish');assert.equal(w.MochiTodayUI.visible(),true,'finished goal returns home');assert.equal(md.draft,null,'deliberately finished answer is in history; no extra compulsory question');assert.equal(r.progress.maths.index,1,'recorded answer settled without completing remaining steps');assert.equal(state.learningGoals.goals[day+':maths'].draftId,md.attempts.at(-1).id,'lesson goal binds the actual routed practice, even when nightly focus changes unit');assert.equal(JSON.stringify(state.planner.schedule),schedule);assert.equal(w.MochiTodayUI.routeNightly('science'),false,'free choice is not intercepted');assert.deepEqual(errors,[]);
  console.log('Full-page routing: saved set and lesson -> focus -> guided + application + transfer; provenance, time limit and history preserved.');
+ // Free practice on the real screens: a first miss offers teaching; the next blank diagram/plank does not.
+ for(const [sub,eng,ui,pre,key] of [['maths',M,w.MochiEntranceUI,'ep','perimeter'],['science',E,w.MochiSciencePathUI,'sp','mass']]){
+  const t=w.MochiFocusSkills.targets.find(x=>x.key===key),d=eng.fresh();state[sub==='maths'?'entrance':'sciencePath']=d;
+  eng.startPractice(d,t.unit,{phase:'apply',form:t.form,structure:'focus:'+key,targeted:true});const q=eng.question(d.draft);ui.open('practice',t.unit);
+  const input=w.document.getElementById(pre+'Answer');input.value='99999';click(pre+'CheckAnswer');assert.equal(d.draft.helped,true);assert.equal(d.attempts.at(-1).responses[0].answer,'99999');
+  if(sub==='maths'){const trace=w.document.querySelector('.focus-trace');assert(trace);trace.querySelector('[data-trace="arc"]').click();trace.querySelector('[data-trace="line"]').click();assert.match(trace.textContent,/both edges/);}
+  else assert.match(w.document.querySelector('#viewSciencePath .ep-scaffold')?.textContent||w.document.getElementById(pre+'Answer').closest('article').textContent,/□ ×/);
+  check(pre,eng,d);assert.equal(d.attempts.at(-1).independent,false);click(pre+'FocusFresh');const next=eng.question(d.draft);assert.notEqual(next.fingerprint,q.fingerprint);assert.equal(w.MochiFocusSkills.skill(next),key);assert.equal(d.draft.helped,false);assert.equal(w.document.getElementById(pre+'Answer').value,'');assert(!w.document.getElementById(pre+'Answer').closest('article').querySelector('.focus-trace,.ep-scaffold'));
+  check(pre,eng,d);assert(d.attempts.at(-1).independent);
+  const panel=w.document.getElementById(sub==='maths'?'entranceParent':'sciencePathParent');panel.open=true;panel.ontoggle();assert.match(panel.textContent,/Fresh, solved alone: 1/);assert.match(panel.textContent,/99999/);ui.leave();
+ }
+ assert.deepEqual(errors,[]);
  dom.window.close();
 })().catch(e=>{console.error(e);dom.window.close();process.exitCode=1;});

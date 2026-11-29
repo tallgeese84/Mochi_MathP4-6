@@ -31,3 +31,5 @@
 .ep-scaffold .ep-question-text{font-size:18px}
 .ep-scaffold-next{font-weight:700;color:#7a4314;list-style:'✏️ '}
 @media (max-width:600px){.ep-scaffold{padding:16px}}
+
+.focus-trace svg{display:block;width:min(100%,230px);margin:0 auto}.focus-trace path{fill:none;stroke:currentColor;stroke-width:3}.focus-trace path.traced{stroke:#185b93;stroke-width:7;stroke-dasharray:9 3}.focus-trace button{margin:.25rem;min-height:44px}.focus-week article{border-top:1px solid #aaa5;padding:.45rem 0}.focus-week article p{margin:.35rem 0}

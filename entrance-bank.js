@@ -85,7 +85,7 @@ function rev2Bounds3(r,pick){
 }
 /* Revisions keep history stable: an attempt or paper stores the revision it was generated with, and
    every change to an existing template is gated on rev>=n so older attempts regenerate unchanged. */
-const REV=3;
+const REV=4;
 const moduleOf=u=>{if(!u.module)return root.MochiDSAExtension||(typeof require==='function'?require('./dsa-extension.js'):null);const key='MochiDSA_'+u.module;return root[key]||(typeof require==='function'?require('./dsa-'+u.module+'.js'):null);};
 function make(unit,form,seed,rev=REV){
  const u=D.units.find(x=>x.id===unit);if(!u||!Number.isInteger(form)||form<0||form>3||!Number.isSafeInteger(seed)||seed<0||seed>4294967295)throw Error('Invalid question identity');
@@ -154,7 +154,9 @@ function make(unit,form,seed,rev=REV){
   if(form===3){const a=r(8,13),b=r(6,10),ox=r(2,4),oy=r(2,4);out(`Two squares have sides ${a} cm and ${b} cm. Their overlapping region is a rectangle ${ox} cm by ${oy} cm, as shown. What is the total area covered by the two squares?`,a*a+b*b-ox*oy,[`Sum of square areas = ${a*a} + ${b*b} = ${a*a+b*b}.`,`The overlap, ${ox*oy} cm², has been counted twice.`,`Covered area = ${a*a+b*b} − ${ox*oy} = ${a*a+b*b-ox*oy} cm².`],{a,b,ox,oy},{suffix:'cm²',figure:{kind:'overlap',a,b,ox,oy}});}
  }else if(unit==='circles'){
   if(form===0){const radius=r(3,12);out(`A semicircle has radius ${radius} cm. Find its full perimeter, including the straight edge. Give your answer in terms of π.`,{a:2*radius,b:radius},[`The curved part is half of 2πr, or ${radius}π cm.`,`The straight diameter is ${2*radius} cm.`,`Perimeter = ${2*radius} + ${radius}π cm.`],{radius},{suffix:'cm',answerLabel:`${2*radius} + ${radius}π`});}
-  if(form===1){const ds=[2*r(3,8),2*r(2,7),2*r(3,9)],b=ds.reduce((a,b)=>a+b,0)/2;out(`Three semicircular arcs have diameters ${ds.join(', ')} cm respectively. Find their total curved length, excluding the straight diameter segments. Give the answer in terms of π.`,{a:0,b},[`Each arc length is π × diameter ÷ 2.`,`Total = (${ds.join(' + ')})π ÷ 2 = ${b}π cm.`],{ds},{suffix:'cm',answerLabel:`${b}π`,figure:{kind:'semicircles',ds}});}
+  if(form===1&&rev>=4&&(seed%2===0)){
+   const radius=r(4,26);out(`A semicircular garden has radius ${radius} cm on a scale drawing. How long is its entire outline on the drawing? Give the exact length in terms of π.`,{a:2*radius,b:radius},[`The curved length is half a circumference: ${radius}π cm.`,`The straight diameter is twice the radius: ${2*radius} cm.`,`Add the two lengths: ${2*radius} + ${radius}π cm.`],{radius},{suffix:'cm',answerLabel:`${2*radius} + ${radius}π`,figure:{kind:'halfOutline',radius}});
+  }else if(form===1){const ds=[2*r(3,8),2*r(2,7),2*r(3,9)],b=ds.reduce((a,b)=>a+b,0)/2;out(`Three semicircular arcs have diameters ${ds.join(', ')} cm respectively. Find their total curved length, excluding the straight diameter segments. Give the answer in terms of π.`,{a:0,b},[`Each arc length is π × diameter ÷ 2.`,`Total = (${ds.join(' + ')})π ÷ 2 = ${b}π cm.`],{ds},{suffix:'cm',answerLabel:`${b}π`,figure:{kind:'semicircles',ds}});}
   if(form===2){const k=r(2,5),smallArea=r(5,20);out(`The radius of a large circle is ${k} times the radius of a small circle. The small circle has area ${smallArea}π cm². What is the area of the large circle in terms of π?`,{a:0,b:smallArea*k*k},[`Area scales as the square of radius.`,`Area multiplier = ${k} × ${k} = ${k*k}.`,`Large area = ${smallArea}π × ${k*k} = ${smallArea*k*k}π cm².`],{k,smallArea},{suffix:'cm²',answerLabel:`${smallArea*k*k}π`,figure:{kind:'circleRatio',k}});}
   if(form===3){const side=2*r(4,11);out(`A circle is inscribed in a square of side ${side} cm, touching all four sides. Find the shaded area inside the square but outside the circle. Give an exact answer in terms of π.`,{a:side*side,b:-side*side/4},[`The circle’s diameter is ${side} cm, so its radius is ${side/2} cm.`,`Square area = ${side*side}; circle area = ${side*side/4}π.`,`Shaded area = ${side*side} − ${side*side/4}π cm².`],{side},{suffix:'cm²',answerLabel:`${side*side} − ${side*side/4}π`,figure:{kind:'circleSquare',side}});}
  }else if(unit==='angles'){
@@ -229,6 +231,7 @@ function make(unit,form,seed,rev=REV){
  const advanced=rev>=3&&form===2?PB?.make(unit,seed):null;
  if(advanced)q={unit,strand:u.strand,form,seed,id:`ep1:${unit}:${form}:${seed}`,level:3,...advanced};
  if(!q)throw Error('Unimplemented template');
+ if(rev>=4&&unit==='circles'&&form===1)q.structure=q.params.radius?'focus:perimeter':'focus:arc';
  q.answerLabel??=typeof q.answer==='object'?`${q.answer.a}+${q.answer.b}π`:String(round(Number(q.answer))===Number(q.answer)?q.answer:q.answer);
  q.fingerprint=hash(q.text+'|'+JSON.stringify(q.figure||{}));return q;
 }

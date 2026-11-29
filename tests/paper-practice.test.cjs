@@ -49,7 +49,7 @@ test('all prior revision 1 and 2 question objects and all 20 reserved paper obje
 const now=Date.UTC(2026,9,2,17),taught=(d,id,t=now-100000)=>{for(let i=0;i<3;i++)E.visit(d,id,i,t);E.concept(d,id,E.unit(id).check[2],t+1);E.complete(d,id,t+2);};
 function correct(d,id,phase,seed,t){E.finishPractice(d);E.startPractice(d,id,{phase,seed,now:t});const q=E.question(d.draft);E.touchDraft(d,{answer:q.answerLabel,working:'Synthetic test explanation'},t+1);const a=E.respond(d,t+2).attempt;E.finishPractice(d);return a;}
 test('normal daily transfer uses the new bank, but guided/application basics and bridge gating remain',()=>{
- const d=E.fresh();taught(d,'percent');correct(d,'percent','apply',13,now-5000);correct(d,'percent','apply',971,now-4000);const v=E.startPractice(d,'percent',{now});assert.equal(v.phase,'transfer');assert.equal(v.rev,3);assert.equal(E.question(v).paperStandard,'original-paper-style');
+ const d=E.fresh();taught(d,'percent');correct(d,'percent','apply',13,now-5000);correct(d,'percent','apply',971,now-4000);const v=E.startPractice(d,'percent',{now});assert.equal(v.phase,'transfer');assert.equal(v.rev,E.REV);assert.equal(E.question(v).paperStandard,'original-paper-style');
  for(const id of PB.topicIds)for(const f of [0,1,3])assert.deepEqual(B.make(id,f,691,3),B.make(id,f,691,2));assert.ok(E.prerequisite(E.fresh(),'volume',now));
 });
 test('revision 3 help is supported, stale work retains its original question and redo remains revision 2',()=>{
@@ -57,9 +57,9 @@ test('revision 3 help is supported, stale work retains its original question and
  const old={...E.fresh(),draft:{...d.draft,rev:2,answer:'77',working:'Saved before upgrade',helped:false}};const restored=E.validate(old);assert.equal(restored.draft.rev,2);assert.equal(E.question(restored.draft).text,B.make('volume',2,restored.draft.seed,2).text);assert.equal(restored.draft.working,old.draft.working);
  const x=E.fresh();taught(x,'percent');E.startPractice(x,'percent',{phase:'redo',form:2,seed:129,rev:2,redoOf:'old',now});E.touchDraft(x,{answer:'999999',working:'Synthetic old incorrect work'},now+1);const a=E.respond(x,now+2).attempt;assert.equal(a.rev,2);assert.equal(E.startRedo(x,a.id,now+3).rev,2);
 });
-test('unfinished mixed sets without revision are pinned to revision 2; new queues and cloud merges retain revision 3',()=>{
+test('unfinished mixed sets without revision are pinned to revision 2; new queues and cloud merges retain the current revision',()=>{
  const d=E.fresh();d.mixed={id:'legacy-mix',at:now-2000,items:[{unit:'percent',form:2,seed:313,recall:false},{unit:'volume',form:2,seed:319,recall:false}],completedAt:0};const x=E.validate(d);assert.ok(x.mixed.items.every(i=>i.rev===2));const v=E.startMixedItem(x,now);assert.equal(v.rev,2);assert.deepEqual(E.question(v),B.make('percent',2,313,2));
- const fresh=E.fresh();for(const [i,id]of ['percent','relationships'].entries()){taught(fresh,id);correct(fresh,id,'apply',123+i,now-4000);correct(fresh,id,'apply',187+i,now-3500);correct(fresh,id,'transfer',193+i,now-3000);}const m=E.startMixed(fresh,now);assert.ok(m.items.every(i=>i.rev===3));const z=E.merge(E.validate(fresh),E.validate(fresh));assert.ok(z.mixed.items.every(i=>i.rev===3));assert.equal(E.startMixedItem(z,now+1).rev,3);
+ const fresh=E.fresh();for(const [i,id]of ['percent','relationships'].entries()){taught(fresh,id);correct(fresh,id,'apply',123+i,now-4000);correct(fresh,id,'apply',187+i,now-3500);correct(fresh,id,'transfer',193+i,now-3000);}const m=E.startMixed(fresh,now);assert.ok(m.items.every(i=>i.rev===E.REV));const z=E.merge(E.validate(fresh),E.validate(fresh));assert.ok(z.mixed.items.every(i=>i.rev===E.REV));assert.equal(E.startMixedItem(z,now+1).rev,E.REV);
 });
 test('earlier extension lessons require secure prerequisites and never replace urgent work',()=>{
  const d=E.fresh(),extension=E.D.units.find(u=>u.extension&&u.prerequisites.length),r={kind:'learn',unit:'patterns'};for(const [i,id]of extension.prerequisites.entries()){taught(d,id);correct(d,id,'apply',300+i,now-6000);correct(d,id,'apply',699+i,now-5000);correct(d,id,'transfer',880+i,now-4000);}

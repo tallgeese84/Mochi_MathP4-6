@@ -13,7 +13,7 @@ const units=E.D.units.filter(u=>!u.hcis).map(u=>{
  }
  return {unit:u.id,title:u.title,forms};
 });
-const out=JSON.stringify({student:'Euna',subject:'maths',bankRevision:E.REV,note:'Optional nightly-plan fields: practice steps may add "form" (1 or 2) and, with form 2, one "structure" below. Omit both to let the app choose the type from her latest miss.',units},null,1)+'\n';
+const out=JSON.stringify({student:'Euna',subject:'maths',bankRevision:E.REV,note:'Optional nightly-plan fields: practice steps may add "form" (1 or 2) and, with form 2, a pb3 "structure" below. The focus: identifiers are app-local; select these via the documented relay focus sentence. Omit both to let the app choose the type from her latest miss.',units},null,1)+'\n';
 const target=path.join(__dirname,'..','tools','euna-problem-types.json');
 if(process.argv.includes('--check')){if(!fs.existsSync(target)||fs.readFileSync(target,'utf8')!==out)throw Error('Problem-type catalog needs rebuilding');}
 else fs.writeFileSync(target,out);

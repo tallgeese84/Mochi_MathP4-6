@@ -5,6 +5,8 @@
 function create(D,B,options={}){
 const stateKey=options.stateKey||'entrance',prefix=options.prefix||'entrance-';
 const Pilot=root.MochiTutorPilot||(typeof require==='function'?require('./tutor-pilot-core.js'):null),subject=stateKey==='sciencePath'?'science':'maths';
+const Focus=root.MochiFocusSkills||(typeof require==='function'?require('./focus-skills.js'):null);
+const matches=(q,key)=>key.startsWith('focus:')?!!Focus?.matches(q,key):q.structure===key;
 const AMAX=B.answerLimit||180,REV=Number.isInteger(B.REV)&&B.REV>=1?B.REV:1,revOf=v=>Number.isInteger(v?.rev)&&v.rev>=1?Math.min(v.rev,REV):1,DAY=86400000,unit=id=>D.units.find(u=>u.id===id),stamp=n=>Number.isFinite(n)&&n>0&&n<8640000000000000?n:0;
 const text=(s,n=6000)=>typeof s==='string'?s.slice(0,n):'',copy=x=>JSON.parse(JSON.stringify(x));
 const uid=()=>root.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
@@ -174,7 +176,7 @@ function practiceChoice(d,id,{phase,seed,form,rev,now=Date.now(),allowSaved=fals
  const searchLimit=['motion','light','circuits'].includes(id)?768:128;
  for(let tries=0;tries<searchLimit;tries++,value=(value+0x9e3779b9)>>>0){
   const q=B.make(id,form,value,rev),at=Math.max(last.get(q.fingerprint)||0,d.seen?.[q.fingerprint]||0),seenBefore=!!at;
-  if(seed===undefined&&(structure&&(q.structure||'')!==structure||allowed&&!allowed.has(q.structure||'')))continue;
+  if(seed===undefined&&(structure&&!matches(q,structure)||allowed&&!allowed.has(q.structure||'')))continue;
   if(allowSaved&&['mixed','redo'].includes(phase)||!seenBefore)return {phase,form,seed:value,rev,q,seenBefore,exhausted:false};
   // Deliberate spaced retrieval and next-day teaching are allowed, but never
   // recycled as a fresh independent application/transfer. No immediate repeats.
@@ -229,12 +231,12 @@ function needsCompletion(d,id,now=Date.now()){
 // authored bank keeps its unseen questions for independent evidence.
 function freshCount(d,id,form,rev,structure='',enough=8){
  const seen=new Set();let value=parseInt(B.hash(id+':pool:'+form),36)>>>0;
- for(let i=0;i<160&&seen.size<enough;i++,value=(value+0x9e3779b9)>>>0){const q=B.make(id,form,value,rev);if(structure&&(q.structure||'')!==structure)continue;if(!d.seen?.[q.fingerprint]&&!d.attempts.some(a=>a.fingerprint===q.fingerprint))seen.add(q.fingerprint);}
+ for(let i=0;i<160&&seen.size<enough;i++,value=(value+0x9e3779b9)>>>0){const q=B.make(id,form,value,rev);if(structure&&!matches(q,structure))continue;if(!d.seen?.[q.fingerprint]&&!d.attempts.some(a=>a.fingerprint===q.fingerprint))seen.add(q.fingerprint);}
  return seen.size;
 }
 // A worked example of the same type with different numbers (never the question itself).
-function siblingSeed(id,form,seed,rev,q){
- for(let i=1;i<=96;i++){const s=(seed+Math.imul(i,0x85ebca6b))>>>0,x=B.make(id,form,s,rev);if((x.structure||'')===(q.structure||'')&&x.fingerprint!==q.fingerprint&&JSON.stringify(x.answer)!==JSON.stringify(q.answer))return s;}
+function siblingSeed(id,form,seed,rev,q,structure){
+ for(let i=1;i<=96;i++){const s=(seed+Math.imul(i,0x85ebca6b))>>>0,x=B.make(id,form,s,rev);if((structure?matches(x,structure):(x.structure||'')===(q.structure||''))&&x.fingerprint!==q.fingerprint&&JSON.stringify(x.answer)!==JSON.stringify(q.answer))return s;}
  return undefined;
 }
 function startPractice(d,id,{phase,seed,form,rev,mixedId='',recall=false,redoOf='',now=Date.now(),force=false,structure='',targeted=false,scaffold='',modelled=false}={}){
@@ -247,7 +249,7 @@ function startPractice(d,id,{phase,seed,form,rev,mixedId='',recall=false,redoOf=
  const recallOf=phase==='recall'||phase==='mixed'&&recall?e.lastSuccess:'';
  let support=['example','steps'].includes(scaffold)?scaffold:'',example;
  if(!support&&!targeted&&seed===undefined&&['apply','transfer'].includes(phase)&&needsCompletion(d,id,now)&&freshCount(d,id,form,rev)>=8)support='steps';
- if(support==='example'){example=siblingSeed(id,form,value,rev,q);if(example===undefined)support='steps';else{const x=B.make(id,form,example,rev);d.seen[x.fingerprint]=d.seen[x.fingerprint]||now;}}
+ if(support==='example'){example=siblingSeed(id,form,value,rev,q,structure);if(example===undefined)support='steps';else{const x=B.make(id,form,example,rev);d.seen[x.fingerprint]=d.seen[x.fingerprint]||now;}}
  if(support==='steps'&&(q.steps?.length||0)<2)support='';
  d.draft={id:prefix+uid(),unit:id,form,seed:value,rev,exhausted,mixedId:phase==='mixed'?text(mixedId,120):'',redoOf:phase==='redo'?text(redoOf,120):'',at:now,updatedAt:now,phase,helped:phase==='guided'||!!support,revealed:false,guess:false,seenBefore,lessonViewedAt:l.lastViewedAt||0,recallOf,answer:'',working:'',strokes:[],...(support?{scaffold:support}:{}),...(support==='example'?{exampleSeed:example}:{}),...(modelled&&!support?{modelled:true}:{})};return d.draft;
 }
@@ -389,7 +391,7 @@ function addExternal(d,entry,now=Date.now()){if(!text(entry.name,150)||!Number.i
 function report(d,now=Date.now()){
  const units=D.units.map(u=>evidence(d,u.id,now)),papers=paperDefinitions.map(p=>scorePaper(d,p.id)).filter(Boolean),qualifying=papers.filter(p=>p.qualifying),reviewed=d.attempts.filter(a=>d.reviews[a.id]?.verdict==='valid'&&independentFor(d,a)),reviewedStrands=new Set(reviewed.map(a=>unit(a.unit).strand));
  const external=d.external.filter(x=>x.independent&&x.unseen&&x.timed&&100*x.score/x.total>=D.target),breadth=qualifying.length===3&&Object.keys(D.strands).every(k=>{const total=qualifying.reduce((n,p)=>n+p.byStrand[k].total,0),correct=qualifying.reduce((n,p)=>n+p.byStrand[k].correct,0);return total&&correct/total>=.75;});
- return {goalMonth:d.goalMonth,target:D.target,practice:practiceCounts(d,now),...(Pilot&&d.tutorPilot?{tutorPilot: Pilot.report({question,independentFor,pendingWriting},d,subject,now)}:{}),...(options.writingReview?{writing:{total:d.attempts.filter(isWritten).length,pending:d.attempts.filter(a=>pendingWriting(d,a)).length,reviewed:d.attempts.filter(a=>isWritten(a)&&d.reviews[a.id]?.verdict==='valid'&&d.reviews[a.id].at>=a.answeredAt).length,automated:'Preliminary key-idea checks, not verified explanations.'}}:{}),plan:plan(d,now),errors:errorLog(d,now).slice(0,40),units,papers,qualifyingPapers:qualifying.length,reviewedStrands:reviewedStrands.size,externalChecks:external.length,breadth,internalTarget:qualifying.length===3&&breadth&&reviewedStrands.size===Object.keys(D.strands).length,externalReported:external.length>0,limits:options.limits||['The commercial booklet is a working benchmark, not an official entrance paper.','These original items and time limits are not psychometrically calibrated.','85% on three reserved mixed papers is an internal training goal, not an admissions cutoff.','Independent correctness does not automatically validate written reasoning.','Parent-entered external results and explanation reviews are self-reported.','No school admission probability is calculated.']};
+ return {goalMonth:d.goalMonth,target:D.target,practice:practiceCounts(d,now),...(Focus?{targetSkillWeek:Focus.week({question},d,subject,now)}:{}),...(Pilot&&d.tutorPilot?{tutorPilot: Pilot.report({question,independentFor,pendingWriting},d,subject,now)}:{}),...(options.writingReview?{writing:{total:d.attempts.filter(isWritten).length,pending:d.attempts.filter(a=>pendingWriting(d,a)).length,reviewed:d.attempts.filter(a=>isWritten(a)&&d.reviews[a.id]?.verdict==='valid'&&d.reviews[a.id].at>=a.answeredAt).length,automated:'Preliminary key-idea checks, not verified explanations.'}}:{}),plan:plan(d,now),errors:errorLog(d,now).slice(0,40),units,papers,qualifyingPapers:qualifying.length,reviewedStrands:reviewedStrands.size,externalChecks:external.length,breadth,internalTarget:qualifying.length===3&&breadth&&reviewedStrands.size===Object.keys(D.strands).length,externalReported:external.length>0,limits:options.limits||['The commercial booklet is a working benchmark, not an official entrance paper.','These original items and time limits are not psychometrically calibrated.','85% on three reserved mixed papers is an internal training goal, not an admissions cutoff.','Independent correctness does not automatically validate written reasoning.','Parent-entered external results and explanation reviews are self-reported.','No school admission probability is calculated.']};
 }
 function validate(raw){
  const d=fresh();if(!raw)return d;if(raw.version!==1)throw Error('Unsupported entrance-path backup version.');

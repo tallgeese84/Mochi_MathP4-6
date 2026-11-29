@@ -119,6 +119,16 @@ function next(record,state,subject,engines,now=Date.now()){
  const microTransfer=!!(priorApply?.independent&&priorApply.firstCorrect&&!priorApply.seenBefore),transferReady=ev.apply>=2||microTransfer;
  // v7.10 Maths microcycles keep one problem type: a worked example, then the same type with its
  // opening steps shown, then the same type unaided. The type is the plan's, or her latest miss.
+ const focus=root.MochiFocusSkills||(typeof require==='function'?require('./focus-skills.js'):null);
+ const exactFocus=!bridge&&kind==='practice'&&focus?.targets.find(t=>t.subject===subject&&t.unit===step.unit&&t.focus===record.plan.subjects[subject].focus);
+ if(exactFocus){
+  const n=micro?.current,phase=(n===1||!n&&step.phase==='guided')?'guided':'apply';
+  const target={form:exactFocus.form,structure:focus.code(exactFocus.key)};
+  const pick=E.practiceChoice(d,u.id,{phase,...target,targeted:true,now});
+  if(!pick||pick.seenBefore)return null;
+  const scaffold=phase==='guided'?'example':n===2?'steps':'';
+  return {subject,kind,unit:u.id,title:u.title,resume:false,touched:0,detail:exactFocus.focus,nightly:true,planId:record.plan.id,stepIndex:p.index,phase,target,...(micro?{microcycle:true,challengeIndex:n}:{}),...(scaffold?{scaffold}:n===3?{modelled:true}:{}),prerequisite:false};
+ }
  const tgt=micro&&subject==='maths'&&!bridge&&kind==='practice'?target(record,subject,d,E,u.id,ev,now):null;
  if(tgt){
   const n=micro.current,phase=n===1?'guided':n===2?'apply':tgt.form===2?'transfer':'apply',scaffold=n===1?'example':n===2?'steps':'';
