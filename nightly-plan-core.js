@@ -1,7 +1,7 @@
 /* A private, dated lesson queue. It never changes answers, evidence, rewards or time goals. */
 (function(root){
 'use strict';
-const ZONE='America/Chicago',SUBJECTS=['maths','science'],KEY={maths:'entrance',science:'sciencePath'},DAY=86400000;
+const ZONE='Asia/Singapore',SUBJECTS=['maths','science'],KEY={maths:'entrance',science:'sciencePath'},DAY=86400000;
 function day(at,zone){return new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(at));}
 function date(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T12:00:00Z'))&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s;}
 function time(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\dT.*Z$/.test(s)&&Number.isFinite(Date.parse(s));}
@@ -16,7 +16,7 @@ function validate(raw,engines,now=Date.now()){
  if(!exact(raw,['schema','id','revision','student','timeZone','reviewedDate','sessionDate','generatedAt','sourceExportedAt','subjects'])||raw.schema!==1)throw Error('Unsupported plan format.');
  if(typeof raw.id!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(raw.id)||!Number.isInteger(raw.revision)||raw.revision<1||raw.revision>10000||raw.student!=='Euna')throw Error('Invalid plan identity.');
  try{day(now,raw.timeZone);}catch(_){throw Error('Invalid plan timezone.');}
- if(raw.timeZone!==ZONE||!date(raw.reviewedDate)||!date(raw.sessionDate)||raw.reviewedDate>=raw.sessionDate)throw Error('Invalid plan dates.');
+ if(![ZONE,'America/Chicago'].includes(raw.timeZone)||!date(raw.reviewedDate)||!date(raw.sessionDate)||raw.reviewedDate>=raw.sessionDate)throw Error('Invalid plan dates.');
  const gap=(Date.parse(raw.sessionDate)-Date.parse(raw.reviewedDate))/DAY;
  if(gap>3||!time(raw.generatedAt)||!time(raw.sourceExportedAt)||Date.parse(raw.sourceExportedAt)>Date.parse(raw.generatedAt)||Date.parse(raw.generatedAt)>now+300000||Date.parse(raw.generatedAt)-Date.parse(raw.sourceExportedAt)>3*DAY||day(Date.parse(raw.sourceExportedAt),raw.timeZone)<raw.reviewedDate)throw Error('Plan source is stale or inconsistent.');
  if(!exact(raw.subjects,SUBJECTS)||SUBJECTS.some(s=>!raw.subjects[s]))throw Error('Both subjects are required.');

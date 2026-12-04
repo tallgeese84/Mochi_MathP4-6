@@ -53,7 +53,7 @@ Required keys:
 - `id`: 8–100 ASCII letters, digits, underscores or hyphens; stable for a session date
 - `revision`: integer 1–10000; increase for any changed content on the same date
 - `student`: `Euna`
-- `timeZone`: IANA timezone, normally `America/Chicago`
+- `timeZone`: IANA timezone, `Asia/Singapore` for new Euna plans from v7.14.1; legacy Chicago plans retain their own dates
 - `reviewedDate`, `sessionDate`: valid YYYY-MM-DD dates; session follows review by 1–3 days
 - `generatedAt`, `sourceExportedAt`: ISO UTC timestamps ending Z; source must precede
   generation, not be older than three days, and cover at least the review date
