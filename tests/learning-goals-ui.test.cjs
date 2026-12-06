@@ -51,3 +51,27 @@ test('a selected prerequisite is bound before answering and the parent sees its 
   assert.equal(s.learningGoals.goals[id].finish.kind,'prerequisite');assert.equal(s.learningGoals.goals[id].finish.evidence.id,draft.id);assert(s.entrance.deferredDrafts.some(d=>d.id===original.id));w.grownupGate.ask=async()=>true;await U.review();const detail=w.document.querySelector('.lg-review details');assert(detail.textContent.includes(q.text),'parent sees prerequisite question, not an empty or original reference');assert(w.document.querySelector('[data-lg-check]').parentElement.textContent.includes('prerequisite is appropriate'));assert.deepEqual(errors,[]);
  }finally{dom.window.close();}
 });
+
+test('an open or waking tablet replaces Sunday’s closed quests with Singapore Monday’s timers',async()=>{
+ const {dom,w,errors}=await page();try{
+  const s=w.eval('S'),G=w.MochiLearningGoals,T=w.MochiTodayUI,$=id=>w.document.getElementById(id);
+  const sunday=Date.parse('2026-12-06T21:00:00+08:00'),midnight=Date.parse('2026-12-07T00:00:00+08:00');
+  let at=sunday;w.Date.now=()=>at;s.planner=w.MochiPlanner.fresh();s.learningGoals=G.fresh();
+  for(const subject of ['maths','science']){
+   const {goal}=G.beginGoal(s,{category:subject,subject},at);
+   assert(G.recordFinish(s,goal.id,{kind:'parked',nextStep:'Draw the diagram on paper.'},at+1000).ok);
+   delete s.learningGoals.goals[goal.id].timeZone; // the previously installed release
+  }
+  delete s.learningGoals.trial.timeZone;
+  at=midnight-1;T.open();assert.match($('todayTitle').textContent,/complete/);
+  const original=JSON.stringify(s.learningGoals);
+  for(const now of [midnight,Date.parse('2026-12-07T07:21:00+08:00')]){
+   at=now;w.document.dispatchEvent(new w.Event('visibilitychange'));T.paint();
+   assert.match($('todayDate').textContent,/Monday/);assert.equal($('todayProgress').textContent,'0/2 study blocks closed');
+   assert.match($('todayQuestStrip').textContent,/Maths25 min left.*Science20 min left/);assert.doesNotMatch($('todayStart').textContent,/Visit Mochi/);
+  }
+  assert.equal(JSON.stringify(s.learningGoals),original);$('todayStart').click();$('lgAgree').click();
+  assert.equal(w.MochiPlanUI.running(),'maths');assert.equal($('todayTimer').hidden,false);
+  assert(s.learningGoals.goals['2026-12-07:maths']);assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});

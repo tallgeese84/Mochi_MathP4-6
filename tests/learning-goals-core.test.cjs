@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const G=require('../learning-goals-core.js');
-const t=Date.parse('2026-10-20T20:00:00Z'),review={explanationReviewed:true,checkReviewed:true};
+const t=Date.parse('2026-10-20T12:00:00Z'),review={explanationReviewed:true,checkReviewed:true};
 const copy=x=>JSON.parse(JSON.stringify(x));
 const key=subject=>subject==='maths'?'entrance':'sciencePath';
 function state(){return {entrance:{attempts:[],deferredDrafts:[],lessons:{}},sciencePath:{attempts:[],deferredDrafts:[],lessons:{}}};}
@@ -14,13 +14,13 @@ function begin(s,subject='maths',now=t,category=subject){const v=s[key(subject)]
 function finish(s,id,now=t+2000,options={}){return G.recordFinish(s,id,{kind:'finished',explanation:'I split the total into equal parts.',check:'I multiplied to check the original total.',...options},now);}
 function earn(s,subject='maths',now=t,category=subject,id=subject+'-'+now){draft(s,subject,id,now);const b=begin(s,subject,now,category);assert(b.ok,b.reason);answer(s,subject,id,now+1000);assert(finish(s,b.goal.id,now+2000).ok);assert(G.approveGoal(s,b.goal.id,review,now+3000).ok);return b.goal.id;}
 
-test('Chicago calendar days and a four-week inclusive trial are independent of device zone and DST',()=>{
- assert.equal(G.dayKey(Date.parse('2026-11-22T05:59:59Z')),'2026-11-21');
- assert.equal(G.dayKey(Date.parse('2026-11-22T06:00:00Z')),'2026-11-22');
+test('Singapore calendar days and a four-week inclusive trial are independent of device zone and DST',()=>{
+ assert.equal(G.dayKey(Date.parse('2026-11-21T15:59:59Z')),'2026-11-21');
+ assert.equal(G.dayKey(Date.parse('2026-11-21T16:00:00Z')),'2026-11-22');
  const s=state();draft(s,'maths','q');assert(begin(s).ok);
- assert.deepEqual(G.status(s,t).trial,{startedAt:t,startDay:'2026-10-20',endDay:'2026-11-16',started:true,active:true,ended:false,remainingDays:28});
- assert.equal(G.status(s,Date.parse('2026-11-17T05:59:59Z')).trial.active,true);
- assert.equal(G.status(s,Date.parse('2026-11-17T06:00:00Z')).trial.ended,true);
+ assert.deepEqual(G.status(s,t).trial,{timeZone:G.TIME_ZONE,startedAt:t,startDay:'2026-10-20',endDay:'2026-11-16',started:true,active:true,ended:false,remainingDays:28});
+ assert.equal(G.status(s,Date.parse('2026-11-16T15:59:59Z')).trial.active,true);
+ assert.equal(G.status(s,Date.parse('2026-11-16T16:00:00Z')).trial.ended,true);
  assert.equal(G.weekKey('2026-11-22'),'2026-11-16');
 });
 
@@ -95,7 +95,7 @@ test('recall never infers an unaided first attempt after help or from a same-day
 });
 
 test('the final pilot day can be approved later, and later goals continue without adding cash',()=>{
- const s=state();earn(s);const last=Date.parse('2026-11-16T20:00:00Z');draft(s,'maths','last',last);const b=begin(s,'maths',last);answer(s,'maths','last',last+1000);assert(finish(s,b.goal.id,last+2000).ok);
+ const s=state();earn(s);const last=Date.parse('2026-11-16T12:00:00Z');draft(s,'maths','last',last);const b=begin(s,'maths',last);answer(s,'maths','last',last+1000);assert(finish(s,b.goal.id,last+2000).ok);
  const after=Date.parse('2026-11-18T20:00:00Z');assert.equal(G.approveGoal(s,b.goal.id,review,after).points,2);
  draft(s,'maths','later',after);const later=begin(s,'maths',after);assert(later.ok);answer(s,'maths','later',after+1000);assert(finish(s,later.goal.id,after+2000).ok);assert.equal(G.approveGoal(s,later.goal.id,review,after+3000).points,0);
  assert.equal(G.summary(s,after+4000).totals.points,4);assert.equal(G.status(s,after+4000).trial.ended,true);
@@ -157,4 +157,17 @@ test('different offline trial starts retain already approved money, disclose the
  assert.equal(report.retainedOutsideTrial[0].points,2);assert.equal(report.totals.paidCents,40);
  draft(combined,'maths','new-after-merge',later+5000);const g=begin(combined,'maths',later+5000);assert(g.ok);answer(combined,'maths','new-after-merge',later+6000);assert(finish(combined,g.goal.id,later+7000).ok);assert.equal(G.approveGoal(combined,g.goal.id,review,later+8000).points,0);
  assert.equal(G.summary(combined,later+9000).totals.points,4);
+});
+
+test('a paid Chicago goal whose timestamps fall on the next Singapore date survives validation and merging',()=>{
+ const at=Date.parse('2026-12-06T21:00:00Z'),s=state(),newId=earn(s,'maths',at),oldId='2026-12-06:maths';
+ const ledger=s.learningGoals,g=ledger.goals[newId],a=ledger.awards[newId];
+ for(const goal of [g,a.goal]){delete goal.timeZone;goal.id=oldId;goal.day='2026-12-06';}
+ for(const trial of [ledger.trial,a.trial]){delete trial.timeZone;trial.startDay='2026-12-06';trial.endDay='2027-01-02';}
+ delete ledger.goals[newId];delete ledger.awards[newId];ledger.goals[oldId]=g;
+ a.id=oldId;a.day='2026-12-06';ledger.awards[oldId]=a;
+ assert(G.settle(s,'2026-11-30',at+4000).ok);
+ const merged=G.merge(ledger,s.learningGoals);assert.deepEqual(G.validate(merged),merged);
+ const report=G.summary({learningGoals:merged},at+5000);
+ assert.equal(report.day,'2026-12-07');assert.equal(report.totals.paidCents,40);assert.equal(report.trial.endDay,'2027-01-02');assert.equal(report.weeks[0].week,'2026-11-30');assert.equal(report.goals.length,0);
 });

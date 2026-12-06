@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const P=require('../planner-core.js'),C=require('../course-core.js');
-const DAY=86400000,now=new Date(2026,8,21,12).getTime(); // Monday, local time
+const DAY=86400000,now=Date.parse('2026-09-21T12:00:00+08:00'); // Monday in Singapore
 const state=()=>({learning:{version:1,attempts:[],notes:[]},science:{version:1,attempts:[]},course:C.fresh(),planner:P.fresh()});
 const math=(id,patch={})=>({id,at:now,skill:'number',generator:'rounding',kind:'daily',tries:1,correct:true,firstCorrect:true,confidence:'sure',...patch});
 const science=(id,patch={})=>({id,at:now,item:'circuit-1',skill:'circuits',correct:true,firstCorrect:true,concept:{correct:true,firstCorrect:true},...patch});
@@ -15,7 +15,7 @@ test('editable week uses local Monday–Sunday, rest days and bounded valid minu
  p.schedule.week[0].science=1.5;assert.throws(()=>P.validate(p));assert.throws(()=>P.validate({version:99}));
  const {execFileSync}=require('node:child_process');
  const x=execFileSync(process.execPath,['-e',`const P=require('./planner-core');console.log(P.localDay(Date.parse('2026-09-21T02:00:00Z')),P.weekday(Date.parse('2026-09-21T02:00:00Z')))`],{cwd:require('node:path').resolve(__dirname,'..'),env:{...process.env,TZ:'America/Los_Angeles'},encoding:'utf8'});
- assert.equal(x.trim(),'2026-09-20 6','late local Sunday must not use UTC Monday goals');
+ assert.equal(x.trim(),'2026-09-21 0','the tablet zone cannot override the Singapore study date');
 });
 test('clock counts foreground intervals, only one subject, and never resumes after reload',()=>{
  const p=P.fresh(),c=P.clock();c.start('maths',p,'m',now,0);c.tick(p,now+1000,1000);c.tick(p,now+2000,2000);assert.equal(P.elapsed(p,P.localDay(now)).maths,2000);
@@ -130,7 +130,7 @@ test('planner merge is used by family sync and retains device-local provider cre
 
 
 test('an overnight attempt belongs to its first answer day, not the day the problem opened',()=>{
- const s=state(),started=new Date(2026,8,21,23,59).getTime(),submitted=started+120000;
+ const s=state(),started=Date.parse('2026-09-21T23:59:00+08:00'),submitted=started+120000;
  s.learning.attempts=[math('overnight',{at:started,answeredAt:submitted})];
  const q=C.question('m-number-q1');C.record(s.course,{id:'overnight-course',question:q.id,at:started,answeredAt:submitted,responses:[q.answer]});
  assert.equal(P.goals(s,'maths',started).practice,0);assert.equal(P.goals(s,'maths',submitted).practice,2);
@@ -173,7 +173,7 @@ test('optional Maths uses one five-minute foreground budget across pause, restor
 });
 
 test('optional Maths pauses in the background and at midnight without spending unused minutes',()=>{
- const p=P.fresh(),late=new Date(2026,8,21,23,59).getTime(),date=P.localDay(late),target=P.minutes(p,'maths',late);
+ const p=P.fresh(),late=Date.parse('2026-09-21T23:59:00+08:00'),date=P.localDay(late),target=P.minutes(p,'maths',late);
  p.sessions.push({id:'required',subject:'maths',day:date,start:late-3600000,end:late-3600000+target*60000});
  const c=P.clock();c.start('maths',p,'optional',late,0,'maths-extension');c.tick(p,late+1000,1000);
  assert.equal(c.tick(p,late+2000,2000,false).running,false);assert.equal(P.mathsExtension(p,late+2000).spent,1000);

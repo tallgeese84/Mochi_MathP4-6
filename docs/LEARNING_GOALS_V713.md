@@ -25,7 +25,7 @@ an answer is correct, and no extra compulsory block to collect reward points.
 
 ## Four-week trial
 
-The first agreed goal starts a 28-calendar-day trial in America/Chicago. It does
+The first agreed goal starts a 28-calendar-day trial in Asia/Singapore. It does
 not award points for past work. After the trial, previously earned points and
 payment records remain available; the trial does not renew automatically.
 
@@ -35,7 +35,7 @@ payment records remain available; the trial does not renew automatically.
 | Science | 2 | Agreed task, evidence supporting the answer, and a check/correction |
 | Return-and-remember | 1 | An initial retrieval attempt with help closed, followed by checking/correction |
 
-Each category can earn points once per Chicago date. The daily maximum is five.
+Each category can earn points once per Singapore date. Goals and trials saved by v7.14.1 or earlier keep their original Chicago dates, including for review and payment. The daily maximum is five.
 The agreed conversion is **20 US cents per point**, up to **US$1 per day** or
 **US$7 for seven full-point days**. Recall uses existing review work; it does not
 create an extra required assignment. A wrong first recall answer can qualify

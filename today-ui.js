@@ -182,9 +182,9 @@ function mountGreeting(){
 function unmountGreeting(){greet?.dispose();greet=null;}
 function paintWide(){
  const box=$('todayWide'),W=root.MochiWideReading,M=root.MochiEntrance;if(!box||!W||!M)return;
- const d=M.init(S),today=P?P.localDay():M.dayKey(Date.now()),answered=Object.entries(d.wide?.facts||{}),todays=answered.find(([,f])=>M.dayKey(f.at)===today);
+ const d=M.init(S),today=P?P.localDay():M.dayKey(Date.now()),answered=Object.entries(d.wide?.facts||{}),todays=answered.find(([,f])=>P.localDay(f.at)===today);
  const fact=todays?W.facts.find(f=>f.id===todays[0]):W.factForDay(today,answered.map(([id])=>id)),result=todays?.[1];
- const weekend=[0,6].includes(new Date().getDay()),inv=weekend?W.investigationForWeek(today,Object.keys(d.wide?.investigations||{})):null,invDone=inv&&d.wide?.investigations?.[inv.id];
+ const weekend=P.weekday()>=5,inv=weekend?W.investigationForWeek(today,Object.keys(d.wide?.investigations||{})):null,invDone=inv&&d.wide?.investigations?.[inv.id];
  const mock=[['maths',M],['science',root.MochiSciencePath]].map(([subject,X])=>X&&S[subject==='maths'?'entrance':'sciencePath']?{subject,m:X.dueMock(X.init(S))}:null).find(x=>x?.m)||(M?.dueHCIS(d)?{subject:'maths',m:{...M.dueHCIS(d),title:'HCIS-style independent Maths check',minutes:45}}:null);
  const contest=!mock&&root.MochiContestUI?root.MochiContestUI.todayCard(S):'';
  const sig=JSON.stringify([fact?.id,result,inv?.id,!!invDone,mock?.m?.id,contest]);if(sig===lastWide)return;lastWide=sig;
@@ -218,7 +218,7 @@ function paint(){
  if(!home.hidden){
   const signature=JSON.stringify([m,bonus,bonusOptions,rewardNote,cat?.points,cat?.timeBonusAwards,study,extension]);if(signature!==lastHome){lastHome=signature;
    const t=m.next,first=m.order[0],isPaper=t?.kind==='paper';
-   $('todayDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+   $('todayDate').textContent=new Date(m.date+'T12:00:00Z').toLocaleDateString(undefined,{timeZone:P.TIME_ZONE,weekday:'long',month:'short',day:'numeric'});
    $('todayTitle').textContent=m.restDay&&!t?'Rest day':m.finished&&!t?'Today’s plan complete':'Today’s quests';
    $('todayIntro').textContent=isPaper?'Resume the saved paper first.':m.restDay&&!t?'No catch-up debt. Optional practice is still available.':m.finished&&!t?'Your study blocks are closed. Extra practice is optional.':'One quest at a time.';
    $('todayNowLabel').textContent=t?(isPaper?'SAVED PAPER':t.resume?'CONTINUE':t.nightly&&t.microcycle?(t.scaffold==='example'?'STUDY THE EXAMPLE':t.scaffold==='steps'?'FINISH THE STEPS':t.modelled?'ON YOUR OWN':t.phase==='guided'?'LEARN THE IDEA':t.phase==='transfer'?'INDEPENDENT CHALLENGE':'CHANGED PRACTICE'):'NEXT QUEST'):'DAILY QUESTS';

@@ -67,7 +67,7 @@ function route(subject,action){
 }
 function paint(){
  if(!$('dailyPlan'))return;const p=data(),pet=P.pet(p);
- $('plannerDay').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+ $('plannerDay').textContent=new Date().toLocaleDateString(undefined,{timeZone:P.TIME_ZONE,weekday:'long',month:'short',day:'numeric'});
  for(const s of P.subjects){const g=P.goals(S,s),r=P.recommend(S,s),u=C.unit(r.unit),d=p.days[P.localDay()]?.[s];
   const current=root.courseCurrent(),focus=current.subject===s?current.unit:d?.unit||r.unit;
   $('focus-'+s).textContent=C.unit(focus).title;$('reason-'+s).textContent='Next study focus: '+u.title+'. '+r.reason;

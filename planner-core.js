@@ -13,8 +13,10 @@ const init=s=>s.planner||(s.planner=fresh());
 const stamp=n=>Number.isFinite(n)&&n>0&&n<8640000000000000?n:0;
 const answered=a=>stamp(a.answeredAt)||stamp(a.responses?.[0]?.at)||stamp(a.at);
 const text=(x,n=120)=>typeof x==='string'?x.slice(0,n):'';
-function localDay(at=Date.now()){const d=new Date(at);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
-function weekday(at=Date.now()){return (new Date(at).getDay()+6)%7;}
+const TIME_ZONE='Asia/Singapore';
+const calendar=new Intl.DateTimeFormat('en-CA',{timeZone:TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'});
+function localDay(at=Date.now()){return calendar.format(at);}
+function weekday(at=Date.now()){return (new Date(localDay(at)+'T12:00:00Z').getUTCDay()+6)%7;}
 function validDay(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s))&&new Date(s+'T12:00:00').getDate()===Number(s.slice(-2));}
 function validate(raw){
  const p=fresh();if(!raw)return p;if(raw.version!==1)throw Error('Unsupported learning plan version.');
@@ -163,8 +165,8 @@ function pet(p){
  return {...growthStages[level],level,maths,science,variety,retained,badges:badges.length};
 }
 function report(s,now=Date.now()){
- const p=validate(init(s));return {generatedAt:new Date(now).toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,schedule:p.schedule,days:Object.keys(p.days).sort().slice(-14).map(date=>({date,activeMs:elapsed(p,date),optionalMathsMs:elapsed(p,date,'maths-extension').maths,goals:p.days[date]})),today:Object.fromEntries(subjects.map(subject=>[subject,goals(s,subject,now)])),next:Object.fromEntries(subjects.map(subject=>[subject,recommend(s,subject,now)])),thinking:Object.fromEntries(subjects.map(subject=>[subject,observations(s,subject,now)])),mochi:pet(p),mathsExtension:mathsExtension(p,now),limits:['Minutes are editable starting goals, not a prescribed educational dose.','Foreground time is an estimate; reading, reasoning and learning quality cannot be inferred from a clock.','Optional Maths time is separate from the required target and never establishes mastery.','Studied-idea ticks and reflections are self-reported. An exit answer is evidence, not a pass/fail gate.','Mochi milestones are retained celebrations, not grades, percentiles or admissions predictions.','Original checks are finite and uncalibrated. Familiar questions do not establish novel transfer.']};
+ const p=validate(init(s));return {generatedAt:new Date(now).toISOString(),timeZone:TIME_ZONE,schedule:p.schedule,days:Object.keys(p.days).sort().slice(-14).map(date=>({date,activeMs:elapsed(p,date),optionalMathsMs:elapsed(p,date,'maths-extension').maths,goals:p.days[date]})),today:Object.fromEntries(subjects.map(subject=>[subject,goals(s,subject,now)])),next:Object.fromEntries(subjects.map(subject=>[subject,recommend(s,subject,now)])),thinking:Object.fromEntries(subjects.map(subject=>[subject,observations(s,subject,now)])),mochi:pet(p),mathsExtension:mathsExtension(p,now),limits:['Minutes are editable starting goals, not a prescribed educational dose.','Foreground time is an estimate; reading, reasoning and learning quality cannot be inferred from a clock.','Optional Maths time is separate from the required target and never establishes mastery.','Studied-idea ticks and reflections are self-reported. An exit answer is evidence, not a pass/fail gate.','Mochi milestones are retained celebrations, not grades, percentiles or admissions predictions.','Original checks are finite and uncalibrated. Familiar questions do not establish novel transfer.']};
 }
-root.MochiPlanner={fresh,init,validate,merge,day,days,defaults,subjects,localDay,weekday,minutes,scheduled,shiftFor,setShift,setBalance,SHIFT_MINUTES,SCIENCE_FLOOR,elapsed,mathsExtension,MATHS_EXTENSION_MS,clock,records,observations,recommend,goals,grow,pet,growthStages,report};
+root.MochiPlanner={TIME_ZONE,fresh,init,validate,merge,day,days,defaults,subjects,localDay,weekday,minutes,scheduled,shiftFor,setShift,setBalance,SHIFT_MINUTES,SCIENCE_FLOOR,elapsed,mathsExtension,MATHS_EXTENSION_MS,clock,records,observations,recommend,goals,grow,pet,growthStages,report};
 if(typeof module!=='undefined')module.exports=root.MochiPlanner;
 })(typeof window!=='undefined'?window:globalThis);

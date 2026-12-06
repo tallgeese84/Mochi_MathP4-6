@@ -2,28 +2,31 @@
    This module never changes mastery, cats, coins, timers or actual money. */
 (function(root){
 'use strict';
-const TIME_ZONE='America/Chicago',CENTS_PER_POINT=20,TRIAL_DAYS=28,MAX_POINTS=5,POINTS={maths:2,science:2,recall:1},KEYS={maths:'entrance',science:'sciencePath'};
-const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'});
+const {TIME_ZONE,localDay:dayKey}=root.MochiPlanner||(typeof require==='function'?require('./planner-core.js'):null);
+const CENTS_PER_POINT=20,TRIAL_DAYS=28,MAX_POINTS=5,POINTS={maths:2,science:2,recall:1},KEYS={maths:'entrance',science:'sciencePath'};
+// Untagged records from v7.14.1 and earlier keep their original calendar, IDs and trial dates.
+const legacyCalendar=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'});
 const copy=x=>x==null?null:JSON.parse(JSON.stringify(x)),text=(v,n=1500)=>typeof v==='string'?v.trim().slice(0,n):'',stamp=n=>Number.isFinite(n)&&n>0&&n<8640000000000000?n:0;
 const validDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T12:00:00Z'))&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
 const safeId=v=>typeof v==='string'&&v.length>0&&v.length<=160&&!['__proto__','prototype','constructor'].includes(v);
-const dayKey=(now=Date.now())=>{const p=Object.fromEntries(fmt.formatToParts(new Date(now)).map(p=>[p.type,p.value]));return `${p.year}-${p.month}-${p.day}`;};
+const recordDay=(record,at)=>record.timeZone===TIME_ZONE?dayKey(at):legacyCalendar.format(at);
+const calendarTag=record=>record.timeZone===TIME_ZONE?{timeZone:TIME_ZONE}:{};
 const addDays=(day,n)=>new Date(Date.parse(day+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 const weekKey=day=>{const d=new Date(day+'T12:00:00Z');return addDays(day,-((d.getUTCDay()+6)%7));};
 const fresh=()=>({version:1,trial:null,goals:{},awards:{},settlements:{}});
 const fail=reason=>({ok:false,reason});
-function cleanTrial(raw){const startedAt=stamp(raw?.startedAt);if(!startedAt)return null;const startDay=dayKey(startedAt);return {startedAt,startDay,endDay:addDays(startDay,TRIAL_DAYS-1)};}
+function cleanTrial(raw){const startedAt=stamp(raw?.startedAt);if(!startedAt)return null;const startDay=recordDay(raw,startedAt);return {...calendarTag(raw),startedAt,startDay,endDay:addDays(startDay,TRIAL_DAYS-1)};}
 function cleanFirst(raw,boundAt){if(!stamp(raw?.at)||raw.at<boundAt||!stamp(raw.capturedAt)||raw.capturedAt<raw.at||!Number.isInteger(raw.responseIndex)||raw.responseIndex<0||raw.responseIndex>11)return null;return {at:raw.at,capturedAt:raw.capturedAt,responseIndex:raw.responseIndex,unaided:raw.unaided===true,answer:text(raw.answer,4000)};}
 function cleanEvidence(raw){if(!safeId(raw?.id)||!text(raw.unit,80)||!stamp(raw.at)||!stamp(raw.answeredAt)||raw.answeredAt<raw.at||!Number.isInteger(raw.responseCount)||raw.responseCount<1||raw.responseCount>12||!stamp(raw.firstResponseAt)||raw.firstResponseAt<raw.at||raw.firstResponseAt>raw.answeredAt)return null;return {id:raw.id,unit:text(raw.unit,80),at:raw.at,answeredAt:raw.answeredAt,firstResponseAt:raw.firstResponseAt,responseCount:raw.responseCount,correct:raw.correct===true,helped:raw.helped===true,revealed:raw.revealed===true,seenBefore:raw.seenBefore===true,written:raw.written===true,phase:text(raw.phase,20)};}
 function cleanPrerequisite(raw,g){
- if(!text(raw?.unit,80)||!stamp(raw.selectedAt||raw.boundAt)||Number(raw.selectedAt||raw.boundAt)<g.startedAt||dayKey(raw.selectedAt||raw.boundAt)!==g.day||text(raw.nextStep).length<8)return null;
+ if(!text(raw?.unit,80)||!stamp(raw.selectedAt||raw.boundAt)||Number(raw.selectedAt||raw.boundAt)<g.startedAt||recordDay(g,raw.selectedAt||raw.boundAt)!==g.day||text(raw.nextStep).length<8)return null;
  const p={draftId:'',unit:text(raw.unit,80),title:text(raw.title,240),selectedAt:raw.selectedAt||raw.boundAt,boundAt:0,responseFloor:0,nextStep:text(raw.nextStep)};
- if(safeId(raw.draftId)&&raw.draftId!==g.draftId&&stamp(raw.boundAt)>=p.selectedAt&&dayKey(raw.boundAt)===g.day&&Number.isInteger(raw.responseFloor)&&raw.responseFloor>=0&&raw.responseFloor<12)Object.assign(p,{draftId:raw.draftId,boundAt:raw.boundAt,responseFloor:raw.responseFloor});
+ if(safeId(raw.draftId)&&raw.draftId!==g.draftId&&stamp(raw.boundAt)>=p.selectedAt&&recordDay(g,raw.boundAt)===g.day&&Number.isInteger(raw.responseFloor)&&raw.responseFloor>=0&&raw.responseFloor<12)Object.assign(p,{draftId:raw.draftId,boundAt:raw.boundAt,responseFloor:raw.responseFloor});
  return p;
 }
-function cleanFinishDraft(raw,g){return raw&&stamp(raw.updatedAt)>=g.startedAt&&dayKey(raw.updatedAt)===g.day?{kind:['finished','prerequisite','parked'].includes(raw.kind)?raw.kind:'finished',explanation:text(raw.explanation),check:text(raw.check),nextStep:text(raw.nextStep),oral:raw.oral===true,updatedAt:raw.updatedAt}:null;}
+function cleanFinishDraft(raw,g){return raw&&stamp(raw.updatedAt)>=g.startedAt&&recordDay(g,raw.updatedAt)===g.day?{kind:['finished','prerequisite','parked'].includes(raw.kind)?raw.kind:'finished',explanation:text(raw.explanation),check:text(raw.check),nextStep:text(raw.nextStep),oral:raw.oral===true,updatedAt:raw.updatedAt}:null;}
 function cleanFinish(raw,g){
- if(!raw||!['finished','prerequisite','parked'].includes(raw.kind)||!stamp(raw.at)||raw.at<g.startedAt||dayKey(raw.at)!==g.day)return null;
+ if(!raw||!['finished','prerequisite','parked'].includes(raw.kind)||!stamp(raw.at)||raw.at<g.startedAt||recordDay(g,raw.at)!==g.day)return null;
  const out={kind:raw.kind,at:raw.at,explanation:text(raw.explanation),check:text(raw.check),nextStep:text(raw.nextStep),oral:raw.oral===true,evidence:null};
  if(out.kind==='parked')return out.nextStep.length>=8?out:null;
  out.evidence=cleanEvidence(raw.evidence);
@@ -35,8 +38,8 @@ function cleanFinish(raw,g){
 }
 function cleanGoal(raw){
  if(!raw||!Object.hasOwn(POINTS,raw.category)||!Object.hasOwn(KEYS,raw.subject)||raw.category!=='recall'&&raw.category!==raw.subject||!stamp(raw.startedAt))return null;
- const day=dayKey(raw.startedAt),id=day+':'+raw.category;if(raw.id!==id||raw.day!==day)return null;
- const g={id,day,category:raw.category,subject:raw.subject,unit:text(raw.unit,80),title:text(raw.title,240),taskKind:text(raw.taskKind,30),startedAt:raw.startedAt,draftId:safeId(raw.draftId)?raw.draftId:'',boundAt:stamp(raw.boundAt),responseFloor:Number.isInteger(raw.responseFloor)&&raw.responseFloor>=0&&raw.responseFloor<12?raw.responseFloor:0,firstAttempt:null,prerequisite:null,finishDraft:null,finish:null,review:null};
+ const day=recordDay(raw,raw.startedAt),id=day+':'+raw.category;if(raw.id!==id||raw.day!==day)return null;
+ const g={...calendarTag(raw),id,day,category:raw.category,subject:raw.subject,unit:text(raw.unit,80),title:text(raw.title,240),taskKind:text(raw.taskKind,30),startedAt:raw.startedAt,draftId:safeId(raw.draftId)?raw.draftId:'',boundAt:stamp(raw.boundAt),responseFloor:Number.isInteger(raw.responseFloor)&&raw.responseFloor>=0&&raw.responseFloor<12?raw.responseFloor:0,firstAttempt:null,prerequisite:null,finishDraft:null,finish:null,review:null};
  if(!g.draftId||!g.boundAt||g.boundAt<g.startedAt){g.draftId='';g.boundAt=0;g.responseFloor=0;}
  if(g.draftId)g.firstAttempt=cleanFirst(raw.firstAttempt,g.boundAt);
  if(g.draftId)g.prerequisite=cleanPrerequisite(raw.prerequisite,g);
@@ -84,10 +87,10 @@ function bindCheck(state,g,draftId,now){
 function beginGoal(state,options={},now=Date.now()){
  if(!stamp(now)||!Object.hasOwn(POINTS,options.category)||!Object.hasOwn(KEYS,options.subject)||options.category!=='recall'&&options.category!==options.subject)return fail('Choose a Maths, Science or return-and-remember goal.');
  const d=init(state),day=dayKey(now),id=day+':'+options.category;if(d.goals[id])return {ok:true,goal:d.goals[id],already:true};
- const g={id,day,category:options.category,subject:options.subject,unit:text(options.unit,80),title:text(options.title,240)||'Finish, explain and check this learning task',taskKind:text(options.taskKind,30)||'practice',startedAt:now,draftId:'',boundAt:0,responseFloor:0,firstAttempt:null,prerequisite:null,finishDraft:null,finish:null,review:null};
+ const g={timeZone:TIME_ZONE,id,day,category:options.category,subject:options.subject,unit:text(options.unit,80),title:text(options.title,240)||'Finish, explain and check this learning task',taskKind:text(options.taskKind,30)||'practice',startedAt:now,draftId:'',boundAt:0,responseFloor:0,firstAttempt:null,prerequisite:null,finishDraft:null,finish:null,review:null};
  let bound;if(options.draftId){bound=bindCheck(state,g,options.draftId,now);if(!bound.ok)return bound;}
  if(d.trial&&now<d.trial.startedAt)return fail('The device date is earlier than this trial. Check its date before agreeing a goal.');
- d.trial??=cleanTrial({startedAt:now});d.goals[id]=g;
+ d.trial??=cleanTrial({startedAt:now,timeZone:TIME_ZONE});d.goals[id]=g;
  if(bound){g.unit=bound.draft.unit;g.draftId=bound.draft.id;g.boundAt=now;g.responseFloor=bound.attempt?.responses?.length||0;}
  return {ok:true,goal:g};
 }
