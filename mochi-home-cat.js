@@ -223,7 +223,7 @@ export function buildCat(T,info,{growth=4,lite=false}={}){
  const pose={sit:0,lie:0,crouch:0,headPitch:0,headYaw:0,headTilt:0,tailUp:.6,tailCurl:0,eye:1,happy:0,mouth:0,ears:0,blush:0,frontRaise:0,frontRaiseSide:1,wave:0,walk:0,purr:0,lean:0,lick:0,wiggle:0};
  const target={...pose};let blinkT=2+Math.random()*3,blink=0,time=0;
  const legWorld=wp[id.legupperFL].y;// shoulder height: the unit for strides
- let gait=0,moveW=0,airW=0,bank=0,look=0,wW=1,tW=0,gW=0,gaitName='walk';
+ let gait=0,moveW=0,airW=0,bank=0,look=0,wW=1,tW=0,gW=0,gaitName='walk',sink=0;
  const GAITS={walk:{off:[.25,.75,0,.5],duty:.62,stride:1.6},trot:{off:[0,.5,.5,0],duty:.5,stride:2.2},gallop:{off:[.5,.6,0,.1],duty:.38,stride:3.2}};
  for(const gg of Object.values(GAITS))gg.half=gg.stride*gg.duty/2;
  const ease=u=>u*u*(3-2*u);
@@ -250,7 +250,7 @@ export function buildCat(T,info,{growth=4,lite=false}={}){
   // ---- body ----
   for(let i=0;i<n;i++){lq[i].copy(restQ[i]);lp[i].copy(restP[i]);}
   const breathe=Math.sin(time*(p.lie>.5?1.6:2.6))*.004*(1+p.lie);
-  const P2=gait*Math.PI*2,bob=(-Math.cos(2*P2)*(.006*wW+.012*tW)+Math.sin(P2)*.025*gW)*moveW;
+  const P2=gait*Math.PI*2,bob=(-Math.cos(2*P2)*(.003*wW+.007*tW)+Math.sin(P2)*.02*gW)*moveW;
   const pitch=-.68*p.sit+.1*p.crouch+Math.sin(P2+.6)*.1*gW*moveW-.1*airW;
   lp[hips].y=hipH-p.sit*.2-p.lie*(hipH-.2)-p.crouch*.09+bob+breathe;lp[hips].z+=p.lie*.02-p.sit*.04;fk();
   turnAxis(hips,AX.x,pitch);turnAxis(hips,AX.z,Math.sin(time*40)*.006*p.purr+Math.sin(P2)*.025*wW*moveW+bank);
@@ -272,7 +272,7 @@ export function buildCat(T,info,{growth=4,lite=false}={}){
   // ---- legs: IK onto paw targets in mesh space ----
   const targets=LEGS.map((Lg,li)=>{
    let off=0,lift=0;for(const [gg,w] of [[GAITS.walk,wW],[GAITS.trot,tW],[GAITS.gallop,gW]]){if(w<.01)continue;const [o,l]=legCycle((gait+gg.off[li])%1,gg);off+=o*w;lift+=l*w;}
-   off*=moveW*legWorld;lift*=moveW;Lg.lift=lift;
+   off*=moveW*legWorld;lift*=moveW;Lg.lift=lift;Lg.off=off;
    const tgt=Lg.rest.clone();tgt.z+=off;tgt.y+=lift*.06;
    if(Lg.front){
     tgt.z+=p.lie*.12+p.sit*.02-p.crouch*.01+.12*airW;tgt.y+=p.lie*.0+.05*airW;
@@ -282,8 +282,15 @@ export function buildCat(T,info,{growth=4,lite=false}={}){
    }else{tgt.z+=p.sit*.05+p.lie*.06-.1*airW;tgt.x*=1+p.lie*.25;tgt.y+=.04*airW;}
    return tgt;
   });
-  // The toon cat's legs are short: if a stride asks for more reach than a planted leg has, lower the body a little.
-  let drop=0;LEGS.forEach((Lg,li)=>{const w=1-Math.min(1,Lg.lift/.05);if(w<=0)return;const hip=wp[Lg.ids[0]],t=targets[li],len=(Lg.La+Lg.Lb)*.97+(Lg.front?0:Lg.meta*.95),dx=hip.x-t.x,dz=hip.z-t.z,h=hip.y-t.y,need=Math.sqrt(Math.max(0,len*len-dx*dx-dz*dz));if(h>need)drop=Math.max(drop,(h-need)*w);});
+  // The toon cat's legs are short. Lower the body by what the longest reach of this stride needs (a planted paw at
+  // either end of its step) and hold that through the whole stride, so the cat glides instead of bobbing.
+  // A last check still lowers it further if a planted paw would otherwise leave the floor.
+  const half=(GAITS.walk.half*wW+GAITS.trot.half*tW+GAITS.gallop.half*gW)*moveW*legWorld;
+  const short=(Lg,t,dz0)=>{const hip=wp[Lg.ids[0]],len=(Lg.La+Lg.Lb)*.97+(Lg.front?0:Lg.meta*.95),dx=hip.x-t.x,dz=hip.z-t.z-dz0;return hip.y-t.y-Math.sqrt(Math.max(0,len*len-dx*dx-dz*dz));};
+  let need=0;LEGS.forEach((Lg,li)=>{for(const e of [half,-half])need=Math.max(need,short(Lg,targets[li],e-Lg.off));});
+  sink=still?need:damp(sink,need,6,dt);
+  let extra=0;LEGS.forEach((Lg,li)=>{const w=1-Math.min(1,Lg.lift/.05);if(w>0)extra=Math.max(extra,(short(Lg,targets[li],0)-sink)*w);});
+  const drop=Math.max(0,sink)+Math.max(0,extra);
   if(drop>0){lp[hips].y-=drop;fk();}
   LEGS.forEach((Lg,li)=>{
    const tgt=targets[li],lift=Lg.lift;

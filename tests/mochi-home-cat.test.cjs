@@ -64,3 +64,15 @@ test('paws stay on the floor when Mochi stands, sits, lies down or crouches',asy
  assert.ok(sitting<c.parts.body.getWorldPosition(new T.Vector3()).y*.6,'sitting lowers the haunches');
  c.dispose();
 });
+
+test('walking cats glide: the body rises and falls by under 1.5% of their height, with planted paws still on the floor',async()=>{
+ const {T,C}=await load();
+ for(const [info,growth,scale] of [[null,1,1],[F.catalog[0],4,.8],[F.catalog.find(c=>c.shape==='slender'),4,.8]])for(const speed of [.5,1.1,2.2]){
+  const c=C.buildCat(T,info,{growth});c.group.scale.setScalar(scale);const scene=new T.Scene();scene.add(c.group);let v=0,x=0;const hips=[],paws=[];
+  for(let i=0;i<500;i++){const dt=1/60;v=Math.min(speed,v+2.5*dt);x+=v*dt;c.group.position.z=x;c.update(dt,false,{speed:v,turn:0});scene.updateMatrixWorld(true);
+   if(i>300){hips.push(c.parts.body.getWorldPosition(new T.Vector3()).y);for(const L of c.parts.legs)if(L.lift<1e-6)paws.push(L.paw.getWorldPosition(new T.Vector3()).y);}}
+  const range=a=>Math.max(...a)-Math.min(...a),height=c.parts.height*scale;
+  assert.ok(range(hips)<height*.015,`${info?.name||'Mochi'} at ${speed}: body moves ${(range(hips)*1000).toFixed(0)} mm up and down`);
+  assert.ok(range(paws)<.005,'planted paws stay on the floor');c.dispose();
+ }
+});
