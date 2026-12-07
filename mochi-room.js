@@ -61,7 +61,7 @@ function init(){
      level:root.MochiPlanner?.pet(root.MochiPlanner.init(S)).level||0,
      onPet(){forwarding=true;try{petCat();}finally{forwarding=false;}},
      onStroke(n){forwarding=true;try{if(root.MochiHomeUI?.stroke)root.MochiHomeUI.stroke(n);else petCat();}finally{forwarding=false;}},
-     onBrush:n=>root.MochiHomeUI?.brush?.(n),onPlay:n=>root.MochiHomeUI?.play?.(n),onNap:n=>root.MochiHomeUI?.nap?.(n),onTap:(k,id)=>root.MochiHomeUI?.tap?.(k,id),
+     onBrush:n=>root.MochiHomeUI?.brush?.(n),onPlay:n=>root.MochiHomeUI?.play?.(n),onNap:n=>root.MochiHomeUI?.nap?.(n),onTap:(k,id)=>root.MochiHomeUI?.tap?.(k,id),onPlace:p=>root.MochiHomeUI?.place?.(p),
      toys:S.home?.toys||['feather','yarn'],worn:S.worn||{},reducedMotion:!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
      onError:fail
     });

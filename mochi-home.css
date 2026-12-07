@@ -86,3 +86,11 @@
 .room-mode{display:inline-flex;gap:4px;padding:4px;border:1px solid #e6daf0;border-radius:999px;background:#faf6fd;margin:0 auto 8px}
 .room-mode button{border:0;background:transparent;color:#6a4f86;border-radius:999px;padding:8px 16px;min-height:40px;font:600 14px system-ui;cursor:pointer}
 .room-mode button[aria-pressed=true]{background:#6a4590;color:#fff}
+
+/* v7.15: the garden and model credits */
+.mh-place{font-weight:600}
+.mh-place[data-place=garden]{background:#f3fbef;border-color:#bfe3b0;color:#3f7a35}
+.mh-credits{padding:8px 18px 14px;background:#fff;border-top:1px solid #f1e8f6;font-size:12.5px;color:#7a6a8b}
+.mh-credits summary{cursor:pointer;color:#9a87ab;font-size:12.5px;padding:4px 0}
+.mh-credits p{margin:6px 0;line-height:1.45}
+.mh-credits a{color:#6a4f86}

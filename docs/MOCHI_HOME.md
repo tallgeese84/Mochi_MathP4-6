@@ -36,19 +36,38 @@ When a need runs a little low, Mochi shows a gentle wish (“Wants to play…”
 
 He wanders, grooms, watches the window, naps in his bed (more often at night), sits in his box and climbs his cat tree when Euna has bought them. The room’s lighting follows the real clock: sunny day, golden evening, moonlit night with the lamp on. Up to three unlocked friends from the cat collection visit and can be petted.
 
+## The garden (v7.15.0)
+
+A door in the back wall of Mochi’s room opens onto a garden. Euna taps the door, or the **Garden** button above the room, and Mochi walks through it; the view fades softly and he steps out of his own house into the garden. **Home**, or his house door, brings him back.
+
+- The garden has flower beds, stepping stones, a lantern, trees and hills, butterflies in the day and fireflies at night. It follows the same clock as the room.
+- Mochi’s friends live in the cottage. They come out when Mochi arrives, wander and rest, and now and then go home for a while. Tapping the cottage makes Mochi knock, and anyone inside comes out. When Mochi goes back indoors, his friends follow him through the room door.
+- In the garden Mochi sniffs flowers, sunbathes, watches butterflies, visits the cottage and naps on the grass in the daytime. At night he heads home to bed only when he is very tired.
+- Feeding and **Nap** need the room: Mochi walks home first, then eats at his bowl or sleeps in his bed. Brushing, play, treats, tricks and the wardrobe work in either place.
+- Nothing is saved about where Mochi is. Each visit to the room starts indoors.
+
+## 3D models and credits
+
+The cats, the cottage and the cat tree are based on three Creative Commons Attribution 4.0 models. The credits are shown in the app under the room (**3D model credits**) and listed with the changes made in `models/CREDITS.md`.
+
+- **Every cat** (Mochi and all 99 friends) uses “Toon Cat FREE” by Omabuarts Studio. The mesh and skeleton were extracted once by `scripts/models/` into `mochi-toon-cat-data.js` (about 73 KB). `mochi-home-cat.js` poses the skeleton itself, so planted paws never slide, and paints each coat in a shader: tabby stripes, colour points, tortoiseshell patches, tuxedo whites, socks and bibs. Breeds differ in shape too (Maine Coon, tufted, fluffy, round and slender). Faces are painted as well: blinks, happy eyes, sleepy eyes and blushes.
+- **The friends’ cottage** is “Cat House” by Roman_Nilikovskii (`models/cat-cottage.glb`, about 300 KB).
+- **The cat tree** Euna can buy is “Cat house” by patrakeevasveta (`models/cat-tree.glb`, about 290 KB). Mochi climbs to its middle shelf.
+- The two buildings load after the room first appears. Until then, or if a file cannot load, simple built-in shapes stand in. All three files are cached for offline use.
+
 ## What Mochi looks like
 
-Mochi is a ginger tabby Maine Coon with green eyes, white socks and a blue collar with a bell. He has tall lynx-tipped ears, a cream mane and bib, cheek ruffs, shaggy britches, big paws and a long bushy tail. Kumo, the Maine Coon friend, shares the same build in brown. Long fur is made of soft teardrop locks merged into a few meshes per body part, and the mane and bib hang with gravity whatever pose he is in. `tests/mochi-home-cat.test.cjs` checks the breed features and the drawing budget.
+Mochi is a ginger tabby Maine Coon with green eyes, white socks, a cream bib and a blue collar with a bell. Since v7.15.0 he is a toon cat (see *3D models and credits*): a longer body, lynx-tipped ears and a plume of a tail mark him as a Maine Coon. Kumo, the Maine Coon friend, shares the build in brown. Each cat is one skinned mesh plus a few small extras, so three friends stay cheap to draw on a tablet. `tests/mochi-home-cat.test.cjs` checks the credits, breed features, coat patterns, painted faces, paws on the floor and the drawing budget.
 
 ## How Mochi moves
 
-Mochi’s legs follow the floor rather than a clock. His gait cycle advances with the distance he actually covers, so a planted paw stays put while his body moves over it. He walks, trots or gallops depending on speed, eases in and out of motion, steps when turning on the spot, and crouches and wiggles before a pounce. Cats are solid to each other: each has a two-circle footprint, steers around other cats, and is gently pushed apart if they still touch, with friends yielding to Mochi. `tests/mochi-home-scene.test.cjs` measures paw slide and the gap between cats directly.
+Mochi’s legs follow the floor rather than a clock. His gait cycle advances with the distance he actually covers, so a planted paw stays put while his body moves over it. He walks, trots or gallops depending on speed, eases in and out of motion, steps when turning on the spot, and crouches and wiggles before a pounce. Cats are solid to each other: each has a two-circle footprint, steers around other cats, and is gently pushed apart if they still touch, with friends yielding to Mochi. Since v7.15.0 the push treats each cat as a capsule joining its two circles, so a cat whose head is wedged against another’s side slides out sideways. The toon cat’s legs are short, so on a long stride the body dips slightly to keep every planted paw on the floor. `tests/mochi-home-scene.test.cjs` measures paw slide and the gap between cats directly.
 
 ## Technical notes
 
 - `mochi-home-core.js`: care rules (pure functions, unit-tested).
-- `mochi-home-cat.js`: procedural stylised cats, poses and accessories.
-- `mochi-home-scene.js`: room, behaviour, toys, particles, input and render loop. Loaded on demand with the release version; cached offline.
+- `mochi-home-cat.js`: the toon cat for every cat (from `mochi-toon-cat-data.js`), poses, coats and accessories.
+- `mochi-home-scene.js`: room, garden, doors, behaviour, toys, particles, input and render loop. Loaded on demand with the release version; cached offline with the two models in `models/` and `vendor/three-r180/GLTFLoader.js`.
 - `mochi-home-ui.js` and `mochi-home.css`: controls around the room.
 - `mochi-room.js`: the existing loader, now pointed at the new scene. It keeps picture mode, the WebGL fallback and retry, lighter Android graphics and the friend-count check.
 - Saved data: a new `S.home` record (needs, bond, toys, routine, counters, sound setting). Family sync carries it with the newest copy, like coins.
