@@ -1,5 +1,9 @@
 # v7.7.2 — 2026-10-11
 
+## 7.15.1 — smooth walking (2026-12-07)
+
+- The new toon cats bobbed up and down by about 6% of their height on every step. The short legs could not reach the end of a stride, and 7.15.0 lowered the body step by step to keep the paws down. The body now sits at the height the whole stride needs and stays there, so the remaining sway is under 1% of their height. Planted paws still stay on the floor. A new test measures both.
+
 ## 7.15.0 — Mochi’s garden and new 3D cats (2026-12-07)
 
 - Every cat is a new 3D toon cat: Mochi and all 99 friends, each in their own coat (tabby, colour point, tortoiseshell, tuxedo, solid) and breed shape. Faces are painted (blinks, happy and sleepy eyes, blushes), and Mochi keeps his collar, bell, ear tufts and wardrobe.
