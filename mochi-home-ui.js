@@ -117,12 +117,16 @@ const UI={
  brush(n){const r=H.act(home(),'brush',n);purrOn(900);if(r.done){api?.react('shine');after(r);clearTimeout(modeTimer);modeTimer=setTimeout(()=>{if(api?.mode==='brush')endMode();},1800);}else{persist();paintNeeds();}},
  play(n){const r=H.act(home(),'play',n);if(!r.ok){after(r);endMode();api?.react('yawn');return;}if(r.done){api?.react('hop');after(r);}else{persist();paintNeeds();}},
  nap(n){const r=H.act(home(),'nap',n);if(r.done){after(r);endMode();}else paintNeeds();},
- tap(kind,id){if(kind==='bowl')care('feed');else if(kind==='bed')care('nap');else if(kind==='basket')care('play');else if(kind==='friend'){const f=root.MochiCatFriends?.catalog?.find(c=>c.id===id);if(f)say(`${f.name} purrs happily. Friends are always welcome here.`);}}
+ place(p){const b=$('mhPlace');if(b){b.dataset.place=p;b.textContent=p==='garden'?'🏠 Home':'🌷 Garden';b.setAttribute('aria-label',p==='garden'?'Go back inside to Mochi’s room':'Go out to the garden');}
+  const g=$('mhGesture');if(g)g.textContent=p==='garden'?'Tap the cottage to call his friends · Tap Mochi’s door to go home · Drag to look around':'Tap Mochi to pet him · Tap the door to visit the garden · Drag to look around';
+  $('mhStage')?.setAttribute('data-place',p);say(p==='garden'?'Mochi trots out into the garden. His friends live in the little cottage!':'Home sweet home. Mochi’s bed and bowl are here.',4200);},
+ tap(kind,id){if(kind==='bowl')care('feed');else if(kind==='bed')care('nap');else if(kind==='basket')care('play');else if(kind==='cottage'){say(api?.getFriendCount?.()?'Knock knock! Mochi calls his friends out to play.':'The cottage is quiet today. Invite friends on the Cat Friends page and they will live here.');}else if(kind==='friend'){const f=root.MochiCatFriends?.catalog?.find(c=>c.id===id);if(f)say(`${f.name} purrs happily. Friends are always welcome here.`);}}
 };
 function init(){
  if(!$('mhDock'))return;
  $('mhDock').querySelectorAll('[data-care]').forEach(b=>{const k=b.dataset.care;b.innerHTML=svg(k,'mh-dock-ico')+`<span>${b.textContent}</span>`;b.onclick=()=>care(k);});
  $('mhModeDone').onclick=endMode;
+ $('mhPlace').onclick=()=>{if(!api?.goTo)return;if(api.mode&&api.mode!=='idle')endMode();api.goTo(api.place==='garden'?'room':'garden');};
  $('mhSound').onclick=()=>{const h=home();h.sound=!h.sound;if(!h.sound&&purr){purr.g.gain.value=0;}persist();paintDay();};
  refresh();
 }

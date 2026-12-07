@@ -101,3 +101,57 @@ test('playing chase never sends Mochi through a friend',async()=>{
  for(let i=0;i<30*40;i++){if(i%45===0)D.setToy(-2+Math.random()*4,-1.6+Math.random()*3.4);D.tick(1/30);worst=Math.min(worst,minGap(api));}
  assert.ok(worst>.95,`overlap ${(worst*100).toFixed(0)}%`);api.dispose();
 });
+
+// ---------------- v7.15: the garden ----------------
+const inside=(p,b)=>p.x>=b.minX-.01&&p.x<=b.maxX+.01&&p.z>=b.minZ-.01&&p.z<=b.maxZ+.01;
+const GARDEN={minX:-2.35,maxX:3.2,minZ:-2.05,maxZ:2.4},ROOM={minX:-2.45,maxX:2.45,minZ:-2.0,maxZ:2.1};
+async function until(api,run,ok,secs=40){for(let i=0;i<secs*2&&!ok();i++)run(.5);return ok();}
+
+test('the door in Mochi’s room leads to the garden and back, with a soft fade between them',async()=>{
+ const places=[];const {api,run}=await setup({onPlace:p=>places.push(p)});const D=api.debug;
+ assert.equal(api.place,'room');assert.ok(D.scene.getObjectByName('Room').visible);assert.equal(D.scene.getObjectByName('Garden').visible,false);
+ api.goTo('garden');let fade=0,opened=0;for(let i=0;i<30*40&&api.place!=='garden';i++){D.tick(1/30);fade=Math.max(fade,D.camera.children[0].material.opacity);opened=Math.max(opened,D.doors.room.open);}
+ assert.equal(api.place,'garden','Mochi walks through the door');assert.ok(opened>.9,'the door swings open');assert.ok(fade>.95,'the view fades softly between places');
+ assert.deepEqual(places,['garden']);assert.ok(D.scene.getObjectByName('Garden').visible);assert.equal(D.scene.getObjectByName('Room').visible,false);
+ run(4);assert.ok(inside(D.pos,GARDEN),'he comes out into the garden');
+ for(const a of ['purr','shine','hop','trick:sit','trick:spin','trick:roll','trick:wave']){api.react(a);run(3);}
+ run(40);assert.equal(api.place,'garden','he stays outside until asked');assert.ok(inside(D.pos,GARDEN),'and inside the garden fence');
+ api.goTo('room');assert.ok(await until(api,run,()=>api.place==='room'));run(4);
+ assert.deepEqual(places,['garden','room']);assert.ok(inside(D.pos,ROOM));
+ assert.equal(api.goTo('moon'),false,'only the two places exist');
+ api.dispose();
+});
+
+test('food and naps need the room, so Mochi heads home first when he is in the garden',async()=>{
+ const {api,run}=await setup();
+ api.goTo('garden');await until(api,run,()=>api.place==='garden');run(3);
+ api.react('eat');assert.ok(await until(api,run,()=>api.activity==='eat'),'he walks home to his bowl and eats');assert.equal(api.place,'room');
+ api.goTo('garden');await until(api,run,()=>api.place==='garden');run(3);
+ api.setMode('nap');assert.ok(await until(api,run,()=>api.activity==='sleep'),'and naps in his own bed');assert.equal(api.place,'room');
+ api.setMode('idle');api.dispose();
+});
+
+test('friends live in the cottage: they come out to play, go home for a while, and never overlap',async()=>{
+ const {api,run}=await setup();const D=api.debug;api.setFriends(F.catalog.slice(0,3));
+ api.goTo('garden');await until(api,run,()=>api.place==='garden');
+ const seen=new Set();let worst=Infinity,opened=0;
+ for(let i=0;i<30*150;i++){D.tick(1/30);for(const f of D.friends.values())seen.add(f.activity);opened=Math.max(opened,D.doors.cottage.open);
+  if(i%3===0){const cats=[{g:D.mochi.group,c:D.mochi,s:1},...[...D.friends.values()].filter(f=>f.activity!=='inside'&&f.activity!=='door').map(f=>({g:f.cat.group,c:f.cat,s:.8}))];
+   for(let a=0;a<cats.length;a++)for(let b=a+1;b<cats.length;b++)worst=Math.min(worst,gapOf(cats[a],cats[b]));}}
+ assert.ok(seen.has('door'),'friends walk through the cottage door');assert.ok(seen.has('rest')||seen.has('walk'),'and spend time in the garden');
+ assert.ok([...D.friends.values()].some(f=>f.cat.group.visible),'someone is out in the garden');
+ assert.ok(worst>.95,`cats in the garden keep apart (${(worst*100).toFixed(0)}%)`);
+ assert.ok(opened>.9,'the cottage door opens for them');
+ api.goTo('room');await until(api,run,()=>api.place==='room');run(12);
+ assert.ok([...D.friends.values()].every(f=>f.cat.group.visible&&inside(f.cat.group.position,ROOM)),'friends follow Mochi back inside');
+ api.dispose();
+});
+
+test('the cat tree uses its own shelf as the perch, and the room keeps working without the 3D models',async()=>{
+ const {api,run}=await setup({toys:['feather','yarn','tree']});const s=api.debug.treeSpots();
+ assert.ok(s.h>1&&s.h<1.6,'a perch Mochi can leap to');assert.ok(inside({x:s.approach[0],z:s.approach[1]},ROOM),'he climbs from inside the room');
+ run(2);assert.ok(api.debug.scene.getObjectByName('cottage'),'a simple cottage stands in until the model loads');
+ api.dispose();
+});
+function gapOf(A,B){const circ=x=>{const p=x.c.parts,y=x.g.rotation.y,fx=Math.sin(y),fz=Math.cos(y),f=(p.bodyLen*.66+p.headR*.3)*x.s,b=-p.bodyLen*.5*x.s,P=x.g.position;return [{x:P.x+fx*f,z:P.z+fz*f,r:p.headR*x.s},{x:P.x+fx*b,z:P.z+fz*b,r:Math.max(p.bodyW*1.05,p.headR*.7)*x.s}];};
+ let w=Infinity;for(const a of circ(A))for(const b of circ(B))w=Math.min(w,Math.hypot(a.x-b.x,a.z-b.z)/(a.r+b.r));return w;}

@@ -1,5 +1,15 @@
 # v7.7.2 — 2026-10-11
 
+## 7.15.0 — Mochi’s garden and new 3D cats (2026-12-07)
+
+- Every cat is a new 3D toon cat: Mochi and all 99 friends, each in their own coat (tabby, colour point, tortoiseshell, tuxedo, solid) and breed shape. Faces are painted (blinks, happy and sleepy eyes, blushes), and Mochi keeps his collar, bell, ear tufts and wardrobe.
+- A door in Mochi’s room leads to a garden, with a **Garden**/**Home** button above the room. The friends live in a cottage there: they come out when Mochi arrives, go home for a while, and come out when he knocks. Butterflies by day, fireflies at night.
+- Feeding and naps walk Mochi home first. Everything else works in either place.
+- The cat tree is a new 3D model; Mochi climbs to its middle shelf and the camera rises to keep him in view.
+- Planted paws stay on the floor on long strides, and cats that end up wedged against each other slide apart sideways.
+- The room API keeps its live `mode`, `activity` and `place` values (the room loader copied them once, so tapping **Brush** or **Nap** again did not end them).
+- Three CC BY 4.0 models are credited in the app under the room and in `models/CREDITS.md`: “Toon Cat FREE” by Omabuarts Studio, “Cat House” by Roman_Nilikovskii and “Cat house” by patrakeevasveta. See `docs/MOCHI_HOME.md`.
+
 ## 7.12.0 — AMC 8 preparation (2026-11-20)
 
 - Three contest topics that the Singapore primary syllabus leaves out, as Maths extension units with lessons, Quick checks and figures: right triangles and square roots (`amc-right`), probability by counting (`amc-chance`), and coordinates and negative numbers (`amc-coords`). Four forms each, several structurally different types per form, every answer recomputed by an independent route in tests.

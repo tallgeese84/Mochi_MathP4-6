@@ -86,7 +86,7 @@ test('every one of the 99 friends can be drawn in Mochi’s Home with a breed-ap
  const T=await import('../vendor/three-r180/three.module.js'),C=await import('../mochi-home-cat.js');
  const patterns=new Set();
  for(const info of F.catalog){const cat=C.buildCat(T,info,{growth:4,lite:true});patterns.add(cat.palette.pattern);assert.equal(cat.palette.coat,info.coat);assert.equal(cat.palette.eyes,info.eyes);cat.update(1/30);const scene=new T.Scene();scene.add(cat.group);cat.dispose();assert.equal(scene.children.length,0);}
- assert.deepEqual([...patterns].sort(),['point','solid','tabby']);
+ assert.deepEqual([...patterns].sort(),['point','solid','tabby','tortie'],'tortoiseshell and calico friends get patched coats');
  const mochi=C.buildCat(T,null,{growth:0});assert.equal(mochi.palette.name,'Mochi');assert.ok(mochi.parts.height>0);
  const grown=C.buildCat(T,null,{growth:4});assert.ok(grown.parts.height>mochi.parts.height,'Mochi grows taller as Euna learns');
 });
