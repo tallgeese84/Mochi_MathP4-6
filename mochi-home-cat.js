@@ -38,7 +38,7 @@ function decode(){
 }
 
 // ---------------- painted coat (shader) ----------------
-const VERT_HEAD=`attribute vec3 aBind;attribute vec3 aFur;attribute float aRegion;varying vec3 vBind;varying vec3 vFur;flat varying float vRegion;`;
+const VERT_HEAD=`attribute vec3 aBind;attribute vec3 aFur;attribute float aRegion;varying vec3 vBind;varying vec3 vFur;flat varying float vRegion;uniform float uFloorY;`;
 const FRAG_HEAD=`varying vec3 vBind;varying vec3 vFur;flat varying float vRegion;
 uniform vec3 uCoat;uniform vec3 uStripe;uniform vec3 uCream;uniform vec3 uIris;uniform vec3 uNose;uniform vec3 uInner;
 uniform float uPattern;uniform float uSocks;uniform float uBib;uniform float uLid;uniform float uHappy;uniform float uSleep;uniform float uBlush;
@@ -104,11 +104,13 @@ vec3 catColor(){
 }`;
 function coatMaterial(T,pal,lite){
  const U={uCoat:{value:new T.Color(pal.coat)},uStripe:{value:new T.Color(pal.stripe||pal.coat)},uCream:{value:new T.Color(pal.cream)},uIris:{value:new T.Color(pal.eyes)},uNose:{value:new T.Color(pal.nose)},uInner:{value:new T.Color(pal.inner)},
-  uPattern:{value:{solid:0,tabby:1,point:2,tortie:3}[pal.pattern]||0},uSocks:{value:pal.socks?1:0},uBib:{value:pal.bib?1:0},uLid:{value:0},uHappy:{value:0},uSleep:{value:0},uBlush:{value:0},
+  uPattern:{value:{solid:0,tabby:1,point:2,tortie:3}[pal.pattern]||0},uSocks:{value:pal.socks?1:0},uBib:{value:pal.bib?1:0},uLid:{value:0},uHappy:{value:0},uSleep:{value:0},uBlush:{value:0},uFloorY:{value:0},
   uEye:{value:new T.Vector4(TOON_CAT.landmarks.eyeL.c[0],TOON_CAT.landmarks.eyeL.c[1],TOON_CAT.landmarks.eyeL.r[0]*1.02,TOON_CAT.landmarks.eyeL.r[1]*1.02)}};
  const m=new T.MeshStandardMaterial({roughness:lite?.75:.62,metalness:0,side:T.DoubleSide});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VERT_HEAD).replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=aBind;vFur=aFur;vRegion=aRegion;');
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VERT_HEAD).replace('#include <begin_vertex>','#include <begin_vertex>\nvBind=aBind;vFur=aFur;vRegion=aRegion;')
+   // Fur that still touches the floor after posing is pressed flat against it rather than drawn through it.
+   .replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed.y=max(transformed.y,uFloorY);');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+FRAG_HEAD).replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( catColor(), opacity );');};
  m.customProgramCacheKey=()=>'mochi-toon-cat-2';m.userData.uniforms=U;return m;
 }
@@ -150,7 +152,8 @@ export function buildCat(T,info,{growth=4,lite=false}={}){
  const S=(.95+g*.12)*SH.size;
  // ---- geometry ----
  const geo=keep(new T.BufferGeometry());
- geo.setAttribute('position',new T.BufferAttribute(shapePositions(D,shape,D),3));
+ const shaped=shapePositions(D,shape,D);
+ geo.setAttribute('position',new T.BufferAttribute(shaped,3));
  geo.setAttribute('normal',new T.BufferAttribute(D.nor,3));
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(D.ji,4));
  geo.setAttribute('skinWeight',new T.BufferAttribute(D.wt,4));
@@ -205,8 +208,23 @@ export function buildCat(T,info,{growth=4,lite=false}={}){
  // ---- working pose (my own forward kinematics in mesh space) ----
  const lq=restQ.map(q=>q.clone()),lp=restP.map(p=>p.clone()),wq=bindQ.map(q=>q.clone()),wp=bindP.map(p=>p.clone());
  const sc=new Float32Array(n).fill(1);sc[id.head]=headScale;
+ // ---- floor probes: the outermost points of each bone's share of the body, in that bone's own frame ----
+ // Posing moves bones, not fur, so these let the pose check where the fur actually is and keep it above the floor.
+ const FLOOR=.004,probes=(()=>{const own=Array.from({length:n},()=>[]),cnt=shaped.length/3;
+  for(let v=0;v<cnt;v++){let b=0,w=0;for(let k=0;k<4;k++)if(D.wt[v*4+k]>w){w=D.wt[v*4+k];b=D.ji[v*4+k];}if(w>.45)own[b].push(v);}
+  const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1],[0,-1,1],[0,-1,-1],[1,-1,0],[-1,-1,0],[0,1,1],[0,1,-1],[1,0,1],[1,0,-1],[-1,0,1],[-1,0,-1]];
+  return own.map((vs,b)=>{if(!vs.length)return [];const iq=bindQ[b].clone().invert(),pts=vs.map(v=>new T.Vector3(shaped[v*3]-bindP[b].x,shaped[v*3+1]-bindP[b].y,shaped[v*3+2]-bindP[b].z).applyQuaternion(iq));
+   const pick=new Set();for(const d of dirs){let best=0,bv=-1e9;pts.forEach((q,i)=>{const t=q.x*d[0]+q.y*d[1]+q.z*d[2];if(t>bv){bv=t;best=i;}});pick.add(best);}return [...pick].map(i=>pts[i]);});})();
+ const pv=new T.Vector3();
+ // how thick each foreleg is at the elbow, so a lying cat's elbow rests on the floor rather than in it
+ for(const Lg of LEGS)if(Lg.front){const b=Lg.ids[1],ax=restP[Lg.ids[2]].clone().normalize();Lg.rElbow=FLOOR+Math.max(...probes[b].map(q=>q.clone().sub(ax.clone().multiplyScalar(q.dot(ax))).length()))*.85;}
+ // the tail's thickness at each joint, and the far tip of the last tail bone
+ const thick=b=>{const kid=B.findIndex(x=>x.parent===b),ax=kid>=0?restP[kid].clone().normalize():null;return Math.max(0,...probes[b].map(q=>ax?q.clone().sub(ax.clone().multiplyScalar(q.dot(ax))).length():0));};
+ const tailIds=['tail','tail01','tail02','tail03','tailend'].map(k=>id[k]),tailR=tailIds.map((b,k)=>FLOOR+.85*Math.max(thick(b),k?thick(tailIds[k-1]):0));
+ const tailTip=probes[tailIds[4]].reduce((a,q)=>q.length()>a.length()?q:a,new T.Vector3());tailR[4]=FLOOR+.85*thick(tailIds[3]);
+ function lowest(b){let m=Infinity;for(const o of probes[b]){pv.copy(o).multiplyScalar(sc[b]).applyQuaternion(wq[b]);if(pv.y+wp[b].y<m)m=pv.y+wp[b].y;}return m;}
  function fk(from=0){for(let i=from;i<n;i++){const p=B[i].parent;if(p<0){wq[i].copy(lq[i]);wp[i].copy(lp[i]);}else{wq[i].copy(wq[p]).multiply(lq[i]);wp[i].copy(lp[i]).multiplyScalar(sc[p]).applyQuaternion(wq[p]).add(wp[p]);}}}
- const tq=new T.Quaternion(),tq2=new T.Quaternion(),tv=new T.Vector3(),tv2=new T.Vector3(),tv3=new T.Vector3(),AX={x:new T.Vector3(1,0,0),y:new T.Vector3(0,1,0),z:new T.Vector3(0,0,1)};
+ const tq=new T.Quaternion(),tq2=new T.Quaternion(),tv=new T.Vector3(),tv2=new T.Vector3(),tv3=new T.Vector3(),tv4=new T.Vector3(),AX={x:new T.Vector3(1,0,0),y:new T.Vector3(0,1,0),z:new T.Vector3(0,0,1)};
  // Rotate bone i by a rotation expressed in mesh space (about its own origin).
  function turn(i,q){const p=B[i].parent;tq2.copy(q).multiply(wq[i]);if(p<0)lq[i].copy(tq2);else lq[i].copy(wq[p]).invert().multiply(tq2);fk(i);}
  function turnAxis(i,axis,angle){if(Math.abs(angle)<1e-6)return;tq.setFromAxisAngle(axis,angle);turn(i,tq);}
@@ -230,7 +248,7 @@ export function buildCat(T,info,{growth=4,lite=false}={}){
  // Stance: the paw moves back along the floor at exactly the body's speed; swing: it lifts and reaches forward.
  function legCycle(p,gg){if(p<gg.duty)return [gg.half*(1-2*p/gg.duty),0];const u=(p-gg.duty)/(1-gg.duty);return [-gg.half+2*gg.half*ease(u),Math.sin(Math.PI*u)];}
  const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
- const hips=id.torso,hipH=bindP[hips].y,sp1=id.spine01,sp2=id.spine02,neck=id.neck,hd=id.head,mouth=id.mouth,ears=[id.earL,id.earR],tails=['tail','tail01','tail02','tail03','tailend'].map(k=>id[k]);
+ const hips=id.torso,hipH=bindP[hips].y,sp1=id.spine01,sp2=id.spine02,neck=id.neck,hd=id.head,mouth=id.mouth,ears=[id.earL,id.earR],tails=['tail','tail01','tail02','tail03','tailend'].map(k=>id[k]),BODY=[hips,sp1,sp2,neck,hd];
  const poleRest=LEGS.map(Lg=>Lg.pole.clone());
  function update(dt,still=false,motion={}){
   time+=dt;for(const k of Object.keys(pose))pose[k]=still?target[k]:damp(pose[k],target[k],k==='eye'?18:6,dt);
@@ -275,7 +293,9 @@ export function buildCat(T,info,{growth=4,lite=false}={}){
    off*=moveW*legWorld;lift*=moveW;Lg.lift=lift;Lg.off=off;
    const tgt=Lg.rest.clone();tgt.z+=off;tgt.y+=lift*.06;
    if(Lg.front){
-    tgt.z+=p.lie*.12+p.sit*.02-p.crouch*.01+.12*airW;tgt.y+=p.lie*.0+.05*airW;
+    tgt.z+=p.lie*.12+p.sit*.02-p.crouch*.01+.12*airW;tgt.y+=.05*airW;
+    // Lying like a sphinx: the elbow is tucked under the chest on the floor and the forearm lies flat in front of it.
+    if(p.lie>.01){const sh=wp[Lg.ids[0]],up=sh.y-Lg.rElbow;if(up<Lg.La){const ez=sh.z-Math.sqrt(Lg.La*Lg.La-up*up);Lg.elbow=(Lg.elbowV||(Lg.elbowV=new T.Vector3())).set(sh.x,Lg.rElbow,ez);tgt.lerp(tv.set(Lg.rest.x,Lg.rest.y,ez+Math.sqrt(Math.max(0,Lg.Lb*Lg.Lb-(Lg.rElbow-Lg.rest.y)**2))),p.lie);}else Lg.elbow=null;}else Lg.elbow=null;
     const raise=Lg.side===p.frontRaiseSide?p.frontRaise:0,lick=Lg.side===p.frontRaiseSide?p.lick:0;
     if(raise>0){const sh=wp[Lg.ids[0]];tgt.lerp(tv.set(Lg.rest.x*.85+Math.sin(time*8)*.05*p.wave,sh.y+.02+Math.sin(time*9)*.02*p.wave,sh.z+.2),Math.min(1,raise));}
     if(lick>0){const m=wp[mouth];tgt.lerp(tv.set(Lg.rest.x*.35,m.y-.05,m.z-.02),Math.min(1,lick));}
@@ -292,20 +312,39 @@ export function buildCat(T,info,{growth=4,lite=false}={}){
   let extra=0;LEGS.forEach((Lg,li)=>{const w=1-Math.min(1,Lg.lift/.05);if(w>0)extra=Math.max(extra,(short(Lg,targets[li],0)-sink)*w);});
   const drop=Math.max(0,sink)+Math.max(0,extra);
   if(drop>0){lp[hips].y-=drop;fk();}
+  // ---- floor: lying and sitting rest the body on the floor, never in it ----
+  let low=Infinity;for(const b of BODY)low=Math.min(low,lowest(b));
+  if(low<FLOOR){lp[hips].y+=FLOOR-low;fk();}
+  // the tail lies along the floor: each joint stays a tail's thickness above it, bending the joint before when needed
+  for(let k=1;k<tails.length;k++){const b=tails[k],par=tails[k-1],r=tailR[k];if(wp[b].y>=r)continue;
+   const len=wp[b].distanceTo(wp[par]),ny=Math.max(-len,Math.min(len,r-wp[par].y)),hl=Math.sqrt(len*len-ny*ny);tv4.copy(wp[b]).sub(wp[par]);const h=Math.hypot(tv4.x,tv4.z)||1e-6;
+   tv4.set(tv4.x/h*hl,ny,tv4.z/h*hl).add(wp[par]);aim(par,b,tv4);}
+  {const e=tails[tails.length-1],r=tailR[tails.length-1]*.7;tv2.copy(tailTip).applyQuaternion(wq[e]);if(wp[e].y+tv2.y<r){const len=tv2.length(),ny=Math.max(-len,Math.min(len,r-wp[e].y)),h=Math.hypot(tv2.x,tv2.z)||1e-6,hl=Math.sqrt(len*len-ny*ny);
+   tv3.set(tv2.x/h*hl,ny,tv2.z/h*hl).normalize();tq.setFromUnitVectors(tv2.normalize(),tv3);turn(e,tq);}}
   LEGS.forEach((Lg,li)=>{
    const tgt=targets[li],lift=Lg.lift;
    const pole=poleRest[li].clone().applyQuaternion(bodyDelta);
-   if(Lg.front){ik(Lg,tgt,pole);}
+   let hock=null;
+   if(Lg.front){if(Lg.elbow)pole.lerp(tv.copy(Lg.elbow).sub(wp[Lg.ids[0]]).normalize(),p.lie);}
    else{// keep the long lower bone upright when standing, flat along the floor when sitting or lying
     const flat=Math.max(p.sit,p.lie,p.crouch*.4),hip=wp[Lg.ids[0]],reach=(Lg.La+Lg.Lb)*.97;
-    const up=tv2.set(0,1-flat*.85,-flat*.5).normalize(),toHip=tv3.copy(hip).sub(tgt).normalize(),hock=tgt.clone();
+    const up=tv2.set(0,1-flat*.85,-flat*.5).normalize(),toHip=tv3.copy(hip).sub(tgt).normalize();hock=tgt.clone();
     // When the paw is far behind (end of a stride) the hock leans towards the hip so the leg can still reach the floor.
-    for(let s=0;s<=10;s++){hock.copy(up).lerp(toHip,s/10).normalize().multiplyScalar(Lg.meta).add(tgt);if(hock.distanceTo(hip)<=reach)break;}
-    ik(Lg,hock,pole);aim(Lg.ids[2],Lg.foot,tgt);}
+    for(let s=0;s<=10;s++){hock.copy(up).lerp(toHip,s/10).normalize().multiplyScalar(Lg.meta).add(tgt);if(hock.distanceTo(hip)<=reach)break;}}
+   const solve=pl=>{if(Lg.front)ik(Lg,tgt,pl);else{ik(Lg,hock,pl);aim(Lg.ids[2],Lg.foot,tgt);}};
+   solve(pole);
+   // a folded knee or elbow stays above the floor: it swings outwards and up until it clears
+   if(lift<.02&&(p.lie>.01||p.sit>.01)){const out=new T.Vector3(Lg.side*.9,.45,Lg.front?-.2:.3).normalize();
+    for(const t of [.35,.7,1]){if(Math.min(lowest(Lg.ids[0]),lowest(Lg.ids[1]))>=FLOOR-.003)break;solve(pole.clone().lerp(out,t).normalize());}}
    // paws stay flat on the floor and curl as they lift
-   const f=Lg.foot,par=B[f].parent;tq.copy(bindQ[f]);tq2.setFromAxisAngle(AX.x,(Lg.front?.8:-.5)*lift+(Lg.front?0:-.6*Math.max(p.sit,p.lie)));tq.premultiply(tq2);lq[f].copy(wq[par]).invert().multiply(tq);fk(f);
+   const f=Lg.foot,par=B[f].parent,footAt=ang=>{tq.copy(bindQ[f]);tq2.setFromAxisAngle(AX.x,ang);tq.premultiply(tq2);lq[f].copy(wq[par]).invert().multiply(tq);fk(f);};
+   const tilt=(Lg.front?.8:-.5)*lift+(Lg.front?0:-.6*Math.max(p.sit,p.lie));footAt(tilt);
+   // a planted paw tilts only as far as its sole stays on the floor
+   if(lift<.02&&lowest(f)<FLOOR-.002){let lo=0,hi=1;for(let k=0;k<6;k++){const m=(lo+hi)/2;footAt(tilt*m);if(lowest(f)<FLOOR-.002)hi=m;else lo=m;}footAt(tilt*lo);}
   });
   for(let i=0;i<n;i++){bones[i].quaternion.copy(lq[i]);bones[i].position.copy(lp[i]);}
+  // the floor press is only right while the cat is upright (a roll-over turns the whole cat)
+  U.uFloorY.value=Math.cos(cat.rotation.z)>.999&&Math.abs(cat.rotation.x)<.01?0:-1e4;
  }
  function setPose(next){Object.assign(target,next);}
  function reset(){Object.assign(target,{sit:0,lie:0,crouch:0,headPitch:0,headYaw:0,headTilt:0,tailUp:.6,tailCurl:0,eye:1,happy:0,mouth:0,ears:0,blush:0,frontRaise:0,wave:0,walk:0,purr:0,lean:0,lick:0,wiggle:0});}

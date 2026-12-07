@@ -1,5 +1,12 @@
 # v7.7.2 — 2026-10-11
 
+## 7.15.2 — cats rest on the floor, not in it (2026-12-08)
+
+- Parts of the toon cats sank into the floor: lying chests and forelegs (by up to 13% of the cat’s height), drooping tails while sitting or sunbathing (up to a third of the height), and the toes of sitting hind paws. The pose rig moved bones without checking where the fur ended up.
+- Each bone now carries a few outermost points of its own fur. After posing, a lying or sitting body is raised until it rests on the floor. Tail joints stay a tail’s thickness above the floor, so the tail lies along it. Lying cats tuck their elbows under the chest with forearms flat in front, a folded knee or elbow swings out and up until it clears, and planted paws tilt only as far as the sole stays flat.
+- Any fur still touching the floor is pressed flat against it in the shader, except while a cat rolls over.
+- Checked for all 100 cats in 16 poses: the deepest point is now within about 1% of a cat’s height during a half-way lying transition, and within 0.3% in the finished poses (before the shader press). A new test covers Mochi and five friend shapes.
+
 ## 7.15.1 — smooth walking (2026-12-07)
 
 - The new toon cats bobbed up and down by about 6% of their height on every step. The short legs could not reach the end of a stride, and 7.15.0 lowered the body step by step to keep the paws down. The body now sits at the height the whole stride needs and stays there, so the remaining sway is under 1% of their height. Planted paws still stay on the floor. A new test measures both.

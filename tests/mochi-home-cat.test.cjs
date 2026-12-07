@@ -76,3 +76,17 @@ test('walking cats glide: the body rises and falls by under 1.5% of their height
   assert.ok(range(paws)<.005,'planted paws stay on the floor');c.dispose();
  }
 });
+
+test('no part of a cat sinks into the floor when it sits, lies down, sleeps, grooms or lets its tail droop',async()=>{
+ const {T,C}=await load();const v=new T.Vector3();
+ const poses={sit:{sit:1},lie:{lie:1},sleep:{lie:1,eye:0,tailCurl:.8},sunbathe:{lie:1,tailUp:.3,tailCurl:.8,headTilt:.3},groom:{sit:1,lick:1},tailDown:{sit:1,tailUp:0},wave:{sit:1,frontRaise:1,wave:1},crouch:{crouch:1}};
+ for(const [info,growth] of [[null,0],[null,4],[F.catalog.find(c=>c.shape==='round'),4],[F.catalog.find(c=>c.shape==='slender'),4],[F.catalog.find(c=>c.shape==='fluffy'),4],[F.catalog.find(c=>c.shape==='tufted'),4]]){
+  const c=C.buildCat(T,info,{growth,lite:true});const scene=new T.Scene();scene.add(c.group);const m=c.parts.mesh;
+  for(const [name,p] of Object.entries(poses)){c.reset();c.setPose(p);for(let i=0;i<5;i++)c.update(1/30,true);scene.updateMatrixWorld(true);
+   let low=Infinity;for(let i=0;i<m.geometry.attributes.position.count;i++){m.getVertexPosition(i,v);v.applyMatrix4(m.matrixWorld);low=Math.min(low,v.y);}
+   assert.ok(low>-c.parts.height*.006,`${info?.name||'Mochi'} ${name}: lowest fur ${(low/c.parts.height*100).toFixed(1)}% of its height below the floor`);}
+  assert.equal(c.parts.uniforms.uFloorY.value,0,'any last bit of fur touching the floor is pressed flat against it');
+  c.group.rotation.z=Math.PI;c.update(1/30,true);assert.ok(c.parts.uniforms.uFloorY.value<-100,'but not while the cat rolls over');
+  c.dispose();
+ }
+});
