@@ -1,5 +1,11 @@
 # v7.7.2 — 2026-10-11
 
+## 7.17.0 — one new topic a week (2026-12-09)
+
+- Maths introduces one new topic a week: a topic without two independent solutions, number topics first, then logic, geometry and algebra. It is offered first each day and then takes turns with older gaps, so about half of the day's new work is the new topic. When it has two independent solutions the next one starts.
+- Before this, the app kept offering the first half-finished topic, and no topic had passed a new challenge question since October.
+- The pathway report and export include `weeklyTopic`. See `docs/WEEKLY_TOPIC_V717.md`.
+
 ## 7.16.0 — how she is thinking (2026-12-09)
 
 - **Pace.** The app times each first answer against her own usual pace. A very quick wrong answer gets "read it once more"; a long one gets "check your first step".

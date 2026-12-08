@@ -97,6 +97,31 @@ function bridge(s,d){if(options.bridge)return options.bridge(s,d);const groups=n
 function setsToday(d,now){const k=dayKey(now);return (d.mixedLog||[]).filter(x=>x.completedAt&&dayKey(x.completedAt)===k).length;}
 function setsRecently(d,now){const k=[dayKey(now),dayKey(now-DAY),dayKey(now-2*DAY)];return (d.mixedLog||[]).filter(x=>x.completedAt&&k.includes(dayKey(x.completedAt))).length;}
 function redosToday(d,now){const k=dayKey(now);return d.attempts.filter(a=>a.phase==='redo'&&dayKey(a.answeredAt)===k).length;}
+// v7.17 One new topic a week. Records showed Maths practice staying on half-finished topics for weeks while
+// number and logic topics went untouched. Each week (from Monday) one topic that does not yet have two
+// independent solutions is the week's new topic: the one already begun this week, otherwise number topics
+// first, then logic, geometry and algebra, least-practised first; a topic left unfinished last week carries on. Each day it is offered first and then takes
+// turns with other practice, so about half of the day's new work is the new topic. When it reaches two
+// independent solutions the next one takes over, so a quick week can cover more than one.
+const NEW_RANK={number:0,logic:1,geometry:2,algebra:3};
+function weekStart(now){const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();}
+function weeklyTopic(d,now=Date.now(),rows){
+ if(options.weeklyNew===false)return null;
+ const ws=weekStart(now);rows=rows||D.units.map(u=>evidence(d,u.id,now));
+ const pool=rows.filter(e=>!unit(e.id).contest&&!e.id.startsWith('hcis-')&&e.apply<2&&!e.transfer&&!e.mastered&&!e.parked&&!e.needsTeaching&&!e.awaitingReview&&(!e.taught||practiceAvailable(d,e.id,'apply',now)));
+ if(!pool.length)return null;
+ const begun=id=>{const t=[d.lessons[id]?.completedAt||0,...d.attempts.filter(a=>a.unit===id&&a.mode==='practice'&&a.at<=now).map(a=>a.at)].filter(t=>t>=ws);return t.length?Math.min(...t):0;};
+ const ready=e=>unit(e.id).prerequisites.every(p=>evidence(d,p,now).apply>=1)?0:1,index=id=>D.units.findIndex(u=>u.id===id);
+ // A topic left unfinished last week carries on before a brand-new one starts.
+ const going=e=>e.attempts&&e.last>=now-10*DAY?0:1;
+ const active=pool.map(e=>[e,begun(e.id)]).filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
+ const e=active?active[0]:pool.slice().sort((a,b)=>ready(a)-ready(b)||going(a)-going(b)||(NEW_RANK[a.strand]??9)-(NEW_RANK[b.strand]??9)||a.attempts-b.attempts||index(a.id)-index(b.id))[0];
+ return {unit:e.id,title:e.title,strand:e.strand,taught:e.taught,begunThisWeek:!!active,weekOf:dayKey(ws)};
+}
+function weeklyTurn(d,id,now){
+ const today=d.attempts.filter(a=>a.mode==='practice'&&!a.skipped&&['guided','apply','transfer'].includes(a.phase)&&a.answeredAt<=now&&dayKey(a.answeredAt)===dayKey(now)),mine=today.filter(a=>a.unit===id).length;
+ return mine<=today.length-mine;
+}
 function recommend(s,now=Date.now()){
  const d=init(s),draft=d.draft,unfinished=Object.values(d.papers).find(p=>!p.submittedAt);
  if(unfinished)return {kind:'paper',paper:unfinished.id,reason:'Continue your paper. The time limit has not changed.'};
@@ -111,6 +136,8 @@ function recommend(s,now=Date.now()){
  if(due.length&&ready.length>=2&&!sets)return {kind:'mixed-set',due:due.length,reason:'Revise topics you have learnt. The questions are from different topics, so decide which method to use.'};
  if(!setsRecently(d,now)&&ready.length>=3)return {kind:'mixed-set',reason:'Warm up with mixed practice. Decide which method to use for each question.'};
  const redo=dueRedo(d,now);if(redo&&!redosToday(d,now))return {kind:'redo',attempt:redo.id,unit:redo.unit,reason:'Try again a question you got wrong a few days ago.'};
+ const weekly=weeklyTopic(d,now,rows);
+ if(weekly&&weeklyTurn(d,weekly.unit,now))return weekly.taught?{kind:'practice',unit:weekly.unit,weekly:true,reason:'This week’s new topic. Solve two questions on your own.'}:{kind:'learn',unit:weekly.unit,weekly:true,reason:'This week’s new topic. Study the worked example, then try a question on your own.'};
  // A unit whose unseen questions are used up is passed over, so new learning keeps moving (v7.10).
  const started=rows.find(e=>e.taught&&!e.parked&&e.stage!=='Revisit after a week'&&e.stage!=='Mixed-paper practice'&&practiceAvailable(d,e.id,undefined,now));if(started)return {kind:'practice',unit:started.id,reason:started.stage==='Apply'?'Solve two questions on your own.':'Try a challenge question without help.'};
  const next=D.units.find(u=>!rows.find(e=>e.id===u.id).taught&&u.prerequisites.every(p=>evidence(d,p,now).apply>=1))||D.units.find(u=>!rows.find(e=>e.id===u.id).taught);
@@ -392,7 +419,7 @@ function addExternal(d,entry,now=Date.now()){if(!text(entry.name,150)||!Number.i
 function report(d,now=Date.now()){
  const units=D.units.map(u=>evidence(d,u.id,now)),papers=paperDefinitions.map(p=>scorePaper(d,p.id)).filter(Boolean),qualifying=papers.filter(p=>p.qualifying),reviewed=d.attempts.filter(a=>d.reviews[a.id]?.verdict==='valid'&&independentFor(d,a)),reviewedStrands=new Set(reviewed.map(a=>unit(a.unit).strand));
  const external=d.external.filter(x=>x.independent&&x.unseen&&x.timed&&100*x.score/x.total>=D.target),breadth=qualifying.length===3&&Object.keys(D.strands).every(k=>{const total=qualifying.reduce((n,p)=>n+p.byStrand[k].total,0),correct=qualifying.reduce((n,p)=>n+p.byStrand[k].correct,0);return total&&correct/total>=.75;});
- return {goalMonth:d.goalMonth,target:D.target,practice:practiceCounts(d,now),...(Focus?{targetSkillWeek:Focus.week({question},d,subject,now)}:{}),...(Pilot&&d.tutorPilot?{tutorPilot: Pilot.report({question,independentFor,pendingWriting},d,subject,now)}:{}),...(Thinking&&d.thinking?{thinking:Thinking.report({unit},d,now)}:{}),...(options.writingReview?{writing:{total:d.attempts.filter(isWritten).length,pending:d.attempts.filter(a=>pendingWriting(d,a)).length,reviewed:d.attempts.filter(a=>isWritten(a)&&d.reviews[a.id]?.verdict==='valid'&&d.reviews[a.id].at>=a.answeredAt).length,automated:'Preliminary key-idea checks, not verified explanations.'}}:{}),plan:plan(d,now),errors:errorLog(d,now).slice(0,40),units,papers,qualifyingPapers:qualifying.length,reviewedStrands:reviewedStrands.size,externalChecks:external.length,breadth,internalTarget:qualifying.length===3&&breadth&&reviewedStrands.size===Object.keys(D.strands).length,externalReported:external.length>0,limits:options.limits||['The commercial booklet is a working benchmark, not an official entrance paper.','These original items and time limits are not psychometrically calibrated.','85% on three reserved mixed papers is an internal training goal, not an admissions cutoff.','Independent correctness does not automatically validate written reasoning.','Parent-entered external results and explanation reviews are self-reported.','No school admission probability is calculated.']};
+ return {goalMonth:d.goalMonth,target:D.target,practice:practiceCounts(d,now),...(Focus?{targetSkillWeek:Focus.week({question},d,subject,now)}:{}),...(Pilot&&d.tutorPilot?{tutorPilot: Pilot.report({question,independentFor,pendingWriting},d,subject,now)}:{}),...(Thinking&&d.thinking?{thinking:Thinking.report({unit},d,now)}:{}),...(weeklyTopic(d,now)?{weeklyTopic:weeklyTopic(d,now)}:{}),...(options.writingReview?{writing:{total:d.attempts.filter(isWritten).length,pending:d.attempts.filter(a=>pendingWriting(d,a)).length,reviewed:d.attempts.filter(a=>isWritten(a)&&d.reviews[a.id]?.verdict==='valid'&&d.reviews[a.id].at>=a.answeredAt).length,automated:'Preliminary key-idea checks, not verified explanations.'}}:{}),plan:plan(d,now),errors:errorLog(d,now).slice(0,40),units,papers,qualifyingPapers:qualifying.length,reviewedStrands:reviewedStrands.size,externalChecks:external.length,breadth,internalTarget:qualifying.length===3&&breadth&&reviewedStrands.size===Object.keys(D.strands).length,externalReported:external.length>0,limits:options.limits||['The commercial booklet is a working benchmark, not an official entrance paper.','These original items and time limits are not psychometrically calibrated.','85% on three reserved mixed papers is an internal training goal, not an admissions cutoff.','Independent correctness does not automatically validate written reasoning.','Parent-entered external results and explanation reviews are self-reported.','No school admission probability is calculated.']};
 }
 function validate(raw){
  const d=fresh();if(!raw)return d;if(raw.version!==1)throw Error('Unsupported entrance-path backup version.');
@@ -446,7 +473,7 @@ function merge(a,b){
  return validate(d);
 }
 function exportData(d){return validate(d);}
-return {D,B,independentFor,pendingWriting,firstOutcomeFor,feedbackEvidence,DAY,REV,TAGS,uid,unit,question,fresh,init,lesson,visit,concept,complete,record,evidence,recommend:(s,now=Date.now())=>avoidRepeat(s,recommend(s,now),now),avoidRepeat,practiceChoice,practiceAvailable,practiceCounts,startPractice,startMixed,startMixedItem,mixedNext,closeMixed,errorLog,tagError,dueRedo,startRedo,testDate,setTestDate,mockSchedule,dueMock,plan,answerFact,finishInvestigation,dayKey,touchDraft,help,respond,finishPractice,paperDefinitions,paperQuestions,startPaper,savePaperAnswer,interruptPaper,submitPaper,scorePaper,review,addExternal,report,validate,merge,exportData,ink,deferDraft,resumeDeferred,parkStale,heldOffer,supportStatus,needsCompletion,missTarget,reviewTarget,solvedStructures,freshCount};
+return {D,B,independentFor,pendingWriting,firstOutcomeFor,feedbackEvidence,DAY,REV,TAGS,uid,unit,question,fresh,init,lesson,visit,concept,complete,record,evidence,recommend:(s,now=Date.now())=>avoidRepeat(s,recommend(s,now),now),avoidRepeat,practiceChoice,practiceAvailable,practiceCounts,startPractice,startMixed,startMixedItem,mixedNext,closeMixed,errorLog,tagError,dueRedo,startRedo,testDate,setTestDate,mockSchedule,dueMock,plan,answerFact,finishInvestigation,dayKey,touchDraft,help,respond,finishPractice,paperDefinitions,paperQuestions,startPaper,savePaperAnswer,interruptPaper,submitPaper,scorePaper,review,addExternal,report,validate,merge,exportData,ink,deferDraft,resumeDeferred,parkStale,heldOffer,supportStatus,needsCompletion,missTarget,reviewTarget,solvedStructures,freshCount,weeklyTopic,weekStart};
 }
 root.MochiPathCore={create};
 if(typeof module!=='undefined')module.exports=root.MochiPathCore;
