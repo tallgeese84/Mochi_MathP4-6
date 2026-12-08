@@ -6,7 +6,7 @@ for(const [name,file,prefix,core,unit] of [
  const src=fs.readFileSync(require.resolve('../'+file),'utf8');
  const start=src.indexOf('function '+(prefix==='sp'?'selection':'editor')+'(');
  const render=vm.runInNewContext(src.slice(start,src.indexOf('function tutorPanel()',start))+';editor',{
-  E:core,pen:false,strokes:[],esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+  E:core,root:{},data:()=>({}),pen:false,strokes:[],esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
  });
  const q=core.B.make(unit,1,19723);
  test(name+': outside-help declaration is separate and above the working pad',()=>{

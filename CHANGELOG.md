@@ -1,5 +1,15 @@
 # v7.7.2 — 2026-10-11
 
+## 7.16.0 — how she is thinking (2026-12-09)
+
+- **Pace.** The app times each first answer against her own usual pace. A very quick wrong answer gets "read it once more"; a long one gets "check your first step".
+- **Sure / Not sure.** An optional tap before checking. Feeling sure but wrong is counted for grown-ups.
+- **Mochi's guess, checked by arithmetic.** After a first wrong numeric Maths answer, the AI says what she probably did and gives the sum that implies. The app works the sum out and shows the guess only if it gives exactly her answer from the question's own numbers. Mochi asks "Did you do this?" and saves her Yes or No. Once per question, up to 20 a day.
+- **The tutor remembers.** Hints and Ask Mochi now receive short notes about the topic: mistakes she confirmed, her pace, and sure-but-wrong counts.
+- **Automatic hints rise from three to ten a day** per subject.
+- **Grown-ups** get a "How she is thinking" table in each pathway's evidence panel; the same data is in the export as `thinking`.
+- Marks, mastery, help flags and rewards are unchanged. See `docs/THINKING_V716.md`.
+
 ## 7.15.2 — cats rest on the floor, not in it (2026-12-08)
 
 - Parts of the toon cats sank into the floor: lying chests and forelegs (by up to 13% of the cat’s height), drooping tails while sitting or sunbathing (up to a third of the height), and the toes of sitting hind paws. The pose rig moved bones without checking where the fur ended up.

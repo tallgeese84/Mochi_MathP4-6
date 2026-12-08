@@ -20,6 +20,8 @@ foundations and September 2027 SPERS-Sec1 planning goal remain available. Intern
 practice targets are not official school cutoffs or validated test equivalents.
 Exact 2027 test and application dates must be checked when published.
 
+**v7.16.0 — 9 December 2026.** Mochi notices how Euna is thinking: her pace, how sure she felt, and what she probably did when a Maths answer is wrong (an AI guess the app checks by arithmetic before asking her). Automatic hints rise to ten a day. See [How she is thinking](docs/THINKING_V716.md).
+
 **v7.15.0 — 7 December 2026.** Mochi and every friend are new 3D toon cats in their own coats. A door in Mochi’s room opens onto a **garden** where his friends live in a cottage, and the cat tree is a new 3D model. The three models are credited under CC BY 4.0 in the app and in `models/CREDITS.md`. See [Mochi’s Home](docs/MOCHI_HOME.md).
 
 **v7.7.2 — 11 October 2026.** Required weekly minutes stay unchanged. After Maths, Euna may choose one **optional five-minute Maths block**, resume saved work or delayed review, then try fresh application or transfer with help closed first. Pause/reload retains the remaining budget. Time completion remains separate from independent learning. See [Today’s Plan](docs/TODAY_PLAN.md).

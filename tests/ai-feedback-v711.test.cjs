@@ -60,7 +60,7 @@ test('every tutor prompt carries the shared rules and every reply is cleaned bef
 });
 
 test('one automatic nudge after a first wrong answer, in topics outside the pilot',async()=>{
- const now=Date.now(),d=M.fresh();N._reset();for(const u of ['rates','percent'])teach(M,d,u,now-20*DAY);
+ const now=Date.now(),d=M.fresh();N._reset();for(const u of ['rates','percent','capacity','remainders','cycles','factors'])teach(M,d,u,now-20*DAY);
  const wrong=(unit)=>{M.finishPractice(d);const v=M.startPractice(d,unit,{phase:'apply',now:Date.now()});M.touchDraft(d,{answer:'999999',working:'I added the two times'},Date.now());assert.ok(M.respond(d,Date.now()).ok);return v;};
  let calls=0,reply='What do both pumps fill together in **one** hour?';globalThis.netReady=()=>true;globalThis.callModel=async o=>{calls++;assert.match(o.system,/I added the two times/);assert.match(o.system,/plain text only/);return reply;};
  M.finishPractice(d);M.startPractice(d,'rates',{phase:'apply',now});assert.equal(N.gate('maths',M,d),'NOT_FIRST_INCORRECT','nothing before an answer');M.finishPractice(d);
@@ -71,8 +71,9 @@ test('one automatic nudge after a first wrong answer, in topics outside the pilo
  const v2=wrong('rates'),q2=M.question(v2);reply=`The answer is ${q2.answerLabel}.`;assert.equal(await N.run('maths',M,d,()=>{}),true);
  const note=N.read().notes[v2.id];assert.equal(note.live,false);assert.ok(!note.reply.includes(q2.answerLabel)||q2.text.includes(q2.answerLabel));assert.match(N.panel('maths',M,d),/built-in hint/);
  // Daily cap, pilot topics and the grown-up switch.
- reply='What is one part worth?';wrong('rates');assert.equal(await N.run('maths',M,d,()=>{}),true);
- wrong('rates');assert.equal(N.gate('maths',M,d),'DAILY_LIMIT');assert.equal(await N.run('maths',M,d,()=>{}),false);assert.equal(calls,3);
+ reply='What is one part worth?';assert.equal(N.LIMIT,10,'ten a day since v7.16');
+ for(let i=2;i<N.LIMIT;i++){wrong(['capacity','remainders','cycles','factors'][i%4]);assert.equal(await N.run('maths',M,d,()=>{}),true);}
+ wrong('rates');assert.equal(N.gate('maths',M,d),'DAILY_LIMIT');assert.equal(await N.run('maths',M,d,()=>{}),false);assert.equal(calls,N.LIMIT);
  N._reset();wrong('percent');assert.equal(N.gate('maths',M,d),'NOT_GENERAL','pilot topics keep their own quick check');assert.equal(N.panel('maths',M,d),'');
  wrong('rates');globalThis.MochiTutorPilot.setAuto(d,false);assert.equal(N.gate('maths',M,d),'PAUSED_BY_PARENT');assert.equal(N.panel('maths',M,d),'');globalThis.MochiTutorPilot.setAuto(d,true);
  // Solved while Mochi was thinking: nothing is shown and the daily count is returned.
