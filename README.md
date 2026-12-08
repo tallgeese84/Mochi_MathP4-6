@@ -20,6 +20,8 @@ foundations and September 2027 SPERS-Sec1 planning goal remain available. Intern
 practice targets are not official school cutoffs or validated test equivalents.
 Exact 2027 test and application dates must be checked when published.
 
+**v7.18.0 — 9 December 2026.** Six topics that had run out of challenge questions have new ones in reserve. See [Reserve challenge questions](docs/RESERVE_BANK_V718.md).
+
 **v7.17.0 — 9 December 2026.** Maths introduces one new topic a week, number topics first, sharing each day with older gaps. See [One new topic a week](docs/WEEKLY_TOPIC_V717.md).
 
 **v7.16.0 — 9 December 2026.** Mochi notices how Euna is thinking: her pace, how sure she felt, and what she probably did when a Maths answer is wrong (an AI guess the app checks by arithmetic before asking her). Automatic hints rise to ten a day. See [How she is thinking](docs/THINKING_V716.md).

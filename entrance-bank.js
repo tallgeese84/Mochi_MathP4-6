@@ -85,11 +85,11 @@ function rev2Bounds3(r,pick){
 }
 /* Revisions keep history stable: an attempt or paper stores the revision it was generated with, and
    every change to an existing template is gated on rev>=n so older attempts regenerate unchanged. */
-const REV=4;
+const REV=4,RESERVE=5;
 const moduleOf=u=>{if(!u.module)return root.MochiDSAExtension||(typeof require==='function'?require('./dsa-extension.js'):null);const key='MochiDSA_'+u.module;return root[key]||(typeof require==='function'?require('./dsa-'+u.module+'.js'):null);};
 function make(unit,form,seed,rev=REV){
  const u=D.units.find(x=>x.id===unit);if(!u||!Number.isInteger(form)||form<0||form>3||!Number.isSafeInteger(seed)||seed<0||seed>4294967295)throw Error('Invalid question identity');
- if(!Number.isInteger(rev)||rev<1)rev=1;if(rev>REV)rev=REV;
+ if(!Number.isInteger(rev)||rev<1)rev=1;if(rev>RESERVE)rev=RESERVE;
  const r=random((seed^parseInt(hash(unit),36)^Math.imul(form+1,2654435761))>>>0),pick=a=>a[r(0,a.length-1)];let q;
  const out=(text,answer,steps,params={},extra={})=>q={unit,strand:u.strand,form,seed,id:`ep1:${unit}:${form}:${seed}`,text,answer,steps,params,level:form===0?1:form===1?2:3,...extra};
  if(u.bridge){const G=root.MochiGeometryBridge||(typeof require==='function'?require('./geometry-bridge.js'):null),v=G.make(unit,form,seed,r,rev);if(v)out(v.text,v.answer,v.steps,v.params,v);}
@@ -230,6 +230,17 @@ function make(unit,form,seed,rev=REV){
  const PB=root.MochiPaperPractice||(typeof require==='function'?require('./paper-practice.js'):null);
  const advanced=rev>=3&&form===2?PB?.make(unit,seed):null;
  if(advanced)q={unit,strand:u.strand,form,seed,id:`ep1:${unit}:${form}:${seed}`,level:3,...advanced};
+ // Revision 5 is a reserve (v7.18): five new challenge problem types for Decomposition, served only when its
+ // ordinary challenge questions are all used. The default revision and past answers are unchanged.
+ if(rev>=5&&unit==='decomposition'&&form===2){
+  const kind=pick(['crossing-paths','corners-cut','path-inverse','plus-shape','slanted-strip']);q=null;
+  if(kind==='crossing-paths'){const w=r(18,30),h=r(11,17),p=r(1,3);out(`A rectangular garden is ${w} m long and ${h} m wide. Two straight paths, each ${p} m wide, cross the garden. One runs the full length and the other runs the full width, so they cross at right angles. Find the area of the garden that is not covered by the paths.`,(w-p)*(h-p),[`Slide the paths to two edges. The area left does not change.`,`What remains is one rectangle, ${w-p} m by ${h-p} m.`,`Area = ${w-p} × ${h-p} = ${(w-p)*(h-p)} m².`,`Check: ${w*h} − ${w*p} − ${h*p} + ${p*p} (the crossing is counted once) = ${(w-p)*(h-p)}.`],{w,h,p},{suffix:'m²'});}
+  if(kind==='corners-cut'){const a=r(2,5),s=2*a+2*r(2,6);out(`A square sheet of card has sides of ${s} cm. From each corner, a right-angled triangle is cut off. The two shorter sides of each triangle are ${a} cm long. Find the area of the card that is left.`,s*s-2*a*a,[`The square has area ${s} × ${s} = ${s*s} cm².`,`Each triangle has area ${a} × ${a} ÷ 2 = ${a*a/2} cm².`,`Four triangles remove ${2*a*a} cm².`,`Area left = ${s*s} − ${2*a*a} = ${s*s-2*a*a} cm².`],{s,a},{suffix:'cm²'});}
+  if(kind==='path-inverse'){const s=r(8,22),p=r(1,3),area=4*p*s+4*p*p;out(`A square lawn has a path ${p} m wide all the way round its outside. The path has an area of ${area} m². Find the length of one side of the lawn.`,s,[`Split the path into four ${p} m by ${p} m corner squares and four strips along the sides of the lawn.`,`The corners take ${4*p*p} m², leaving ${area-4*p*p} m² for the four strips.`,`Each strip is ${(area-4*p*p)/4} m² and ${p} m wide, so it is ${s} m long.`,`The lawn is ${s} m along each side.`],{p,area},{suffix:'m'});}
+  if(kind==='plus-shape'){const b=r(2,6),a=b+2*r(2,7);out(`Two rectangular strips of paper, each ${a} cm long and ${b} cm wide, are laid across each other at right angles to make a plus sign. They overlap in a square of side ${b} cm. Find the area of the plus sign.`,2*a*b-b*b,[`Each strip has area ${a} × ${b} = ${a*b} cm².`,`Together that is ${2*a*b} cm², but the overlap of ${b} × ${b} = ${b*b} cm² has been counted twice.`,`Area = ${2*a*b} − ${b*b} = ${2*a*b-b*b} cm².`],{a,b},{suffix:'cm²'});}
+  if(kind==='slanted-strip'){const w=r(14,26),h=r(6,12),e=r(3,8);out(`ABCD is a rectangle with AB = ${w} cm along the top and BC = ${h} cm. E lies on AB with AE = ${e} cm. F lies on DC with FC = ${e} cm. Find the area of the four-sided shape EBFD.`,(w-e)*h,[`EB and DF are both ${w} − ${e} = ${w-e} cm long and parallel, so EBFD is a parallelogram.`,`Its height is the breadth of the rectangle, ${h} cm.`,`Area = ${w-e} × ${h} = ${(w-e)*h} cm².`,`Check: the two triangles left over, AED and CFB, each have area ${e} × ${h} ÷ 2, and ${w*h} − ${e*h} = ${(w-e)*h}.`],{w,h,e},{suffix:'cm²'});}
+  q.structure='rev5:decomposition:'+kind;
+ }
  if(!q)throw Error('Unimplemented template');
  if(rev>=4&&unit==='circles'&&form===1)q.structure=q.params.radius?'focus:perimeter':'focus:arc';
  q.answerLabel??=typeof q.answer==='object'?`${q.answer.a}+${q.answer.b}π`:String(round(Number(q.answer))===Number(q.answer)?q.answer:q.answer);
@@ -249,5 +260,5 @@ function parse(input,suffix=''){
  try{const a=expr();return i===tokens.length&&a.every(Number.isFinite)?a.map(n=>n===0?0:n):null;}catch(_){return null;}
 }
 function mark(q,input){if(typeof q.answer==='string')return String(input).trim().toLowerCase()===q.answer.toLowerCase();const a=parse(input,q.suffix),b=typeof q.answer==='object'?[q.answer.a,q.answer.b]:[q.answer,0];return !!a&&a.every((x,i)=>Math.abs(x-b[i])<=1e-9*Math.max(1,Math.abs(b[i])));}
-root.MochiEntranceBank={REV,make,mark,parse,hash,fraction,modPow,exposed,bestPacks};if(typeof module!=='undefined')module.exports=root.MochiEntranceBank;
+root.MochiEntranceBank={REV,RESERVE,hasReserve:(unit,form)=>unit==='decomposition'&&form===2,make,mark,parse,hash,fraction,modPow,exposed,bestPacks};if(typeof module!=='undefined')module.exports=root.MochiEntranceBank;
 })(typeof globalThis!=='undefined'?globalThis:this);

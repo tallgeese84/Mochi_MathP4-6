@@ -1,6 +1,9 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const S=require('../science-path-core.js'),M=require('../entrance-core.js'),N=require('../nightly-plan-core.js');
+// The reserve bank (v7.18) is switched off in this file: these tests check the no-repeat guard on a used-up topic.
+// tests/reserve-bank-v718.test.cjs covers the reserve itself.
+S.B.reserveOff=true;M.B.reserveOff=true;
 const now=Date.parse('2026-10-27T15:00:00Z'),DAY=86400000;
 function teach(E,d,id,t=now-1000){for(let i=0;i<3;i++)E.visit(d,id,i,t);E.concept(d,id,E.unit(id).check[2],t+1);E.complete(d,id,t+2);}
 function answer(E,d,id,phase,seed,t=now){E.finishPractice(d);const v=E.startPractice(d,id,{phase,seed,now:t});assert(v,'a varied question must be available');const q=E.question(v);E.touchDraft(d,{answer:E===M?q.answerLabel:q.answer,working:'Use the stated relationship and compare the evidence.'},t+1);const out=E.respond(d,t+2);assert(out.ok);E.finishPractice(d);return out.attempt;}
