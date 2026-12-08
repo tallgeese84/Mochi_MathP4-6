@@ -2,7 +2,7 @@
    Diagnostic facts and provisional AI notes are kept separate from subject answers. */
 (function(root){
 'use strict';
-const DAY=86400000,MAX=600,AUTO_DAILY_LIMIT=3;
+const DAY=86400000,MAX=600,AUTO_DAILY_LIMIT=10;
 const skills={
  'relative-approach':'closing a gap from opposite directions',
  'average-speed':'total distance and total time',

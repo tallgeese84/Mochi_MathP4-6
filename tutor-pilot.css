@@ -5,3 +5,18 @@
 
 .tp-proactive{border:1px solid #aec7dc;border-left:4px solid #5d83a9;border-radius:14px;padding:14px 16px;margin:16px 0;background:#f5f9fc;line-height:1.55;color:#243548}.tp-proactive strong{display:block;margin-bottom:8px;font-size:1rem}.tp-proactive p{margin:0}.tp-parent input[type="checkbox"]{min-width:20px;min-height:20px;vertical-align:middle;margin-right:8px}
 .tp-proactive p{white-space:pre-wrap}
+
+/* v7.16 how she is thinking: the Sure / Not sure tap, the pace line and Mochi's checked guess */
+.th-sure{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px;font-size:.95rem;color:#4a5568}
+.th-sure button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #c5d3e0;background:#fff;color:#243548;font:inherit;cursor:pointer}
+.th-sure button[aria-pressed=true]{background:#5d83a9;border-color:#5d83a9;color:#fff}
+.th-cue{margin:10px 0;padding:10px 14px;border-radius:12px;background:#fff8e6;color:#5a4410;line-height:1.5}
+.th-guess{border:1px solid #cdbfe6;border-left:4px solid #8a6cc4;border-radius:14px;padding:14px 16px;margin:14px 0;background:#f8f5fd;color:#2f2545;line-height:1.55}
+.th-guess p{margin:0 0 8px}.th-guess p:last-child{margin-bottom:0}
+.th-sum{font-size:1.15rem;font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow-x:auto}
+.th-guess-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.th-guess-buttons button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #8a6cc4;background:#fff;color:#4a3580;font:inherit;font-weight:600;cursor:pointer}
+.th-quiet{font-size:.88rem;color:#6b6283}
+.th-next{font-weight:600}
+.th-parent{margin-top:18px}.th-table{width:100%;border-collapse:collapse;font-size:.92rem}.th-table th,.th-table td{border-bottom:1px solid #e3e8ee;padding:6px 8px;text-align:left;vertical-align:top}
+.th-table td:nth-child(n+2):nth-child(-n+5),.th-table th:nth-child(n+2):nth-child(-n+5){text-align:right;white-space:nowrap}
