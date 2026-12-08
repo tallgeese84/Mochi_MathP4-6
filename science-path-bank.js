@@ -170,20 +170,23 @@ function shuffle(a,r){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=r.
 /* History stability: attempts and papers are re-marked by regenerating (unit, form, seed). Revision 1
    output of every original template is frozen (tests/history-stability.test.cjs). Changes to an
    original template live in the revision-2 table; new sx- units are revision-independent. */
-const REV=3;
+const REV=3,RESERVE=4;
 const helpers={pair,statements,table,line,bar,numeric,written,roles,idea};
 const load=(name,file)=>root[name]||(typeof require==='function'?require(file):null);
 const S2=load('MochiSciencePathRev2','./science-path-rev2.js')?.(helpers)||{};
 const S3=load('MochiSciencePractice','./science-practice.js')?.bank(helpers)||{};
 const SX=load('MochiSciencePathSX','./science-path-sx.js')?.(helpers)||{};
+// Revision 4 is a reserve (v7.18): extra challenge questions for five units, served only when a unit's
+// ordinary questions of that form are all used. The default revision and past answers are unchanged.
+const S4=load('MochiSciencePathRev4','./science-path-rev4.js')?.(helpers)||{};
 for(const [id,forms] of Object.entries(SX))S[id]=forms;
 const ROLE_NAMES=['Changed','Measured','Kept the same'];
 const fmt=n=>String(Math.round(n*1e6)/1e6);
 const skillsFor=form=>form===0?['concept']:form===1?['application','evidence']:form===2?['transfer','explanation']:['mixed','evidence'];
 function make(id,form,seed,rev=REV){
  const u=D.units.find(x=>x.id===id);if(!u||!S[id]||!Number.isInteger(form)||form<0||form>3||!Number.isSafeInteger(seed)||seed<0||seed>4294967295)throw Error('Unknown science-path question');
- if(!Number.isInteger(rev)||rev<1)rev=1;if(rev>REV)rev=REV;
- const spec=(rev>=3&&S3[id]?.[form]||rev>=2&&S2[id]?.[form]||S[id][form])(rng(seed));
+ if(!Number.isInteger(rev)||rev<1)rev=1;if(rev>RESERVE)rev=RESERVE;
+ const spec=(rev>=4&&S4[id]?.[form]||rev>=3&&S3[id]?.[form]||rev>=2&&S2[id]?.[form]||S[id][form])(rng(seed));
  if(spec.kind)return makeKind(u,id,form,seed,spec);
  const canonical={text:spec.text,claim:spec.claim,wrong:spec.wrong,statements:spec.statements,reason:spec.reason,wrongReasons:spec.wrongReasons,figure:spec.figure};
  // Option order does not manufacture an unseen question. Semantic givens are fingerprinted.
@@ -266,6 +269,6 @@ function describe(q,a){
  const m=String(a||'').match(/^(c\d+|s[01-]{3}):r(-?\d+)$/);if(!m)return 'Not completed';const claim=q.statements?m[1].slice(1).split('').map((v,i)=>`${i+1}: ${v==='1'?'true':v==='0'?'false':'not selected'}`).join('; '):q.options[+m[1].slice(1)]||'No conclusion selected';return claim+' — '+(q.reasons[+m[2]]||'No reason selected');
 }
 function invalidReason(q){return q.kind==='numeric'?'Type a number (the unit is optional), for example 12.5 or 12.5 g. This has not been counted as a science error.':q.kind==='written'?'Write at least a short sentence before checking. This has not been counted as a science error.':q.kind==='roles'?'Choose a role for every variable before checking. This has not been counted as a science error.':'Select a conclusion (or every statement) and a reason before checking. This incomplete response has not been counted as an error.';}
-root.MochiSciencePathBank={REV,make,mark,parts,describe,ideaReport,hash,validAnswer:(q,a)=>parts(q,a).valid,parse,invalidReason,answerLimit:600,unitKey,templates:S,revisions:S2,roleNames:ROLE_NAMES};
+root.MochiSciencePathBank={REV,RESERVE,hasReserve:(id,form)=>!!S4[id]?.[form],make,mark,parts,describe,ideaReport,hash,validAnswer:(q,a)=>parts(q,a).valid,parse,invalidReason,answerLimit:600,unitKey,templates:S,revisions:S2,roleNames:ROLE_NAMES};
 if(typeof module!=='undefined')module.exports=root.MochiSciencePathBank;
 })(typeof globalThis!=='undefined'?globalThis:this);

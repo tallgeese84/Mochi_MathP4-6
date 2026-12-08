@@ -13,6 +13,8 @@ const w=dom.window,delay=ms=>new Promise(r=>setTimeout(r,ms));
  for(let i=0;i<80&&!w.MochiReady;i++)await delay(50);assert(w.MochiReady);assert.deepEqual(errors,[]);
  w.MochiEntranceUI.leave();w.MochiSciencePathUI.leave();w.MochiPlanUI.pause();
  const state=w.eval('S'),E=w.MochiSciencePath,now=Date.now();state.sciencePath=E.fresh();state.coins=42;
+ // The reserve bank (v7.18) is switched off here: this fixture checks the no-repeat guard on a used-up topic.
+ E.B.reserveOff=true;
  // No private plan or learner records: test ordinary Next/Another independently.
  w.MochiNightlyPlan={...w.MochiNightlyPlan,pending:()=>false,next:()=>null,prelude:()=>null,active:()=>false,adopt(){},boundary(){},bind(){}};
  const teach=id=>{for(let i=0;i<3;i++)E.visit(state.sciencePath,id,i,now-1000);E.concept(state.sciencePath,id,E.unit(id).check[2],now-999);E.complete(state.sciencePath,id,now-998);};

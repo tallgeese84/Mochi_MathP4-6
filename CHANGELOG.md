@@ -1,5 +1,11 @@
 # v7.7.2 — 2026-10-11
 
+## 7.18.0 — reserve challenge questions (2026-12-09)
+
+- Six unfinished topics had no unseen challenge questions left and so could not be mastered: Circuits, Water, Cells, Sound and pendulums, Chemical changes (Science) and Decomposition (Maths).
+- Each now has a reserve of new challenge questions, used only when the ordinary ones are all used. Ordinary questions and all past answers are unchanged.
+- Reserve Science questions are all marked automatically. See `docs/RESERVE_BANK_V718.md`.
+
 ## 7.17.0 — one new topic a week (2026-12-09)
 
 - Maths introduces one new topic a week: a topic without two independent solutions, number topics first, then logic, geometry and algebra. It is offered first each day and then takes turns with older gaps, so about half of the day's new work is the new topic. When it has two independent solutions the next one starts.

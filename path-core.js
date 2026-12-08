@@ -8,7 +8,7 @@ const Thinking=root.MochiThinking||(typeof require==='function'?require('./think
 const Pilot=root.MochiTutorPilot||(typeof require==='function'?require('./tutor-pilot-core.js'):null),subject=stateKey==='sciencePath'?'science':'maths';
 const Focus=root.MochiFocusSkills||(typeof require==='function'?require('./focus-skills.js'):null);
 const matches=(q,key)=>key.startsWith('focus:')?!!Focus?.matches(q,key):q.structure===key;
-const AMAX=B.answerLimit||180,REV=Number.isInteger(B.REV)&&B.REV>=1?B.REV:1,revOf=v=>Number.isInteger(v?.rev)&&v.rev>=1?Math.min(v.rev,REV):1,DAY=86400000,unit=id=>D.units.find(u=>u.id===id),stamp=n=>Number.isFinite(n)&&n>0&&n<8640000000000000?n:0;
+const AMAX=B.answerLimit||180,REV=Number.isInteger(B.REV)&&B.REV>=1?B.REV:1,RES=Number.isInteger(B.RESERVE)&&B.RESERVE>REV?B.RESERVE:0,MAXREV=Math.max(REV,RES),revOf=v=>Number.isInteger(v?.rev)&&v.rev>=1?Math.min(v.rev,MAXREV):1,DAY=86400000,unit=id=>D.units.find(u=>u.id===id),stamp=n=>Number.isFinite(n)&&n>0&&n<8640000000000000?n:0;
 const text=(s,n=6000)=>typeof s==='string'?s.slice(0,n):'',copy=x=>JSON.parse(JSON.stringify(x));
 const uid=()=>root.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 const ink=raw=>(Array.isArray(raw)?raw:[]).slice(-60).map(s=>(Array.isArray(s)?s:[]).slice(0,300).filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).map(p=>p.map(n=>Math.round(Math.max(0,Math.min(1,n))*10000)/10000))).filter(s=>s.length);
@@ -184,7 +184,7 @@ function missTarget(d,id,now=Date.now()){
  if(!a)return null;let structure='';try{structure=question(a).structure||'';}catch(_){/* legacy */}
  return {form:a.form,structure};
 }
-function practiceChoice(d,id,{phase,seed,form,rev,now=Date.now(),allowSaved=false,structure='',targeted=false,reviewForm=0}={}){
+function practiceChoice(d,id,{phase,seed,form,rev,now=Date.now(),allowSaved=false,structure='',targeted=false,reviewForm=0,reserve=false}={}){
  if(!unit(id))return null;
  const e=evidence(d,id,now),l=d.lessons[id]||{};
  phase=phase||(!l.completedAt&&!e.taught?'guided':e.overdue?'recall':e.apply<2?'apply':'transfer');
@@ -194,7 +194,7 @@ function practiceChoice(d,id,{phase,seed,form,rev,now=Date.now(),allowSaved=fals
  if(!keep&&(!['mixed','redo'].includes(phase)||!Number.isInteger(form)))form=phase==='guided'?0:phase==='apply'?1:phase==='transfer'?2:(e.delayed%2?2:1);
  let allowed=null;
  if(options.safeReview&&seed===undefined&&['recall','mixed'].includes(phase)){const t=reviewForm===1?{form:1,structures:null}:reviewTarget(d,id,form);form=t.form;allowed=t.structures;}
- rev=['redo','mixed'].includes(phase)&&Number.isInteger(rev)?Math.min(Math.max(rev,1),REV):REV;
+ rev=reserve?RES:['redo','mixed'].includes(phase)&&Number.isInteger(rev)?Math.min(Math.max(rev,1),MAXREV):REV;
  const last=new Map();for(const a of d.attempts||[])if(a.fingerprint)last.set(a.fingerprint,Math.max(last.get(a.fingerprint)||0,a.answeredAt||a.at||0));
  let value=seed===undefined?(parseInt(B.hash(id+':'+phase+':'+(d.attempts?.length||0)),36)>>>0):seed;
  let older=null;
@@ -213,6 +213,9 @@ function practiceChoice(d,id,{phase,seed,form,rev,now=Date.now(),allowSaved=fals
  }
  // A solved form-2 structure that the current bank no longer produces falls back to form 1.
  if(!older&&allowed&&form===2)return practiceChoice(d,id,{phase,seed,form:1,rev,now,allowSaved,reviewForm:1});
+ // v7.18 A unit whose ordinary practice or challenge questions are all used draws on the bank's reserve
+ // revision, if it has one. Reserve questions are new, so they count as fresh evidence.
+ if(!older&&!reserve&&RES&&!B.reserveOff&&seed===undefined&&!structure&&['apply','transfer'].includes(phase)&&B.hasReserve?.(id,form))return practiceChoice(d,id,{phase,form,now,targeted,reserve:true});
  return older;
 }
 function practiceAvailable(d,id,phase,now=Date.now()){return !!practiceChoice(d,id,{phase,now});}
