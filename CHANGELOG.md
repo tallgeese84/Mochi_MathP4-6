@@ -1,5 +1,10 @@
 # v7.7.2 — 2026-10-11
 
+## 7.18.1 — no more “lipstick” (2026-12-09)
+
+- The cats’ pink nose colour was applied to whole triangles of the low-polygon face, so it spread down over the lips and looked like lipstick. The nose is now painted by position as a small spot on the nose tip.
+- The line of a shut mouth is a soft dark colour; the inside of the mouth shows pink only when it opens.
+
 ## 7.18.0 — reserve challenge questions (2026-12-09)
 
 - Six unfinished topics had no unseen challenge questions left and so could not be mastered: Circuits, Water, Cells, Sound and pendulums, Chemical changes (Science) and Decomposition (Maths).
