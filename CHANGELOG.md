@@ -1,5 +1,13 @@
 # v7.7.2 — 2026-10-11
 
+## 7.19.0 — circle foundations (2026-12-09)
+
+- Three short topics now come before Circles: **Radius, diameter and circumference**, **Area of a circle**, and **Semicircles and quarter circles**. Each has a lesson built from the ground up, 8–12 kinds of question (whole circles, π = 3.14 and 22/7, working backwards, wheels, rings, quarter circles, tracks), challenge questions and Quick checks.
+- A **circle explorer** on the circle screens: the circumference unrolled beside the diameter, slices rearranged into a near-rectangle, and the curved and straight edges of semicircles and quarter circles.
+- After a wrong circle answer, a short note explains the form the answer needs: keep π in an answer "in terms of π", use 3.14 or 22/7 only when told, and join the parts with a plus sign.
+- When circles goes wrong, the next unfinished foundation is offered on the day's repair turns (not the week's new-topic turn), and opening Circles leads there first. Learners managing circles are not sent back.
+- Mock papers and every existing question are unchanged. See `docs/CIRCLES_V719.md`.
+
 ## 7.18.1 — no more “lipstick” (2026-12-09)
 
 - The cats’ pink nose colour was applied to whole triangles of the low-polygon face, so it spread down over the lips and looked like lipstick. The nose is now painted by position as a small spot on the nose tip.

@@ -800,6 +800,128 @@
      }
     ]
    }
+  },
+  {
+   "unit": "circ-measure",
+   "title": "Radius, diameter and circumference",
+   "forms": {
+    "1": [
+     {
+      "structure": "pb3:circ-measure:inverse",
+      "sample": "A circle has circumference 8π cm. Find its diameter."
+     },
+     {
+      "structure": "pb3:circ-measure:value-227",
+      "sample": "A round table top has radius 14 cm. Take π = 22/7. Find its circumference."
+     },
+     {
+      "structure": "pb3:circ-measure:value-314",
+      "sample": "A circular plate has radius 11 cm. Take π = 3.14. Find its circumference."
+     },
+     {
+      "structure": "pb3:circ-measure:wheel",
+      "sample": "A wheel has diameter 70 cm. It rolls along the ground and turns 8 complete times. Take π = 22/7. How far does it move, in centimetres?"
+     }
+    ],
+    "2": [
+     {
+      "structure": "pb3:circ-measure:gap",
+      "sample": "Two circles have the same centre. The inner circle has radius 4 cm, and the outer circle’s radius is 6 cm longer. How much longer is the outer circumference than the i…"
+     },
+     {
+      "structure": "pb3:circ-measure:string",
+      "sample": "A piece of string is exactly long enough to go once round a circular lid. The string is 220 cm long. Take π = 22/7. What is the radius of the lid?"
+     },
+     {
+      "structure": "pb3:circ-measure:turns",
+      "sample": "A wheel of radius 50 cm rolls in a straight line for 25.12 m without slipping. Take π = 3.14. How many complete turns does it make?"
+     }
+    ]
+   }
+  },
+  {
+   "unit": "circ-area",
+   "title": "Area of a circle",
+   "forms": {
+    "1": [
+     {
+      "structure": "pb3:circ-area:from-d",
+      "sample": "A circular rug has diameter 18 cm. Find its area. Give your answer in terms of π."
+     },
+     {
+      "structure": "pb3:circ-area:inverse",
+      "sample": "A circular mat has area 64π cm². What is its radius?"
+     },
+     {
+      "structure": "pb3:circ-area:value-227",
+      "sample": "A round flower bed has radius 21 m. Take π = 22/7. Find its area."
+     },
+     {
+      "structure": "pb3:circ-area:value-314",
+      "sample": "A circular badge has radius 3 cm. Take π = 3.14. Find its area."
+     }
+    ],
+    "2": [
+     {
+      "structure": "pb3:circ-area:from-circumference",
+      "sample": "A circle has circumference 12π cm. Find its area. Give your answer in terms of π."
+     },
+     {
+      "structure": "pb3:circ-area:ring",
+      "sample": "A circular pond has radius 9 m. A path 3 m wide goes all the way round it. Find the area of the path. Give your answer in terms of π."
+     },
+     {
+      "structure": "pb3:circ-area:value-from-c",
+      "sample": "A circle has circumference 62.8 cm. Take π = 3.14. Find its area."
+     }
+    ]
+   }
+  },
+  {
+   "unit": "circ-parts",
+   "title": "Semicircles and quarter circles",
+   "forms": {
+    "1": [
+     {
+      "structure": "pb3:circ-parts:quarter-area-227",
+      "sample": "A quarter circle has radius 7 cm. Take π = 22/7. Find its area."
+     },
+     {
+      "structure": "pb3:circ-parts:quarter-perimeter",
+      "sample": "A quarter circle has radius 2 cm. Find its perimeter. Give your answer in terms of π."
+     },
+     {
+      "structure": "pb3:circ-parts:quarter-perimeter-227",
+      "sample": "A quarter circle has radius 14 cm. Take π = 22/7. Find its perimeter."
+     },
+     {
+      "structure": "pb3:circ-parts:semi-perimeter",
+      "sample": "A semicircle has radius 8 cm. Find its perimeter: the whole way round, curved edge and straight edge. Give your answer in terms of π."
+     },
+     {
+      "structure": "pb3:circ-parts:semi-perimeter-314",
+      "sample": "A semicircular table top has radius 14 cm. Take π = 3.14. Find its perimeter."
+     }
+    ],
+    "2": [
+     {
+      "structure": "pb3:circ-parts:rect-semi-area",
+      "sample": "A shape is made of a rectangle 23 cm long and 12 cm wide, with a semicircle drawn outwards on one of its 12 cm sides. Find the area of the whole shape. Give your answe…"
+     },
+     {
+      "structure": "pb3:circ-parts:rect-semi-perimeter",
+      "sample": "A shape is made of a rectangle 24 cm long and 12 cm wide, with a semicircle drawn outwards on one of its 12 cm sides. Find the perimeter of the whole shape. Give your …"
+     },
+     {
+      "structure": "pb3:circ-parts:square-quarter",
+      "sample": "A square has sides of 4 cm. A quarter circle of radius 4 cm is drawn inside it, with its centre at one corner of the square. Find the area of the square that is outsid…"
+     },
+     {
+      "structure": "pb3:circ-parts:track",
+      "sample": "A running track has two straight sides, each 90 m long, joined at each end by a semicircle of diameter 60 m. How long is one lap round the track? Give your answer in t…"
+     }
+    ]
+   }
   }
  ]
 }

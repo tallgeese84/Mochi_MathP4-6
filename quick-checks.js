@@ -151,6 +151,24 @@ const maths={
   q('To guarantee a result when drawing without looking, which case should you imagine?',['The luckiest case.','The worst possible case.','The average case.'],1,'Imagine drawing as many as possible without succeeding. One more draw then forces success.'),
   q('Cards pair up to make the target sum. How many cards can you take without completing a pair?',['One from every pair.','Two from every pair.','None.'],0,'Taking one from each pair avoids the sum. One more card must complete a pair.')
  ],
+ 'circ-measure':[
+  q('A circle has radius 6 cm. Its diameter is…',['3 cm','6 cm','12 cm'],2,'A diameter goes right across through the centre, so it is two radii: 6 + 6 = 12 cm.'),
+  q('The circumference of a circle is…',['The space inside it.','The distance all the way round it.','The distance from the centre to the edge.'],1,'Circumference is a length round the edge. The space inside is the area.'),
+  q('The circumference of any circle is about how many of its diameters?',['2','About 3.14','10'],1,'That number is π. It is the same for every circle, big or small.'),
+  q('“Give your answer in terms of π” means…',['Put 3.14 in place of π.','Keep π as a symbol, as in 12π cm.','Leave π out.'],1,'Keep π in the answer, the way you keep cm. Use 3.14 or 22/7 only when the question says so.')
+ ],
+ 'circ-area':[
+  q('The area of a circle of radius r is…',['2 × π × r','π × r × r','π × diameter'],1,'Area = π × r × r. The other two give the circumference.'),
+  q('A circle has diameter 8 cm. Which number goes into π × r × r?',['8','4','16'],1,'Halve the diameter first: r = 4, so the area is π × 4 × 4 = 16π cm².'),
+  q('r² means…',['r × 2','r × r','r + r'],1,'The small 2 means multiply r by itself.'),
+  q('Which unit can the area of a circle have?',['cm','cm²','cm³'],1,'Area covers a flat surface, so it is counted in square units.')
+ ],
+ 'circ-parts':[
+  q('The area of a semicircle is…',['Half of π × r × r.','π × r × r plus the diameter.','Twice π × r × r.'],0,'A semicircle is half a circle, so its area is half of π × r × r.'),
+  q('The perimeter of a semicircle is…',['Half the circumference only.','Half the circumference plus the diameter.','The whole circumference.'],1,'Perimeter goes all the way round: the curved edge and the straight diameter.'),
+  q('The perimeter of a quarter circle includes…',['The curved edge only.','The curved edge and one radius.','The curved edge and two radii.'],2,'Trace the outline: the curved quarter, then two straight radii back to the start.'),
+  q('A semicircle of radius 5 cm has perimeter…',['5π cm','10 + 5π cm','15π cm'],1,'The curved edge is 5π cm and the diameter is 10 cm. Add them with a plus sign.')
+ ],
  'geo-measure':[
   q('Which unit measures a length, a covering, or a filling?',['cm for length, cm² for covering, cm³ for filling.','cm² for everything.','cm³ for length.'],0,'Count the lengths multiplied: one length is cm, two give cm², three give cm³.'),
   q('Which unit measures a length, a covering, or a filling?',['cm for length, cm² for covering, cm³ for filling.','cm² for everything.','cm³ for length.'],0,'Count the lengths multiplied: one length is cm, two give cm², three give cm³.'),
