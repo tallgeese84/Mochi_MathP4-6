@@ -90,3 +90,12 @@ test('no part of a cat sinks into the floor when it sits, lies down, sleeps, gro
   c.dispose();
  }
 });
+
+test('the nose is a small painted spot on the nose tip, and a shut mouth is not red (no “lipstick”)',async()=>{
+ const {T,C}=await load();const c=C.buildCat(T,null),U=c.parts.uniforms,src=fs.readFileSync(path.join(__dirname,'..','mochi-home-cat.js'),'utf8');
+ assert.ok(U.uNoseAt.value.isVector3&&U.uNoseAt.value.z>.5,'placed from the model’s own nose landmark');
+ assert.ok(!/mix\(col,uNose,vFur\.z\)/.test(src),'nose colour no longer spreads across whole triangles of the muzzle');
+ c.setPose({mouth:0});c.update(1/30,true);assert.equal(U.uMouth.value,0,'shut: the mouth line stays a soft dark colour');
+ c.setPose({mouth:1});for(let i=0;i<40;i++)c.update(1/30,true);assert.equal(U.uMouth.value,1,'open: the inside of the mouth is pink');
+ c.dispose();
+});

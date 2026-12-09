@@ -41,7 +41,7 @@ function decode(){
 const VERT_HEAD=`attribute vec3 aBind;attribute vec3 aFur;attribute float aRegion;varying vec3 vBind;varying vec3 vFur;flat varying float vRegion;uniform float uFloorY;`;
 const FRAG_HEAD=`varying vec3 vBind;varying vec3 vFur;flat varying float vRegion;
 uniform vec3 uCoat;uniform vec3 uStripe;uniform vec3 uCream;uniform vec3 uIris;uniform vec3 uNose;uniform vec3 uInner;
-uniform float uPattern;uniform float uSocks;uniform float uBib;uniform float uLid;uniform float uHappy;uniform float uSleep;uniform float uBlush;
+uniform float uPattern;uniform float uSocks;uniform float uBib;uniform float uLid;uniform float uHappy;uniform float uSleep;uniform float uBlush;uniform float uMouth;uniform vec3 uNoseAt;
 uniform vec4 uEye;
 float band(float x,float w){return 1.0-smoothstep(w*.55,w,abs(x));}
 float tortie(vec3 p){return sin(p.x*37.0+sin(p.z*19.0)*2.0)*sin(p.y*29.0+p.z*13.0)+.6*sin(p.z*31.0+p.x*23.0+p.y*7.0);}
@@ -94,17 +94,22 @@ vec3 catColor(){
   return col;
  }
  if(vRegion>1.5&&vRegion<2.5)return vec3(.95,.95,.97);
- if(vRegion>2.5&&vRegion<3.5)return vec3(.62,.16,.22);
+ // inside of the mouth: a soft dark line while the mouth is shut, pink-red only when it opens
+ if(vRegion>2.5&&vRegion<3.5)return mix(vec3(.36,.24,.24),vec3(.66,.22,.27),uMouth);
  if(vRegion>3.5)return vec3(.98,.97,.94);
  vec3 col=furColor(p);
- col=mix(col,uInner,vFur.y*.85);col=mix(col,uNose,vFur.z);
+ col=mix(col,uInner,vFur.y*.85);
+ // The nose is painted by position, as a small rounded triangle. (Marking whole triangles of this low-polygon
+ // face pink spread the colour down over the lips, which looked like lipstick.)
+ float ny=(p.y-uNoseAt.y-.047)/.017,nose=(1.0-smoothstep(.75,1.0,length(vec2(p.x/(.032-.012*clamp(-ny,0.,1.)),ny))))*step(uNoseAt.z-.09,p.z);
+ col=mix(col,uNose,nose);
  float cheek=1.0-smoothstep(.6,1.0,length(vec3((abs(p.x)-.165)/.05,(p.y-.69)/.035,(p.z-.47)/.08)));
  col=mix(col,vec3(1.0,.58,.65),cheek*uBlush*.6);
  return col*vFur.x;
 }`;
 function coatMaterial(T,pal,lite){
  const U={uCoat:{value:new T.Color(pal.coat)},uStripe:{value:new T.Color(pal.stripe||pal.coat)},uCream:{value:new T.Color(pal.cream)},uIris:{value:new T.Color(pal.eyes)},uNose:{value:new T.Color(pal.nose)},uInner:{value:new T.Color(pal.inner)},
-  uPattern:{value:{solid:0,tabby:1,point:2,tortie:3}[pal.pattern]||0},uSocks:{value:pal.socks?1:0},uBib:{value:pal.bib?1:0},uLid:{value:0},uHappy:{value:0},uSleep:{value:0},uBlush:{value:0},uFloorY:{value:0},
+  uPattern:{value:{solid:0,tabby:1,point:2,tortie:3}[pal.pattern]||0},uSocks:{value:pal.socks?1:0},uBib:{value:pal.bib?1:0},uLid:{value:0},uHappy:{value:0},uSleep:{value:0},uBlush:{value:0},uFloorY:{value:0},uMouth:{value:0},uNoseAt:{value:new T.Vector3(...TOON_CAT.landmarks.nose)},
   uEye:{value:new T.Vector4(TOON_CAT.landmarks.eyeL.c[0],TOON_CAT.landmarks.eyeL.c[1],TOON_CAT.landmarks.eyeL.r[0]*1.02,TOON_CAT.landmarks.eyeL.r[1]*1.02)}};
  const m=new T.MeshStandardMaterial({roughness:lite?.75:.62,metalness:0,side:T.DoubleSide});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
@@ -112,7 +117,7 @@ function coatMaterial(T,pal,lite){
    // Fur that still touches the floor after posing is pressed flat against it rather than drawn through it.
    .replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed.y=max(transformed.y,uFloorY);');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+FRAG_HEAD).replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( catColor(), opacity );');};
- m.customProgramCacheKey=()=>'mochi-toon-cat-2';m.userData.uniforms=U;return m;
+ m.customProgramCacheKey=()=>'mochi-toon-cat-3';m.userData.uniforms=U;return m;
 }
 
 // ---------------- shapes ----------------
@@ -264,7 +269,7 @@ export function buildCat(T,info,{growth=4,lite=false}={}){
   // ---- face ----
   blinkT-=dt;if(blinkT<0){blink=1;blinkT=2.5+Math.random()*4;}blink=Math.max(0,blink-dt*7);
   const open=Math.max(0,p.eye*(1-Math.sin(Math.min(1,blink)*Math.PI)));
-  U.uLid.value=p.happy>.5?1:Math.min(1,1-open);U.uHappy.value=p.happy>.5?1:0;U.uBlush.value=Math.min(1,p.blush);
+  U.uLid.value=p.happy>.5?1:Math.min(1,1-open);U.uHappy.value=p.happy>.5?1:0;U.uBlush.value=Math.min(1,p.blush);U.uMouth.value=Math.min(1,Math.max(0,(p.mouth-.12)/.3));
   // ---- body ----
   for(let i=0;i<n;i++){lq[i].copy(restQ[i]);lp[i].copy(restP[i]);}
   const breathe=Math.sin(time*(p.lie>.5?1.6:2.6))*.004*(1+p.lie);
