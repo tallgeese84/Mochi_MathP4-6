@@ -70,6 +70,36 @@ function independentlySolve(q){const p=q.params,f=q.form;
  case 'invariants':return f===0?solveReach(q.text):f===1?range(1,p.N).filter(n=>factors(n).length%2).length:f===2?p.colours*(p.need-1)+1:p.n/2+1;
  case 'bounds':if(p.variant==='three-sets')return solveThreeSets(p.N,p.a,p.b,p.c);if(p.variant==='five-numbers')return solveFive(p.T,p.L);
   return f===0||f===2?brutePacks(p.budget,p.costs,p.counts):f===1?range(0,p.total).find(n=>p.a+p.b-n<=p.total):p.total-(p.a-p.both)-p.b;
+ // v7.19 circle foundations: recomputed from the question text (and params only where they are the givens).
+ case 'circ-measure':case 'circ-area':case 'circ-parts':{
+  const k=q.structure.split(':')[2],t=q.text,num=re=>Number(t.match(re)[1]),PI=/π = 22\/7/.test(t)?22/7:/π = 3\.14/.test(t)?3.14:null;
+  const R=()=>/radius (\d+)/.test(t)?num(/radius (\d+)/):num(/diameter (\d+)/)/2,D=()=>2*R();
+  switch(k){
+   case 'from-r':case 'from-d':return q.unit==='circ-measure'?[0,D()]:[0,R()*R()];
+   case 'value-314':case 'value-227':return q.unit==='circ-measure'?PI*D():PI*R()*R();
+   case 'inverse':return q.unit==='circ-measure'?(/diameter\./.test(t)?num(/circumference (\d+)π/):num(/circumference (\d+)π/)/2):Math.sqrt(num(/area (\d+)π/));
+   case 'wheel':return PI*num(/diameter (\d+)/)*num(/turns (\d+) complete/);
+   case 'string':return num(/string is (\d+) cm/)/PI/2;
+   case 'gap':return [0,2*num(/radius is (\d+) cm longer/)];
+   case 'turns':return Math.round(num(/for ([\d.]+) m/)*100/(2*PI*num(/radius (\d+)/)));
+   case 'from-circumference':return [0,(num(/circumference (\d+)π/)/2)**2];
+   case 'ring':{const r0=num(/radius (\d+) m/),w=num(/path (\d+) m wide/);return [0,(r0+w)**2-r0*r0];}
+   case 'value-from-c':{const r0=num(/circumference ([\d.]+) cm/)/(2*PI);return PI*r0*r0;}
+   case 'semi-area':return [0,R()*R()/2];
+   case 'semi-arc':return [0,R()];
+   case 'quarter-area':return [0,R()*R()/4];
+   case 'semi-perimeter':return [2*R(),R()];
+   case 'quarter-perimeter':return [2*R(),R()/2];
+   case 'quarter-area-227':return PI*R()*R()/4;
+   case 'semi-perimeter-314':return 2*R()+PI*R();
+   case 'quarter-perimeter-227':return 2*R()+PI*2*R()/4;
+   case 'rect-semi-perimeter':{const w=num(/rectangle (\d+) cm long/),h=num(/(\d+) cm wide/);return [2*w+h,h/2];}
+   case 'rect-semi-area':{const w=num(/rectangle (\d+) cm long/),h=num(/(\d+) cm wide/);return [w*h,(h/2)**2/2];}
+   case 'square-quarter':{const s2=num(/sides of (\d+) cm/);return [s2*s2,-s2*s2/4];}
+   case 'track':return [2*num(/each (\d+) m long/),num(/diameter (\d+) m/)];
+  }
+  throw Error('Unknown circle question kind '+k);
+ }
  default:throw Error('Missing independent solver: '+q.unit);
  }
 }

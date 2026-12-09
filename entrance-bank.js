@@ -92,7 +92,7 @@ function make(unit,form,seed,rev=REV){
  if(!Number.isInteger(rev)||rev<1)rev=1;if(rev>RESERVE)rev=RESERVE;
  const r=random((seed^parseInt(hash(unit),36)^Math.imul(form+1,2654435761))>>>0),pick=a=>a[r(0,a.length-1)];let q;
  const out=(text,answer,steps,params={},extra={})=>q={unit,strand:u.strand,form,seed,id:`ep1:${unit}:${form}:${seed}`,text,answer,steps,params,level:form===0?1:form===1?2:3,...extra};
- if(u.bridge){const G=root.MochiGeometryBridge||(typeof require==='function'?require('./geometry-bridge.js'):null),v=G.make(unit,form,seed,r,rev);if(v)out(v.text,v.answer,v.steps,v.params,v);}
+ if(u.bridge){const G=u.circleBridge?root.MochiCircleBridge||(typeof require==='function'?require('./circle-bridge.js'):null):root.MochiGeometryBridge||(typeof require==='function'?require('./geometry-bridge.js'):null),v=G.make(unit,form,seed,r,rev);if(v)out(v.text,v.answer,v.steps,v.params,v);}
  if(u.extension){const X=moduleOf(u),v=X.make(unit,form,seed,r,rev);if(v)out(v.text,v.answer,v.steps,v.params,v);}
  else if(unit==='hcis-statistics'){
   if(form===0){const mean=r(6,18),a=r(1,4),v=[mean-a,mean,mean+a];out('The three scores are '+v.join(', ')+'. What is their mean?',mean,['Add the three scores: '+v.reduce((s,x)=>s+x,0)+'.','Divide by three: '+mean+'.'],{v});}

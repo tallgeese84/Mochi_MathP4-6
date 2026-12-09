@@ -43,7 +43,9 @@ function burst(fx){
 const STAGE_ORDER=['Learn','Apply','Connect','Revisit after a week','Mixed-paper practice'];
 function stageProgress(e){const i=STAGE_ORDER.indexOf(e.stage);return e.taught?Math.max(.08,i/ (STAGE_ORDER.length-1)):0;}
 function trail(P,E,d,strandKey,nextId,now=Date.now()){
- const units=E.D.units.filter(u=>u.strand===strandKey),seen=ringMemory();
+ const list=E.D.units.filter(u=>u.strand===strandKey),units=list.filter(u=>!u.before),seen=ringMemory();
+ // A foundation unit can ask to be shown just before the topic it prepares for (v7.19 circle foundations).
+ for(const u of list.filter(u=>u.before)){const i=units.findIndex(x=>x.id===u.before);units.splice(i<0?units.length:i,0,u);}
  return `<ol class="ux-trail">${units.map((u,i)=>{const e=E.evidence(d,u.id,now),p=stageProgress(e),done=e.delayed>0||e.stage==='Mixed-paper practice',ready=u.prerequisites.every(id=>E.evidence(d,id,now).apply>=1),state=done?'done':u.id===nextId?'next':e.taught?'started':ready?'open':'later',star=u.extension||u.id.startsWith('sx-');
   return `<li data-state="${state}" data-unit="${u.id}"><button type="button" class="ux-node" data-lesson="${u.id}" aria-label="${esc(u.title)}: ${state==='done'?'done':state==='next'?'next step':state==='started'?'in progress':'not started'}"><span class="ux-ring" data-p="${p.toFixed(2)}" style="--p:${(seen[u.id]??p).toFixed(2)}"><span>${done?PAW:i+1}</span></span>${star?'<span class="ux-star" aria-hidden="true">★</span>':''}<span class="ux-node-name">${esc(u.title.replace(/^Challenge · /,''))}</span></button></li>`;}).join('')}</ol>`;
 }
