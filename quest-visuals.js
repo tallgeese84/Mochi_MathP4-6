@@ -72,12 +72,12 @@ function shortCopy(host){
   const phase=today.dataset.phase||'baseline',part=today.dataset.part||'';
   const kicker=host.querySelector('.focus-kicker'),title=host.querySelector('.focus-title'),sub=host.querySelector('.focus-sub'),btn=host.querySelector('.focus-start');
   if(kicker)kicker.textContent=phase==='done'?'DONE':'TODAY';
-  if(phase==='baseline'){if(title)title.textContent='Math Check '+(part||'1');}
+  if(phase==='baseline'){if(title)title.textContent='Maths Check '+(part||'1');}
   else if(phase==='transfer'){if(title)title.textContent='New Problems';}
   else if(phase==='review'){if(title)title.textContent='Quick Review';}
   else if(phase==='done'){if(title)title.textContent='All done!';if(sub)sub.textContent='Nice work today.';}
   if(btn)btn.textContent=/continue/i.test(btn.textContent||'')?'Continue →':'Start →';
-  const map=[['Starting point · Part 1','Math Check 1'],['Starting point · Part 2','Math Check 2'],['Starting point · Part 3','Math Check 3'],['Starting point · Part 4','Math Check 4'],['Adaptive transfer check','Mix It Up'],['Repair one weak idea','Fix One Thing'],['Review together + light challenge','Challenge']];
+  const map=[['Starting point · Part 1','Maths Check 1'],['Starting point · Part 2','Maths Check 2'],['Starting point · Part 3','Maths Check 3'],['Starting point · Part 4','Maths Check 4'],['Adaptive transfer check','Mix It Up'],['Repair one weak idea','Fix One Thing'],['Review together + light challenge','Challenge']];
   host.querySelectorAll('.focus-row b').forEach(el=>{const hit=map.find(([a])=>el.textContent.trim()===a);if(hit)el.textContent=hit[1];});
   host.querySelectorAll('.focus-row').forEach((row,i)=>{const c=row.querySelector('.focus-check');if(c&&!row.classList.contains('done')&&!row.classList.contains('current'))c.textContent=String(i+1);if(c&&row.classList.contains('current'))c.textContent='→';if(row.classList.contains('current')){row.tabIndex=0;row.setAttribute('role','button');row.onclick=()=>host.querySelector('.focus-start')?.click();}});
   const more=host.querySelector('.focus-more>summary');if(more)more.textContent='More';

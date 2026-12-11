@@ -17,11 +17,11 @@ Photosynthesis makes food using light energy. Respiration releases energy from f
 
 Do not memorise “plants take in carbon dioxide and animals take in oxygen” as a complete account. Plants also use oxygen in aerobic respiration. For primary questions, identify which process is being asked about before stating the gas inputs and outputs.
 ## Worked investigation: light
-To investigate whether light is needed for photosynthesis, a classroom demonstration may compare leaf regions receiving light with regions kept dark, then test for starch after appropriate preparation. The setup must account for previously stored starch and other differences.
+To investigate whether light is needed for photosynthesis, a classroom demonstration may compare leaf regions receiving light with regions kept dark, then test for starch after appropriate preparation. The set-up must account for previously stored starch and other differences.
 
 The chemical procedures in a starch test require trained adult supervision and are not a home activity in this app. Learn the reasoning from recorded observations or a safe classroom demonstration: a starch result is evidence about stored food under the test conditions, not a direct photograph of energy.
 ## Evaluate an illustration
-The seedling illustration presents a possible setup, not measured results. Compare starting sizes, water, soil, temperature, duration and light. If one plant begins larger, final height alone is not a fair measure of growth. A shade box may also change temperature and air movement.
+The seedling illustration presents a possible set-up, not measured results. Compare starting sizes, water, soil, temperature, duration and light. If one plant begins larger, final height alone is not a fair measure of growth. A shade box may also change temperature and air movement.
 
 Propose improvements before predicting results. Measure change in height and other suitable signs, use similar starting plants and repeat observations. A long pale shoot in darkness does not establish that darkness produces a healthier plant; height and health are different claims.
 ## Explain and transfer

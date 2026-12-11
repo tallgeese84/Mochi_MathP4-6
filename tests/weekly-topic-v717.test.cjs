@@ -5,7 +5,7 @@ globalThis.window=globalThis;
 const M=require('../entrance-core.js'),S=require('../science-path-core.js');
 const DAY=864e5,WED=new Date(2026,11,9,10).getTime(); // a Wednesday morning, local time
 function teach(E,d,id,t){for(let i=0;i<3;i++)E.visit(d,id,i,t);E.concept(d,id,E.unit(id).check[2],t);E.complete(d,id,t);}
-function solve(E,d,id,t,ok=true){E.finishPractice(d);const v=E.startPractice(d,id,{phase:'apply',now:t});assert.ok(v,'a question is available for '+id);E.touchDraft(d,{answer:ok?E.question(v).answerLabel:'999999',working:'my working'},t);assert.ok(E.respond(d,t).ok);E.finishPractice(d);return v;}
+function solve(E,d,id,t,ok=true){E.finishPractice(d);const v=E.startPractice(d,id,{phase:'apply',now:t});assert.ok(v,'a question is available for '+id);E.touchDraft(d,{answer:ok?E.question(v).answerLabel:'999999',working:'my working 2 × 3 = 6'},t);assert.ok(E.respond(d,t).ok);E.finishPractice(d);return v;}
 
 test('the week’s new topic is a number topic first, never a contest or other-school unit',()=>{
  const d=M.fresh(),w=M.weeklyTopic(d,WED);

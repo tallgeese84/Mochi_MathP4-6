@@ -39,7 +39,7 @@ test('Maths and Science UI save the old screen before replacing a draft',()=>{
 
 test('same-question resume remains untouched by the fix',()=>{
  const d=M.fresh();taught(d,M,'relationships');M.startPractice(d,'relationships',{phase:'apply',seed:33,now:300});
- M.touchDraft(d,{answer:'17',working:'My unfinished reasoning',strokes:[[[.2,.2],[.4,.4]]]},301);
+ M.touchDraft(d,{answer:'17',working:'My unfinished reasoning 2 × 3 = 6',strokes:[[[.2,.2],[.4,.4]]]},301);
  const before=JSON.stringify(d.draft);
  M.startPractice(d,'relationships',{phase:'transfer',seed:44,now:302});
  assert.equal(JSON.stringify(d.draft),before,'startPractice returns the existing unfinished draft instead of blanking it');

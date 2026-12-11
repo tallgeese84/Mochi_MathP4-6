@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const E=require('../entrance-core.js'),S=require('../science-path-core.js'),B=S.B,W=require('../science-writing.js'),P=require('../science-practice.js'),Cats=require('../cat-friends-core.js'),F=require('../entrance-figures.js');
 const now=Date.UTC(2026,9,2,17),copy=x=>JSON.parse(JSON.stringify(x));
 function teach(C,d,id,t=now-100000){for(let i=0;i<3;i++)C.visit(d,id,i,t+i);C.concept(d,id,C.unit(id).check[2],t+4);assert.ok(C.complete(d,id,t+5));}
-function answer(C,d,id,form,seed,t,fields={}){C.finishPractice(d);const v=C.startPractice(d,id,{phase:form===0?'guided':form===2?'transfer':'apply',form,seed,now:t,rev:fields.rev||C.REV}),q=C.question(v);C.touchDraft(d,{answer:fields.answer??(C===S?q.answer:q.answerLabel),working:'Synthetic verification',...fields},t+1);if(fields.help)C.help(d);const a=C.respond(d,t+2).attempt;C.finishPractice(d);return a;}
+function answer(C,d,id,form,seed,t,fields={}){C.finishPractice(d);const v=C.startPractice(d,id,{phase:form===0?'guided':form===2?'transfer':'apply',form,seed,now:t,rev:fields.rev||C.REV}),q=C.question(v);C.touchDraft(d,{answer:fields.answer??(C===S?q.answer:q.answerLabel),working:'Synthetic verification 2 × 3 = 6',...fields},t+1);if(fields.help)C.help(d);const a=C.respond(d,t+2).attempt;C.finishPractice(d);return a;}
 function pass(C,d,id,t=now-30000){teach(C,d,id,t-1000);for(let i=0;i<3;i++)answer(C,d,id,i===2?2:1,101+i*7919,t+i*20);}
 function dissolve(){for(let s=0;s<1000;s++){const q=B.make('fairtest',2,s,2);if(q.writtenKey==='fair-plan-dissolve')return q;}throw Error('Missing original dissolving plan');}
 const partial="I change only the water temperature. I keep the mass of sugar, water volume and stirring the same. I measure the time until it dissolves. That doesn't mean the sugar is gone.";
@@ -19,9 +19,9 @@ test('a synthetic version of the reported mean false-positive stays historical b
  assert.equal(B.mark(q,partial+' Repeat the test. Hot water melts the sugar.',2),false);
 });
 test('new written responses are provisional; adult review can verify a fresh first response without changing its automatic mark',()=>{
- const d=S.fresh();teach(S,d,'circuits');const a=answer(S,d,'circuits',2,817,now);assert.equal(a.correct,true);assert.equal(a.independent,false);assert.equal(a.responses[0].gradingVersion,2);assert.equal(S.evidence(d,'circuits',now+5).transfer,0);assert.equal(S.report(d,now+5).writing.pending,1);
+ const d=S.fresh();teach(S,d,'circuits');const a=answer(S,d,'circuits',2,817,now);assert.equal(a.correct,true);assert.equal(a.independent,false);assert.equal(a.responses[0].gradingVersion,3);assert.equal(S.evidence(d,'circuits',now+5).transfer,0);assert.equal(S.report(d,now+5).writing.pending,1);
  S.review(d,a.id,'valid','Read the actual explanation.',now+10);assert.equal(S.independentFor(d,a),true);assert.equal(S.evidence(d,'circuits',now+11).transfer,1);assert.equal(a.independent,false);assert.equal(S.report(d,now+11).writing.pending,0);
- const restored=S.merge(S.exportData(d),S.fresh());assert.equal(S.independentFor(restored,restored.attempts[0]),true);assert.equal(restored.attempts[0].responses[0].gradingVersion,2);
+ const restored=S.merge(S.exportData(d),S.fresh());assert.equal(S.independentFor(restored,restored.attempts[0]),true);assert.equal(restored.attempts[0].responses[0].gradingVersion,3);
 });
 test('human review can recognise valid alternative phrasing missed by the local checklist',()=>{
  const d=S.fresh();teach(S,d,'circuits');const a=answer(S,d,'circuits',2,817,now,{answer:'A short differently phrased explanation for an adult to judge.'});assert.equal(a.correct,false);assert.ok(S.pendingWriting(d,a));S.review(d,a.id,'valid','Synthetic valid-alternative review.',now+10);assert.equal(S.independentFor(d,a),true);assert.equal(a.correct,false);

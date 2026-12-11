@@ -1,5 +1,14 @@
 # v7.7.2 — 2026-10-11
 
+## 7.20.0 — answers the way school marks them (2026-12-11)
+
+- **Working:** challenge, mixed and nightly questions now ask for the first line of working for that question. A stock phrase such as "Use what I know", or a worded line reused from earlier questions, does not pass; a number sentence or handwriting always does. A short "How to set out working" example sits under the working box.
+- **Written Science answers** are entered in three parts: my answer, the evidence, the science reason. The key-idea check is fairer for new answers, and says which part is still to write.
+- **Tutors** on both pathways follow the school wording and suggest school methods (bar model, units and parts, working backwards).
+- **A school method beside algebra** for number puzzles, swapped heights, two changing groups and two-purchase problems.
+- **Wording:** set-up, heat, closed circuit, Maths Check.
+- Questions are unchanged. See `docs/SCHOOL_ANSWERS_V720.md`.
+
 ## 7.19.0 — circle foundations (2026-12-09)
 
 - Three short topics now come before Circles: **Radius, diameter and circumference**, **Area of a circle**, and **Semicircles and quarter circles**. Each has a lesson built from the ground up, 8–12 kinds of question (whole circles, π = 3.14 and 22/7, working backwards, wheels, rings, quarter circles, tracks), challenge questions and Quick checks.

@@ -34,7 +34,7 @@ function assess(q,answer,base){
  });
  if((/dissolv/.test(q.writtenKey||'')||/sugar dissolv/.test(q.text||''))&&dissolvingConflict(answer))conflicts.push('Dissolving sugar in water is not melting: the sugar remains present in the solution.');
  const clean=!conflicts.length;
- return {...base,claim:!!ideas[0]&&clean,reason:ideas.every(Boolean)&&clean,ideas,contradictions:conflicts,reviewRequired:true,gradingVersion:2};
+ return {...base,claim:!!ideas[0]&&clean,reason:ideas.every(Boolean)&&clean,ideas,contradictions:conflicts,reviewRequired:true,gradingVersion:Math.max(2,base.gradingVersion||2)};
 }
 root.MochiScienceWriting={assess,replication,dissolvingConflict};
 if(typeof module!=='undefined')module.exports=root.MochiScienceWriting;

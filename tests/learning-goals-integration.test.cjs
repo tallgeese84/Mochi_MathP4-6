@@ -9,7 +9,7 @@ function completed(category='maths',now=NOW){
  const state={learning:L.fresh(),[key]:{draft:{id,unit:subject==='maths'?'percent':'matter',at:now-1000,updatedAt:now-1000,phase:'apply',mode:'practice',helped:false},attempts:[]}};
  const started=G.beginGoal(state,{category,subject,unit:state[key].draft.unit,title:'Explain and check this synthetic problem',draftId:id},now);
  assert.equal(started.ok,true,'the synthetic task is agreed before its response');
- const a={...state[key].draft,mode:'practice',at:now-1000,answeredAt:now+1000,correct:true,firstCorrect:true,helped:false,revealed:false,hints:0,guess:false,working:'Divide the whole into equal groups.',responses:[{at:now+1000,answer:'25',working:'Divide the whole into equal groups.',correct:true,helped:false,revealed:false}]};
+ const a={...state[key].draft,mode:'practice',at:now-1000,answeredAt:now+1000,correct:true,firstCorrect:true,helped:false,revealed:false,hints:0,guess:false,working:'Divide the whole into equal groups. 2 × 3 = 6',responses:[{at:now+1000,answer:'25',working:'Divide the whole into equal groups. 2 × 3 = 6',correct:true,helped:false,revealed:false}]};
  state[key].attempts.push(a);
  const finished=G.recordFinish(state,started.goal.id,{kind:'finished',explanation:'The equal groups represent the same share of the whole.',check:'Multiplying my share by the number of groups gives the original whole.'},now+2000);
  assert.equal(finished.ok,true,'the post-start response supports a checked finish');

@@ -4,7 +4,7 @@ const E=require('../entrance-core.js'),C=require('../circle-bridge.js'),Q=requir
 const now=Date.UTC(2026,11,9,1),DAY=86400000,IDS=['circ-measure','circ-area','circ-parts'];
 function teach(d,id,t){for(let p=0;p<3;p++)E.visit(d,id,p,t+p);E.concept(d,id,E.unit(id).check[2],t+3);E.complete(d,id,t+4);}
 function answer(d,id,phase,seed,t,wrong=false){E.finishPractice(d);const v=E.startPractice(d,id,{phase,seed,now:t}),q=E.question(v);
- E.touchDraft(d,{answer:wrong?'99999':q.answerLabel,working:'Radius first, then π.'},t+1);const r=E.respond(d,t+2);
+ E.touchDraft(d,{answer:wrong?'99999':q.answerLabel,working:'Radius first, then π. 2 × 3 = 6'},t+1);const r=E.respond(d,t+2);
  if(wrong){E.touchDraft(d,{answer:q.answerLabel},t+3);E.respond(d,t+4);}E.finishPractice(d);return r.attempt;}
 function pass(d,id,t){teach(d,id,t);answer(d,id,'apply',3,t+10);answer(d,id,'apply',2654435761,t+20);answer(d,id,'transfer',120,t+30);}
 function struggle(d,t){teach(d,'circles',t);answer(d,'circles','apply',11,t+10,true);answer(d,'circles','apply',12,t+20,true);}

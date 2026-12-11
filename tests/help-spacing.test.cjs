@@ -28,7 +28,7 @@ for(const [name,file,prefix,core,unit] of [
   for(const type of ['none','outside','hint']){
    const d=core.fresh(),v=core.startPractice(d,unit,{phase:'apply',seed:19723,now:1});
    if(type==='hint')core.help(d);
-   core.touchDraft(d,{answer:prefix==='sp'?q.answer:q.answerLabel,working:'My reasoning',guess:type==='outside'},2);
+   core.touchDraft(d,{answer:prefix==='sp'?q.answer:q.answerLabel,working:'My reasoning 2 × 3 = 6',guess:type==='outside'},2);
    const a=core.respond(d,3).attempt;
    assert.equal(a.correct,true);assert.equal(a.independent,type==='none');assert.equal(a.guess,type==='outside');
   }

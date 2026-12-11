@@ -7,7 +7,7 @@ function state(){return {entrance:{attempts:[],deferredDrafts:[],lessons:{}},sci
 function draft(s,subject,id,now=t,unit='fractions'){return s[key(subject)].draft={id,unit,at:now,phase:'apply',helped:false,revealed:false,guess:false};}
 function answer(s,subject,id,now=t+1000,options={}){
  const d=s[key(subject)],v=[d.draft,...d.deferredDrafts].find(x=>x?.id===id),old=d.attempts.find(a=>a.id===id),a={...v,mode:'practice',correct:options.correct!==false,firstCorrect:!old&&options.correct!==false,answeredAt:now,...old,...options};
- a.answeredAt=now;a.responses=[...(old?.responses||[]),{at:now,answer:options.answer||'4',working:'I used equal-sized parts.'}];a.correct=options.correct!==false;
+ a.answeredAt=now;a.responses=[...(old?.responses||[]),{at:now,answer:options.answer||'4',working:'I used equal-sized parts. 2 × 3 = 6'}];a.correct=options.correct!==false;
  d.attempts=d.attempts.filter(x=>x.id!==id);d.attempts.push(a);return a;
 }
 function begin(s,subject='maths',now=t,category=subject){const v=s[key(subject)].draft;return G.beginGoal(s,{category,subject,unit:v.unit,title:'Explain this relationship and check it',draftId:v.id},now);}

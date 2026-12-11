@@ -42,7 +42,7 @@ test('optional Maths preserves delayed retrieval and never opens a reserved pape
  const s=fresh(),old=now-8*86400000;finishDay(s);
  for(let p=0;p<3;p++)M.visit(s.entrance,'relationships',p,old);M.concept(s.entrance,'relationships',M.unit('relationships').check[2],old);M.complete(s.entrance,'relationships',old);
  for(const [i,phase] of ['apply','apply','transfer'].entries()){
-  M.startPractice(s.entrance,'relationships',{now:old+1000+i*1000,phase,seed:31+i});M.touchDraft(s.entrance,{answer:M.question(s.entrance.draft).answerLabel,working:'My plan for this one'},old+1001+i*1000);M.respond(s.entrance,old+1002+i*1000);M.finishPractice(s.entrance);
+  M.startPractice(s.entrance,'relationships',{now:old+1000+i*1000,phase,seed:31+i});M.touchDraft(s.entrance,{answer:M.question(s.entrance.draft).answerLabel,working:'My plan for this one 2 × 3 = 6'},old+1001+i*1000);M.respond(s.entrance,old+1002+i*1000);M.finishPractice(s.entrance);
  }
  const task=Q.mathsExtensionTask(s,now);assert.equal(task.kind,'recall');assert.equal(task.unit,'relationships');assert.equal(Object.keys(s.entrance.papers).length,0);
  M.startPaper(s.entrance,'mixed-a',now);assert.equal(Q.mathsExtensionTask(s,now+1),null);

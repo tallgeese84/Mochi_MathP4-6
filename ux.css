@@ -208,3 +208,18 @@ li[data-just-done] .ux-ring>span{animation:ux-medal-pop .7s cubic-bezier(.2,1.6,
 @media (prefers-reduced-motion:reduce){
  body.ux-enter *{animation:none!important}.ux-ring{transition:none}li[data-just-done] .ux-ring>span{animation:none}
 }
+/* v7.20 how to set out working */
+.ep-layout{margin:8px 0 4px;border:1px dashed var(--ux-line);border-radius:12px;padding:0 12px;background:#fff}
+.ep-layout>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ux-plum)}
+.ep-layout pre{margin:6px 0;padding:10px 12px;border-radius:10px;background:#f6f1fb;font:inherit;line-height:1.7;white-space:pre-wrap}
+.ep-layout-body p{margin:6px 0}
+/* v7.20 written science answers in three parts */
+.sp-cer{display:grid;gap:10px;margin:6px 0}
+.sp-cer label{display:block;font-weight:700;margin-bottom:4px}
+.sp-cer label small{font-weight:400;display:block}
+.sp-cer textarea{width:100%;min-height:64px;box-sizing:border-box}
+/* v7.20 a second, school-style method beside an algebra solution */
+.ep-school-way{margin:12px 0 4px;border:1px solid var(--ux-line);border-radius:14px;padding:2px 14px 8px;background:#f7fbf6}
+.ep-school-way>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:#2f6b3a}
+.ep-school-way ol{margin:4px 0 6px;padding-left:22px}
+.ep-school-way li{margin:4px 0}

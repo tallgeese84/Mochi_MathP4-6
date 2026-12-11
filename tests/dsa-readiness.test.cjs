@@ -3,7 +3,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const E=require('../entrance-core.js'),S=require('../science-path-core.js'),B=E.B,DAY=E.DAY,now=Date.UTC(2026,9,5,9);
 const taught=(d,id,t=now,X=E)=>{for(let p=0;p<3;p++)X.visit(d,id,p,t);X.concept(d,id,X.unit(id).check[2],t+1);assert.equal(X.complete(d,id,t+2),true);};
-const answer=(d,id,phase,t,wrong=false,seed)=>{E.finishPractice(d);const v=E.startPractice(d,id,{phase,seed,now:t}),q=E.question(v);E.touchDraft(d,{answer:wrong?'999999':q.answerLabel,working:'My plan: reason it through'},t+1);return E.respond(d,t+2).attempt;};
+const answer=(d,id,phase,t,wrong=false,seed)=>{E.finishPractice(d);const v=E.startPractice(d,id,{phase,seed,now:t}),q=E.question(v);E.touchDraft(d,{answer:wrong?'999999':q.answerLabel,working:'My plan: reason it through 2 × 3 = 6'},t+1);return E.respond(d,t+2).attempt;};
 const secure=(d,id,t)=>{taught(d,id,t);answer(d,id,'apply',t+10);answer(d,id,'apply',t+20);return answer(d,id,'transfer',t+30);};
 
 test('past answers are re-marked against the question version she actually saw',()=>{
@@ -40,7 +40,7 @@ test('mixed sets show no topic, put due reviews first, and count as reviews',()=
  const d=E.fresh();let t=now;for(const id of ['percent','ratios','area'])t=secure(d,id,t+1000).answeredAt;
  E.finishPractice(d);const due=t+8*DAY,r=E.recommend({entrance:d},due);assert.equal(r.kind,'mixed-set');
  const m=E.startMixed(d,due);assert.equal(m.items.length,3);assert.ok(m.items.every(x=>x.recall));
- for(let i=0;i<m.items.length;i++){const v=E.startMixedItem(d,due+i*100);assert.equal(v.phase,'mixed');const q=E.question(v);E.touchDraft(d,{answer:q.answerLabel,working:'Which method? Ratio of parts.'},due+i*100+1);assert.equal(E.respond(d,due+i*100+2).ok,true);E.finishPractice(d);}
+ for(let i=0;i<m.items.length;i++){const v=E.startMixedItem(d,due+i*100);assert.equal(v.phase,'mixed');const q=E.question(v);E.touchDraft(d,{answer:q.answerLabel,working:'Which method? Ratio of parts. 2 × 3 = 6'},due+i*100+1);assert.equal(E.respond(d,due+i*100+2).ok,true);E.finishPractice(d);}
  assert.ok(d.mixed.completedAt);assert.equal(E.mixedNext(d),null);
  for(const id of ['percent','ratios','area'])assert.equal(E.evidence(d,id,due+DAY).delayed,1,id);
  assert.notEqual(E.recommend({entrance:d},due+1000).kind,'mixed-set','one mixed set a day');
@@ -49,7 +49,7 @@ test('maths asks for a one-line plan before checking a new-twist or mixed questi
  const d=E.fresh();taught(d,'percent');answer(d,'percent','apply',now+10);answer(d,'percent','apply',now+20);E.finishPractice(d);
  const v=E.startPractice(d,'percent',{phase:'transfer',now:now+30});E.touchDraft(d,{answer:E.question(v).answerLabel,working:''},now+31);
  const r=E.respond(d,now+32);assert.equal(r.ok,false);assert.equal(r.method,true);assert.equal(d.attempts.length,2);
- E.touchDraft(d,{working:'Find the whole first'},now+33);assert.equal(E.respond(d,now+34).ok,true);
+ E.touchDraft(d,{working:'Find the whole first 2 × 3 = 6'},now+33);assert.equal(E.respond(d,now+34).ok,true);
 });
 test('mistakes are logged, can be tagged, and come back three days later until answered first time',()=>{
  const d=E.fresh();taught(d,'area');const a=answer(d,'area','apply',now+10,true);E.finishPractice(d);
@@ -89,7 +89,7 @@ test('new records survive backup and merge between two tablets',()=>{
 });
 test('a used-up question pool stops instead of recycling answers for extra mastery',()=>{
  const d=E.fresh();taught(d,'digits');const seen=new Set();let completed=0;
- for(let i=0;i<12;i++){E.finishPractice(d);const v=E.startPractice(d,'digits',{phase:'apply',now:now+i*1000});if(!v)break;const q=E.question(v);assert(!seen.has(q.fingerprint));seen.add(q.fingerprint);E.touchDraft(d,{answer:q.answerLabel,working:'Use the digit conditions.'},now+i*1000+1);assert(E.respond(d,now+i*1000+2).ok);completed++;}
+ for(let i=0;i<12;i++){E.finishPractice(d);const v=E.startPractice(d,'digits',{phase:'apply',now:now+i*1000});if(!v)break;const q=E.question(v);assert(!seen.has(q.fingerprint));seen.add(q.fingerprint);E.touchDraft(d,{answer:q.answerLabel,working:'Use the digit conditions. 2 × 3 = 6'},now+i*1000+1);assert(E.respond(d,now+i*1000+2).ok);completed++;}
  E.finishPractice(d);assert(completed>0&&completed<12,'finite bank is recognised');const history=JSON.stringify(d.attempts);
  assert.equal(E.startPractice(d,'digits',{phase:'apply',now:now+13000}),null);assert.equal(JSON.stringify(d.attempts),history);assert.equal(E.evidence(d,'digits',now+DAY).apply,completed);
 });
@@ -99,7 +99,7 @@ test('a learner with 30% first-try misses at four questions a day still reaches 
  for(let day=0;day<220;day++){for(let st=0;st<4;st++){const r=E.recommend(s,t);t+=60000;
   if(r.kind==='learn'){for(let p=0;p<3;p++)E.visit(d,r.unit,p,t);E.concept(d,r.unit,E.unit(r.unit).check[2],t);E.complete(d,r.unit,t);continue;}
   let v;if(r.kind==='mixed-set')v=E.startMixedItem(d,t);else if(r.kind==='redo')v=E.startRedo(d,r.attempt,t);else if(r.kind==='resume')v=d.draft;else if(r.unit){E.finishPractice(d);v=E.startPractice(d,r.unit,{now:t,phase:r.kind==='recall'?'recall':undefined});}
-  if(!v)break;const q=E.question(v),wrong=rnd()<.3;E.touchDraft(d,{answer:wrong?'999999':q.answerLabel,working:'my plan here'},t);const res=E.respond(d,t+1);
+  if(!v)break;const q=E.question(v),wrong=rnd()<.3;E.touchDraft(d,{answer:wrong?'999999':q.answerLabel,working:'my plan here 2 × 3 = 6'},t);const res=E.respond(d,t+1);
   if(!res.attempt?.correct){E.touchDraft(d,{answer:rnd()<.3?'999998':q.answerLabel},t+2);E.respond(d,t+3);}E.finishPractice(d);}
   t+=DAY-4*60000;}
  const rows=E.D.units.filter(u=>!u.hcis).map(u=>E.evidence(d,u.id,t));assert.equal(rows.filter(e=>e.taught).length,rows.length,'units reached, random seed '+ms0);assert.ok(rows.filter(e=>e.transfer).length>=rows.length-2);

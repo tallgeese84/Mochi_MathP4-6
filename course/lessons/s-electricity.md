@@ -3,7 +3,7 @@
 ## A complete conducting path
 A simple circuit needs a source such as a battery, connecting conductors and a component such as a bulb. For the bulb to light, there must be a complete conducting path through it between the battery terminals. A gap or an open switch breaks the path.
 
-Touching one wire to a bulb is usually insufficient. Both contacts of the bulb must be connected appropriately in a complete path. Use the circuit diagram to trace the route continuously; an attractive picture without correct connections is not evidence of a working circuit.
+Touching one wire to a bulb is usually insufficient. Both contacts of the bulb must be connected appropriately in a closed circuit (a complete path). Use the circuit diagram to trace the route continuously; an attractive picture without correct connections is not evidence of a working circuit.
 ## Conductors and insulators
 Electrical conductors allow electric current to pass through readily. Metals such as copper are commonly used for wires. Electrical insulators, including the plastic coating on many wires, help prevent unintended conducting paths.
 

@@ -20,6 +20,8 @@ foundations and September 2027 SPERS-Sec1 planning goal remain available. Intern
 practice targets are not official school cutoffs or validated test equivalents.
 Exact 2027 test and application dates must be checked when published.
 
+**v7.20.0 — 11 December 2026.** Working that is real working, three-part written Science answers, school methods beside algebra and school wording. See [Answers the way school marks them](docs/SCHOOL_ANSWERS_V720.md).
+
 **v7.19.0 — 9 December 2026.** Three circle foundations (radius and circumference, area, semicircles and quarter circles) with a circle explorer and notes on answering in terms of π. See [Circle foundations](docs/CIRCLES_V719.md).
 
 **v7.18.0 — 9 December 2026.** Six topics that had run out of challenge questions have new ones in reserve. See [Reserve challenge questions](docs/RESERVE_BANK_V718.md).
