@@ -19,11 +19,11 @@ The larger packet has the lower unit price, but the better purchase may also dep
 ## Diagnose an assumption
 A taxi fare contains a fixed starting charge plus a charge for distance. Doubling the distance need not double the total fare. This is not a constant total-cost-per-kilometre relationship. The starting charge remains the same while only one part scales.
 
-Likewise, a worker who finishes one job in ten minutes may need rest or setup time before the next. Use a constant rate only when the problem gives that model. Spotting a missing assumption is a reasoning skill, not a reason to invent details that make the arithmetic convenient.
+Likewise, a worker who finishes one job in ten minutes may need rest or set-up time before the next. Use a constant rate only when the problem gives that model. Spotting a missing assumption is a reasoning skill, not a reason to invent details that make the arithmetic convenient.
 ## Guided task
 A machine packs 84 biscuits in seven minutes at a constant rate. First calculate 12 biscuits per minute. In 15 minutes it packs 180 biscuits. To pack 300 biscuits it takes 25 minutes. Verify each answer by returning to the same rate.
 
-Now suppose a five-minute setup is needed before packing begins. Packing 300 biscuits still takes 25 active minutes, but the whole task takes 30 minutes. Draw a timeline separating setup from production. Naming the two kinds of time prevents a misleading average.
+Now suppose a five-minute set-up is needed before packing begins. Packing 300 biscuits still takes 25 active minutes, but the whole task takes 30 minutes. Draw a timeline separating set-up from production. Naming the two kinds of time prevents a misleading average.
 ## Explain and transfer
 Choose a rate you see at home: filling a bottle, paying for fruit or printing pages. Identify the two quantities and propose a measurement that could test whether the rate is reasonably constant. Record several pairs rather than relying on one observation.
 

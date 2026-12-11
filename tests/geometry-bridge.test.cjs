@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),crypto=requ
 const E=require('../entrance-core.js'),G=require('../geometry-bridge.js'),V=require('../geometry-visuals.js'),T=require('../today-core.js'),F=require('../cat-friends-core.js');
 const now=Date.UTC(2026,8,29,18),copy=x=>JSON.parse(JSON.stringify(x));
 function teach(d,id,t=now){for(let p=0;p<3;p++)E.visit(d,id,p,t+p);E.concept(d,id,E.unit(id).check[2],t+3);E.complete(d,id,t+4);}
-function answer(d,id,phase='apply',seed=10,t=now+100,wrong=false){E.finishPractice(d);const v=E.startPractice(d,id,{phase,seed,now:t}),q=E.question(v);E.touchDraft(d,{answer:wrong?'99999':q.answerLabel,working:'Synthetic method'},t+1);return E.respond(d,t+2).attempt;}
+function answer(d,id,phase='apply',seed=10,t=now+100,wrong=false){E.finishPractice(d);const v=E.startPractice(d,id,{phase,seed,now:t}),q=E.question(v);E.touchDraft(d,{answer:wrong?'99999':q.answerLabel,working:'Synthetic method 2 × 3 = 6'},t+1);return E.respond(d,t+2).attempt;}
 function pass(d,id,t=now){teach(d,id,t);answer(d,id,'apply',3,t+10);answer(d,id,'apply',2654435761,t+20);answer(d,id,'transfer',120,t+30);E.finishPractice(d);}
 
 test('unit cubes, layer counts and surface faces agree with an independent coordinate enumeration',()=>{
@@ -47,7 +47,7 @@ test('targeted geometry blocks still include a taught algebra strength after thr
 });
 test('rapid identical submissions are not extra mistakes; a changed answer or changed working is preserved',()=>{
  const d=E.fresh();const a=answer(d,'angles','apply',1,now+10,true);for(let i=0;i<10;i++){const r=E.respond(d,now+20+i);assert.equal(r.duplicate,true);}assert.equal(a.responses.length,1);
- E.touchDraft(d,{working:'A different geometric argument'},now+50);assert.equal(E.respond(d,now+51).attempt.responses.length,2);
+ E.touchDraft(d,{working:'A different geometric argument 2 × 3 = 6'},now+50);assert.equal(E.respond(d,now+51).attempt.responses.length,2);
  E.touchDraft(d,{answer:E.question(d.draft).answerLabel},now+60);const r=E.respond(d,now+61);assert.equal(r.attempt.correct,true);assert.equal(r.attempt.firstCorrect,false);assert.equal(r.attempt.independent,false);
 });
 test('visual help uses existing support flags, which survive export, cloud merge and answer revision',()=>{

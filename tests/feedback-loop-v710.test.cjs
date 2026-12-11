@@ -12,20 +12,20 @@ function teach(E,d,id,t=now-20*DAY){for(let i=0;i<3;i++)E.visit(d,id,i,t);E.conc
 function wrongAnswer(E,q){if(!q.options)return '999999';for(let c=0;c<q.options.length;c++)for(let r=0;r<(q.reasons?.length||1);r++){const a=q.reasons?`c${c}:r${r}`:`c${c}`;if(E.B.validAnswer(q,a)&&!E.B.mark(q,a))return a;}return '999999';}
 // Record one attempt through the real engine: start, answer, finish.
 function attempt(E,d,id,opts,correct,t,extra={}){E.finishPractice(d);const v=E.startPractice(d,id,{...opts,now:t});assert.ok(v,'question available');const q=E.question(v);
- E.touchDraft(d,{answer:correct?(typeof q.answer==='string'?q.answer:q.answerLabel):wrongAnswer(E,q),working:'one line of my thinking'},t+1);if(extra.help)E.help(d,!!extra.reveal,t+2);const r=E.respond(d,t+3);assert.ok(r.ok,r.reason);if(!extra.keep)E.finishPractice(d);return r.attempt;}
+ E.touchDraft(d,{answer:correct?(typeof q.answer==='string'?q.answer:q.answerLabel):wrongAnswer(E,q),working:'one line of my thinking 2 × 3 = 6'},t+1);if(extra.help)E.help(d,!!extra.reveal,t+2);const r=E.respond(d,t+3);assert.ok(r.ok,r.reason);if(!extra.keep)E.finishPractice(d);return r.attempt;}
 function plan(steps,sessionDate='2026-11-10'){return {schema:1,id:'synthetic-nightly-'+sessionDate,revision:1,student:'Euna',timeZone:'America/Chicago',reviewedDate:'2026-11-09',sessionDate,generatedAt:'2026-11-10T09:00:00Z',sourceExportedAt:'2026-11-09T23:00:00Z',subjects:{maths:{focus:'Keep the difference when the same amount is added.',steps},science:{focus:'Divide force by the contact area.',steps:[{kind:'practice',unit:'sx-pressure',phase:'apply',count:1}]}}};}
 const state=()=>({entrance:M.fresh(),sciencePath:S.fresh(),planner:P.fresh()});
 
 // 1. Saved questions never block the plan.
 test('a question from an earlier day, or with its solution opened, is set aside losslessly',()=>{
  const d=M.fresh();teach(M,d,'percent');const t=now-2*DAY;
- const v=M.startPractice(d,'percent',{phase:'apply',now:t});M.touchDraft(d,{answer:'12',working:'unsent work'},t+5);
+ const v=M.startPractice(d,'percent',{phase:'apply',now:t});M.touchDraft(d,{answer:'12',working:'unsent work 2 × 3 = 6'},t+5);
  assert.equal(M.parkStale(d,t+60000),false,'same day, solution closed: kept open');
  assert.equal(M.parkStale(d,now),true,'next day: set aside');
- assert.equal(d.draft,null);const held=d.deferredDrafts.at(-1);assert.equal(held.id,v.id);assert.equal(held.working,'unsent work');assert.equal(held.auto,true);
+ assert.equal(d.draft,null);const held=d.deferredDrafts.at(-1);assert.equal(held.id,v.id);assert.equal(held.working,'unsent work 2 × 3 = 6');assert.equal(held.auto,true);
  assert.equal(M.heldOffer(d,now),null,'an automatic set-aside waits three days');
  assert.equal(M.heldOffer(d,now+3*DAY+1)?.id,v.id,'unsent working returns after three days');
- const r=M.validate(copy(d));assert.equal(r.deferredDrafts.at(-1).auto,true,'survives backup and sync');assert.equal(r.deferredDrafts.at(-1).working,'unsent work');
+ const r=M.validate(copy(d));assert.equal(r.deferredDrafts.at(-1).auto,true,'survives backup and sync');assert.equal(r.deferredDrafts.at(-1).working,'unsent work 2 × 3 = 6');
  // A revealed solution on the same day also releases the route; a recorded miss returns as a second try.
  const w=M.startPractice(d,'percent',{phase:'apply',now});M.touchDraft(d,{answer:'1',working:'try'},now+1);M.respond(d,now+2);M.help(d,true,now+3);
  assert.equal(M.parkStale(d,now+4),true);assert.equal(M.heldOffer(d,now+5*DAY)?.id,v.id,'a held question with recorded answers is not re-offered; the second try brings it back');
@@ -35,7 +35,7 @@ test('a question from an earlier day, or with its solution opened, is set aside 
 });
 test('held questions are capped without dropping unsent working',()=>{
  const d=M.fresh();teach(M,d,'percent');
- for(let i=0;i<26;i++){const t=now-30*DAY+i*DAY;M.startPractice(d,'percent',{phase:i%2?'apply':'transfer',now:t});M.touchDraft(d,{answer:'',working:'draft '+i},t+1);if(i<12){M.touchDraft(d,{answer:'7'},t+2);M.respond(d,t+3);}M.deferDraft(d,t+4);}
+ for(let i=0;i<26;i++){const t=now-30*DAY+i*DAY;M.startPractice(d,'percent',{phase:i%2?'apply':'transfer',now:t});M.touchDraft(d,{answer:'',working:'draft  2 × 3 = 6'+i},t+1);if(i<12){M.touchDraft(d,{answer:'7'},t+2);M.respond(d,t+3);}M.deferDraft(d,t+4);}
  assert.ok(d.deferredDrafts.length<=20);const unsent=d.deferredDrafts.filter(x=>!d.attempts.some(a=>a.id===x.id));assert.equal(unsent.length,14,'every unsent draft is kept');
 });
 test('an old half-read lesson no longer blocks the plan; today’s lesson still does',()=>{
@@ -63,7 +63,7 @@ test('a Maths microcycle teaches the type of her latest miss: example → first 
   if(i===0){assert.ok(Number.isSafeInteger(v.exampleSeed));const x=M.B.make('ratios',2,v.exampleSeed,v.rev);assert.equal(x.structure,EA);assert.notEqual(x.fingerprint,q.fingerprint);assert.ok(d.seen[x.fingerprint],'the example is never served later as fresh');}
   assert.equal(v.helped,i<2,'example and first-steps questions are recorded as help');
   C.bind(r,task,{kind:'practice',unit:'ratios'},v);assert.deepEqual(r.progress.maths.target,{unit:'ratios',form:2,structure:EA},'type frozen at the first step');
-  M.touchDraft(d,{answer:q.answerLabel,working:'keep the difference'},now+i*1000+1);M.respond(d,now+i*1000+2);M.finishPractice(d);C.settle(r,s,'maths');
+  M.touchDraft(d,{answer:q.answerLabel,working:'keep the difference 2 × 3 = 6'},now+i*1000+1);M.respond(d,now+i*1000+2);M.finishPractice(d);C.settle(r,s,'maths');
  }
  assert.deepEqual(C.restore(copy(r),engines,now).progress.maths.target,{unit:'ratios',form:2,structure:EA},'restore keeps the frozen type');
  const last=d.attempts.at(-1);assert.equal(last.modelled,true);assert.equal(last.independent,true);
@@ -87,7 +87,7 @@ test('completion problems start below half unaided and fade after a supported su
  const d=M.fresh();teach(M,d,'percent');for(let i=0;i<5;i++)attempt(M,d,'percent',{phase:'apply'},i===0,now-10*DAY+i*DAY);
  const st=M.supportStatus(d,'percent',now);assert.equal(st.low,true);assert.equal(st.unaided,1);
  M.finishPractice(d);const v=M.startPractice(d,'percent',{phase:'apply',now});assert.equal(v.scaffold,'steps');assert.equal(v.helped,true);
- const q=M.question(v);M.touchDraft(d,{answer:q.answerLabel,working:'finish the steps'},now+1);M.respond(d,now+2);M.finishPractice(d);
+ const q=M.question(v);M.touchDraft(d,{answer:q.answerLabel,working:'finish the steps 2 × 3 = 6'},now+1);M.respond(d,now+2);M.finishPractice(d);
  assert.equal(M.startPractice(d,'percent',{phase:'apply',now:now+10}).scaffold,undefined,'probe without support after a supported success');
  M.finishPractice(d);
  const ok=M.fresh();teach(M,ok,'percent');for(let i=0;i<5;i++)attempt(M,ok,'percent',{phase:'apply'},true,now-10*DAY+i*DAY);assert.equal(M.startPractice(ok,'percent',{phase:'apply',now}).scaffold,undefined,'no support when she is succeeding');
@@ -117,7 +117,7 @@ test('the path keeps moving for a learner who misses 60% of first tries',()=>{
   for(let day=0;day<220;day++){for(let k=0;k<4;k++){const r=M.recommend(st,t);t+=60000;
    if(r.kind==='learn'){for(let p=0;p<3;p++)M.visit(d,r.unit,p,t);M.concept(d,r.unit,M.unit(r.unit).check[2],t);M.complete(d,r.unit,t);continue;}
    let v;if(r.kind==='mixed-set')v=M.startMixedItem(d,t);else if(r.kind==='redo')v=M.startRedo(d,r.attempt,t);else if(r.kind==='resume')v=d.draft;else if(r.unit){M.finishPractice(d);v=M.startPractice(d,r.unit,{now:t,phase:r.kind==='recall'?'recall':r.phase});}
-   if(!v)break;total++;if(v.scaffold)supported++;const q=M.question(v),wrong=rnd()<.6;M.touchDraft(d,{answer:wrong?'999999':q.answerLabel,working:'my plan here'},t);const res=M.respond(d,t+1);
+   if(!v)break;total++;if(v.scaffold)supported++;const q=M.question(v),wrong=rnd()<.6;M.touchDraft(d,{answer:wrong?'999999':q.answerLabel,working:'my plan here 2 × 3 = 6'},t);const res=M.respond(d,t+1);
    if(!res.attempt?.correct){M.touchDraft(d,{answer:rnd()<.6?'999998':q.answerLabel},t+2);M.respond(d,t+3);}M.finishPractice(d);}
    t+=DAY-4*60000;}
   const taught=M.D.units.filter(u=>!u.hcis).filter(u=>M.evidence(d,u.id,t).taught).length;
@@ -193,7 +193,7 @@ test('an answered plan step is counted when she leaves through Home, so the cycl
  const r=C.fresh(C.validate(plan([{kind:'practice',unit:'percent',phase:'guided',count:1},{kind:'practice',unit:'percent',phase:'apply',count:2}]),engines,now),now);
  const task=C.next(r,s,'maths',engines,now);
  const v=M.startPractice(d,'percent',{phase:task.phase,form:task.target.form,structure:task.target.structure,targeted:true,scaffold:task.scaffold,now});C.bind(r,task,{kind:'practice',unit:'percent'},v,now);
- M.touchDraft(d,{answer:'1',working:'one line of my thinking'},now+1);M.respond(d,now+2);M.help(d,true,now+3);
+ M.touchDraft(d,{answer:'1',working:'one line of my thinking 2 × 3 = 6'},now+1);M.respond(d,now+2);M.help(d,true,now+3);
  // Home: the revealed question is set aside, then the plan step is settled before the next launch.
  assert.equal(M.parkStale(d,now+4),true);assert.equal(C.settle(r,s,'maths'),true);
  assert.equal(C.cycle(r,'maths').done,1);assert.equal(C.next(r,s,'maths',engines,now+5).scaffold,'steps','step 2 follows, not another worked example');

@@ -3,7 +3,7 @@
 ## Temperature is a measurement
 Temperature tells us how hot or cold something is and is measured with a thermometer. Degrees Celsius are used in this course. Touch is not a reliable measuring instrument: two objects at the same temperature can feel different because they transfer heat at different rates.
 
-Heat is energy transferred because of a temperature difference. Do not use “heat” and “temperature” as interchangeable quantities. A large container and a small container of water can have the same temperature without containing the same total amount of thermal energy. No numerical heat-energy formula is needed in this primary lesson.
+Heat is energy transferred because of a temperature difference. Do not use “heat” and “temperature” as interchangeable quantities. A large container and a small container of water can have the same temperature without containing the same total amount of heat energy. No numerical heat-energy formula is needed in this primary lesson.
 ## Direction of transfer
 Heat flows from a region at higher temperature to a region at lower temperature. A warm drink loses heat to cooler surroundings and its temperature generally falls. A cold drink gains heat from warmer surroundings and its temperature generally rises, provided no change of state or other complication dominates.
 

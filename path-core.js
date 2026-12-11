@@ -38,10 +38,10 @@ function scaffoldFields(v){return {...(['example','steps'].includes(v?.scaffold)
 function cleanDraft(v){if(!identity(v)||v.form===3&&v.phase!=='redo'||!text(v.id,120)||!stamp(v.at))return null;return {...planFields(v),id:text(v.id,120),unit:v.unit,form:v.form,seed:v.seed,rev:revOf(v),exhausted:!!v.exhausted,mixedId:text(v.mixedId,120),redoOf:text(v.redoOf,120),at:v.at,updatedAt:stamp(v.updatedAt)||v.at,phase:PHASES.includes(v.phase)?v.phase:'apply',helped:!!v.helped,revealed:!!v.revealed,guess:!!v.guess,seenBefore:!!v.seenBefore,lessonViewedAt:stamp(v.lessonViewedAt),recallOf:text(v.recallOf,120),answer:text(v.answer,AMAX),working:text(v.working),strokes:ink(v.strokes),...scaffoldFields(v)};}
 function cleanAttempt(a){
  if(!identity(a)||!text(a.id,120)||!stamp(a.at))return null;const q=question(a),mode=['practice','baseline','paper','mock','hcis'].includes(a.mode)?a.mode:'practice';
- const responses=(Array.isArray(a.responses)?a.responses:[]).slice(0,12).filter(x=>stamp(x.at)).map(x=>({at:stamp(x.at),answer:text(x.answer,AMAX),working:text(x.working),strokes:ink(x.strokes),...(x.gradingVersion===2?{gradingVersion:2}:{})}));
+ const responses=(Array.isArray(a.responses)?a.responses:[]).slice(0,12).filter(x=>stamp(x.at)).map(x=>({at:stamp(x.at),answer:text(x.answer,AMAX),working:text(x.working),strokes:ink(x.strokes),...(x.gradingVersion===2||x.gradingVersion===3?{gradingVersion:x.gradingVersion}:{})}));
  if(!responses.length)return null;const final=responses.at(-1),skipped=!final.answer.trim(),firstCorrect=B.mark(q,responses[0].answer,responses[0].gradingVersion||1)&&!a.conflicted,correct=B.mark(q,final.answer,final.gradingVersion||1);
  const helped=!!a.helped||a.phase==='guided'||mode==='practice'&&a.form===0||mode==='practice'&&['example','steps'].includes(a.scaffold);
- return {...planFields(a),...(mode==='practice'?scaffoldFields(a):{}),id:text(a.id,120),unit:a.unit,form:a.form,seed:a.seed,rev:revOf(a),exhausted:!!a.exhausted,mixedId:text(a.mixedId,120),redoOf:text(a.redoOf,120),fingerprint:q.fingerprint,at:a.at,updatedAt:stamp(a.updatedAt)||final.at,answeredAt:final.at,mode,paperId:text(a.paperId,40),phase:[...PHASES,'paper','baseline','mock','hcis'].includes(a.phase)?a.phase:'apply',responses,helped,revealed:!!a.revealed,guess:!!a.guess,seenBefore:!!a.seenBefore,conflicted:!!a.conflicted,lessonViewedAt:stamp(a.lessonViewedAt),recallOf:text(a.recallOf,120),skipped,firstCorrect,correct,reflection:text(a.reflection),reflectionInk:ink(a.reflectionInk),reflectionAt:stamp(a.reflectionAt),independent:!!(correct&&firstCorrect&&!helped&&!a.revealed&&!a.guess&&!skipped&&!a.conflicted&&!(q.kind==='written'&&final.gradingVersion===2)),question:q.text,...(B.parts?{components:B.parts(q,final.answer,final.gradingVersion||1),firstComponents:B.parts(q,responses[0].answer,responses[0].gradingVersion||1)}:{})};
+ return {...planFields(a),...(mode==='practice'?scaffoldFields(a):{}),id:text(a.id,120),unit:a.unit,form:a.form,seed:a.seed,rev:revOf(a),exhausted:!!a.exhausted,mixedId:text(a.mixedId,120),redoOf:text(a.redoOf,120),fingerprint:q.fingerprint,at:a.at,updatedAt:stamp(a.updatedAt)||final.at,answeredAt:final.at,mode,paperId:text(a.paperId,40),phase:[...PHASES,'paper','baseline','mock','hcis'].includes(a.phase)?a.phase:'apply',responses,helped,revealed:!!a.revealed,guess:!!a.guess,seenBefore:!!a.seenBefore,conflicted:!!a.conflicted,lessonViewedAt:stamp(a.lessonViewedAt),recallOf:text(a.recallOf,120),skipped,firstCorrect,correct,reflection:text(a.reflection),reflectionInk:ink(a.reflectionInk),reflectionAt:stamp(a.reflectionAt),independent:!!(correct&&firstCorrect&&!helped&&!a.revealed&&!a.guess&&!skipped&&!a.conflicted&&!(q.kind==='written'&&final.gradingVersion>=2)),question:q.text,...(B.parts?{components:B.parts(q,final.answer,final.gradingVersion||1),firstComponents:B.parts(q,responses[0].answer,responses[0].gradingVersion||1)}:{})};
 }
 function combineAttempts(a,b){
  if(a.unit!==b.unit||a.form!==b.form||a.seed!==b.seed||revOf(a)!==revOf(b))return {...a,conflicted:true};
@@ -286,20 +286,37 @@ function startPractice(d,id,{phase,seed,form,rev,mixedId='',recall=false,redoOf=
 }
 function touchDraft(d,fields,now=Date.now()){if(!d.draft)return;Object.assign(d.draft,{answer:text(fields.answer??d.draft.answer,AMAX),working:text(fields.working??d.draft.working),strokes:ink(fields.strokes??d.draft.strokes),guess:d.draft.guess||!!fields.guess,updatedAt:now});}
 function help(d,reveal=false,now=Date.now()){if(!d.draft||d.attempts.find(a=>a.id===d.draft.id)?.correct&&!(options.writingReview&&question(d.draft).kind==='written'))return;d.draft.helped=true;d.draft.revealed=d.draft.revealed||reveal;d.draft.updatedAt=now;const a=d.attempts.find(a=>a.id===d.draft.id);if(a)record(d,{...a,helped:true,revealed:a.revealed||reveal,updatedAt:now});}
+// v7.20 Is the working box empty, a stock phrase, or the same line she typed on earlier questions?
+const STOCK=/^(use what i know|what i know|i know( it| this| how)?|i (just )?(know|knew|think|thought|guessed?)|(i )?(don'?t|do not) know|idk|no idea|not sure|guess(ing|ed)?|work(ed|ing)? (it|this) out|do(ing)? the (maths?|sum|working)|calculat(e|ed|ing|ion)( it)?|in my head|mental(ly)?( sums?)?|think(ing)?( hard| about it)?|my plan|plan|working|work backwards from the end|read the question|try( it)?|solve( it)?|answer|[a-z]{1,2})$/;
+function plainWorking(w){return String(w||'').toLowerCase().replace(/next step:?/g,' ').replace(/[^a-z0-9+\-×x*÷\/=%.π ]+/g,' ').replace(/\s+/g,' ').replace(/[. ]+$/,'').trim();}
+function workingGap(d,v,numbers){
+ const w=plainWorking(v.working);if(w.length<6&&!(numbers&&/[0-9].*[+\-×x*÷\/=]|[+\-×*÷=].*[0-9]/.test(w)))return 'empty';
+ const once=w.replace(/^(.{4,40}?)( \1)+$/,'$1');// "use what i know use what i know"
+ if(/[0-9]/.test(w)&&/[+\-×x*÷\/=]|units?|parts?|%/.test(w))return '';
+ if(STOCK.test(once)||/^use wha\w* ?\w{0,3} ?k?\w*$/.test(once))return 'stock';
+ // The same wording on two earlier, different questions is a habit, not working for this one.
+ const before=d.attempts.filter(a=>a.id!==v.id&&a.mode==='practice').slice(-40).map(a=>plainWorking(a.responses?.[0]?.working));
+ if(before.filter(x=>x&&x===w).length>=2)return 'stock';
+ return '';
+}
 function respond(d,now=Date.now()){
  const v=d.draft;if(!v)return {ok:false};const q=question(v),old=d.attempts.find(x=>x.id===v.id);if(old?.correct&&!(options.writingReview&&q.kind==='written'))return {ok:true,attempt:old,already:true};
  if(!v.answer.trim())return {ok:false,reason:'Enter an answer first.'};
  if(B.validAnswer&&!B.validAnswer(q,v.answer))return {ok:false,reason:B.invalidReason?.(q,v.answer)||'Select a conclusion (or every statement) and a reason before checking. This incomplete response has not been counted as an error.'};
  if(typeof q.answer!=='string'&&!B.parse(v.answer,q.suffix))return {ok:false,reason:'Check the format of your answer. Use a number, a fraction or an answer in terms of π. This is not counted as a mistake.'};
- // New-twist/mixed work already requires a plan. In a nightly microcycle, the
- // changed application and final challenge also require visible reasoning before
- // the first check. This is a learning prompt, never an extra marked mistake.
+ // New-twist/mixed work asks for visible working before the first check, and so do the changed
+ // application and final challenge of a nightly microcycle. v7.20: it asks for the first line of
+ // working for THIS question, so a stock phrase or a line reused from earlier questions does not
+ // pass. This is a learning prompt, never an extra marked mistake.
  const nightlyReasoning=!!v.nightlyPlan&&q.kind!=='written'&&['apply','transfer'].includes(v.phase);
- if((nightlyReasoning||options.requireMethod&&['transfer','mixed'].includes(v.phase))&&!old&&v.working.trim().length<6&&!v.strokes.length)return {ok:false,method:true,reason:nightlyReasoning?'Show one line of your thinking before you check. What relationship or operation are you using? This is not counted as a mistake.':'Write your plan in one sentence before you check, for example “Work backwards from the end.” This is not counted as a mistake.'};
+ if((nightlyReasoning||options.requireMethod&&['transfer','mixed'].includes(v.phase))&&!old&&!v.strokes.length){
+  const gap=workingGap(d,v,!!options.requireMethod);
+  if(gap)return {ok:false,method:true,stock:gap==='stock',reason:(gap==='stock'?'That line would fit any question. ':'')+(options.requireMethod?'Write the first line of your working for this question before you check, for example “3 units = 48” or “132 ÷ 3 = 44”.':'Write one line of your thinking for this question before you check: what did you notice, and what does it tell you?')+' This is not counted as a mistake.'};
+ }
  const previous=old?.responses.at(-1);
  if(previous&&previous.answer.trim()===v.answer.trim()&&(previous.working||'')===v.working&&JSON.stringify(previous.strokes||[])===JSON.stringify(v.strokes))return {ok:false,duplicate:true,reason:'You have already given this answer. Change your answer or add a new step to your working. No extra mistake is counted.'};
  if(old?.responses.length>=12)return {ok:false,reason:'Study the worked example, then try a new question.'};
- const responses=[...(old?.responses||[]),{at:now,answer:v.answer,working:v.working,strokes:copy(v.strokes),...(options.writingReview&&q.kind==='written'?{gradingVersion:2}:{})}];
+ const responses=[...(old?.responses||[]),{at:now,answer:v.answer,working:v.working,strokes:copy(v.strokes),...(options.writingReview&&q.kind==='written'?{gradingVersion:B.writtenVersion||2}:{})}];
  const a=record(d,{...v,mode:'practice',updatedAt:now,responses});
  if(v.phase==='redo'&&safeId(v.redoOf)){const e=d.errors[v.redoOf]||{};d.errors[v.redoOf]={...e,lastTry:now,redoneAt:a.firstCorrect?now:e.redoneAt||0};}
  if(v.phase==='mixed'&&d.mixed?.id===v.mixedId)closeMixed(d,now);

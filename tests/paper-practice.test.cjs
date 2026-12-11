@@ -47,15 +47,15 @@ test('all prior revision 1 and 2 question objects and all 20 reserved paper obje
  for(const [subject,C]of [['maths',E],['science',S]])for(const def of C.paperDefinitions.filter(p=>p.kind!=='hcis'))assert.equal(h({def,questions:C.paperQuestions(def.id)}),snap.papers[subject+':'+def.id],subject+':'+def.id);
 });
 const now=Date.UTC(2026,9,2,17),taught=(d,id,t=now-100000)=>{for(let i=0;i<3;i++)E.visit(d,id,i,t);E.concept(d,id,E.unit(id).check[2],t+1);E.complete(d,id,t+2);};
-function correct(d,id,phase,seed,t){E.finishPractice(d);E.startPractice(d,id,{phase,seed,now:t});const q=E.question(d.draft);E.touchDraft(d,{answer:q.answerLabel,working:'Synthetic test explanation'},t+1);const a=E.respond(d,t+2).attempt;E.finishPractice(d);return a;}
+function correct(d,id,phase,seed,t){E.finishPractice(d);E.startPractice(d,id,{phase,seed,now:t});const q=E.question(d.draft);E.touchDraft(d,{answer:q.answerLabel,working:'Synthetic test explanation 2 × 3 = 6'},t+1);const a=E.respond(d,t+2).attempt;E.finishPractice(d);return a;}
 test('normal daily transfer uses the new bank, but guided/application basics and bridge gating remain',()=>{
  const d=E.fresh();taught(d,'percent');correct(d,'percent','apply',13,now-5000);correct(d,'percent','apply',971,now-4000);const v=E.startPractice(d,'percent',{now});assert.equal(v.phase,'transfer');assert.equal(v.rev,E.REV);assert.equal(E.question(v).paperStandard,'original-paper-style');
  for(const id of PB.topicIds)for(const f of [0,1,3])assert.deepEqual(B.make(id,f,691,3),B.make(id,f,691,2));assert.ok(E.prerequisite(E.fresh(),'volume',now));
 });
 test('revision 3 help is supported, stale work retains its original question and redo remains revision 2',()=>{
- const d=E.fresh();taught(d,'volume');E.startPractice(d,'volume',{phase:'transfer',seed:1234,now});E.help(d);E.touchDraft(d,{answer:E.question(d.draft).answerLabel,working:'Synthetic assisted work'},now+1);assert.equal(E.respond(d,now+2).attempt.independent,false);
- const old={...E.fresh(),draft:{...d.draft,rev:2,answer:'77',working:'Saved before upgrade',helped:false}};const restored=E.validate(old);assert.equal(restored.draft.rev,2);assert.equal(E.question(restored.draft).text,B.make('volume',2,restored.draft.seed,2).text);assert.equal(restored.draft.working,old.draft.working);
- const x=E.fresh();taught(x,'percent');E.startPractice(x,'percent',{phase:'redo',form:2,seed:129,rev:2,redoOf:'old',now});E.touchDraft(x,{answer:'999999',working:'Synthetic old incorrect work'},now+1);const a=E.respond(x,now+2).attempt;assert.equal(a.rev,2);assert.equal(E.startRedo(x,a.id,now+3).rev,2);
+ const d=E.fresh();taught(d,'volume');E.startPractice(d,'volume',{phase:'transfer',seed:1234,now});E.help(d);E.touchDraft(d,{answer:E.question(d.draft).answerLabel,working:'Synthetic assisted work 2 × 3 = 6'},now+1);assert.equal(E.respond(d,now+2).attempt.independent,false);
+ const old={...E.fresh(),draft:{...d.draft,rev:2,answer:'77',working:'Saved before upgrade 2 × 3 = 6',helped:false}};const restored=E.validate(old);assert.equal(restored.draft.rev,2);assert.equal(E.question(restored.draft).text,B.make('volume',2,restored.draft.seed,2).text);assert.equal(restored.draft.working,old.draft.working);
+ const x=E.fresh();taught(x,'percent');E.startPractice(x,'percent',{phase:'redo',form:2,seed:129,rev:2,redoOf:'old',now});E.touchDraft(x,{answer:'999999',working:'Synthetic old incorrect work 2 × 3 = 6'},now+1);const a=E.respond(x,now+2).attempt;assert.equal(a.rev,2);assert.equal(E.startRedo(x,a.id,now+3).rev,2);
 });
 test('unfinished mixed sets without revision are pinned to revision 2; new queues and cloud merges retain the current revision',()=>{
  const d=E.fresh();d.mixed={id:'legacy-mix',at:now-2000,items:[{unit:'percent',form:2,seed:313,recall:false},{unit:'volume',form:2,seed:319,recall:false}],completedAt:0};const x=E.validate(d);assert.ok(x.mixed.items.every(i=>i.rev===2));const v=E.startMixedItem(x,now);assert.equal(v.rev,2);assert.deepEqual(E.question(v),B.make('percent',2,313,2));
@@ -69,7 +69,7 @@ test('earlier extension lessons require secure prerequisites and never replace u
 });
 test('new parent evidence excludes earlier questions, help, repeated exposure and copied corrections',()=>{
  const d=E.fresh();taught(d,'percent');const a=correct(d,'percent','transfer',888,now-10);assert.ok(a.independent);let row=E.paperPracticeReport(d,now).find(x=>x.id==='percent');assert.equal(row.independent,1);assert.equal(row.structures.length,1);
- E.startPractice(d,'percent',{phase:'transfer',seed:989,now:now+1});E.help(d);E.touchDraft(d,{answer:E.question(d.draft).answerLabel,working:'Synthetic assisted'},now+2);E.respond(d,now+3);row=E.paperPracticeReport(E.validate(d),now+4).find(x=>x.id==='percent');assert.equal(row.attempts,2);assert.equal(row.independent,1);
+ E.startPractice(d,'percent',{phase:'transfer',seed:989,now:now+1});E.help(d);E.touchDraft(d,{answer:E.question(d.draft).answerLabel,working:'Synthetic assisted 2 × 3 = 6'},now+2);E.respond(d,now+3);row=E.paperPracticeReport(E.validate(d),now+4).find(x=>x.id==='percent');assert.equal(row.attempts,2);assert.equal(row.independent,1);
 });
 
 test('new ratio structures never inherit the old 5:3 transfer bar model, and mass units are accepted',()=>{const M=require('../bar-models.js');for(const seed of seeds){const q=B.make('ratios',2,seed),bar=M.model(q);assert.doesNotMatch(bar,/Box A/);

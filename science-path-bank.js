@@ -244,11 +244,16 @@ function phraseIn(tokens,phrase){
  return false;
 }
 const ideaIn=(list,x)=>list.some(tokens=>x.groups.every(g=>g.some(ph=>phraseIn(tokens,ph))));
-function writtenParts(q,answer){
+/* v7.20 (grading version 3): an idea may be spread over two neighbouring sentences (answer then reason),
+   and a stem of five letters or more is found inside a run-together word ("arestill"). Conflicts with the
+   evidence are still read one sentence at a time. */
+function unglue(tokens,x){const stems=x.groups.flat().flatMap(p=>p.toLowerCase().split(/\s+/)).filter(w=>w.length>=5&&!w.endsWith('$'));return tokens.flatMap(t=>{const hit=stems.find(w=>t.length>w.length+1&&!t.startsWith(w)&&t.includes(w));return hit?[t.slice(0,t.indexOf(hit)),hit,t.slice(t.indexOf(hit)+hit.length)].filter(Boolean):[t];});}
+const ideaNear=(list,x)=>{const rows=list.map(t=>unglue(t,x));return rows.some((t,i)=>x.groups.every(g=>g.some(ph=>phraseIn(t,ph)))||i+1<rows.length&&x.groups.every(g=>g.some(ph=>phraseIn([...t,'|','|','|',...rows[i+1]],ph))));};
+function writtenParts(q,answer,version=1){
  const list=sentences(answer),words=list.reduce((n,x)=>n+x.length,0);
  if(words<2)return {valid:false,claim:false,reason:false,kind:'written',ideas:q.ideas.map(()=>false),contradictions:[]};
- const found=q.ideas.map(x=>ideaIn(list,x)),conflicts=(q.contradictions||[]).filter(x=>ideaIn(list,x)).map(x=>x.label),clean=!conflicts.length&&words>=4;
- return {valid:true,claim:found[0]&&clean,reason:found.every(Boolean)&&clean,kind:'written',ideas:found,contradictions:conflicts};
+ const found=q.ideas.map(x=>(version>=3?ideaNear:ideaIn)(list,x)),conflicts=(q.contradictions||[]).filter(x=>ideaIn(list,x)).map(x=>x.label),clean=!conflicts.length&&words>=4;
+ return {valid:true,claim:found[0]&&clean,reason:found.every(Boolean)&&clean,kind:'written',ideas:found,contradictions:conflicts,...(version>=3?{gradingVersion:3}:{})};
 }
 function rolesParts(q,answer){
  const n=q.variables.length,m=String(answer||'').match(new RegExp('^v([0-2]{'+n+'})$'));if(!m)return {valid:false,claim:false,reason:false,kind:'roles'};
@@ -257,11 +262,12 @@ function rolesParts(q,answer){
 }
 const Writing=root.MochiScienceWriting||(typeof require==='function'?require('./science-writing.js'):null);
 function parts(q,answer,gradingVersion=1){
- if(q.kind==='numeric')return numericParts(q,answer);if(q.kind==='written'){const p=writtenParts(q,answer);return gradingVersion>=2&&Writing?Writing.assess(q,answer,p):p;}if(q.kind==='roles')return rolesParts(q,answer);
+ if(q.kind==='numeric')return numericParts(q,answer);if(q.kind==='written'){const p=writtenParts(q,answer,gradingVersion);return gradingVersion>=2&&Writing?Writing.assess(q,answer,p):p;}if(q.kind==='roles')return rolesParts(q,answer);
  const s=String(answer||''),m=s.match(/^(c\d+|s[01]{3}):r(\d+)$/);if(!m)return {valid:false,claim:false,reason:false};const ck=m[1],ri=+m[2],valid=ri<q.reasons.length&&(q.statements?/^s[01]{3}$/.test(ck):/^c\d+$/.test(ck)&&+ck.slice(1)<q.options.length),expected=q.answer.split(':');return {valid,claim:valid&&ck===expected[0],reason:valid&&'r'+ri===expected[1]};
 }
+const WRITTEN_VERSION=3;
 function mark(q,a,gradingVersion=1){const p=parts(q,a,gradingVersion);return p.valid&&p.claim&&p.reason;}
-function ideaReport(q,a){const p=parts(q,a,2);return {found:q.ideas.filter((_,i)=>p.ideas[i]).map(x=>x.label),missing:q.ideas.filter((_,i)=>!p.ideas[i]).map(x=>x.label),contradictions:p.contradictions||[],valid:p.valid};}
+function ideaReport(q,a){const p=parts(q,a,WRITTEN_VERSION);return {found:q.ideas.filter((_,i)=>p.ideas[i]).map(x=>x.label),missing:q.ideas.filter((_,i)=>!p.ideas[i]).map(x=>x.label),contradictions:p.contradictions||[],valid:p.valid};}
 function describe(q,a){
  if(q.kind==='numeric'){const s=String(a||'').trim();return s||'Not completed';}
  if(q.kind==='written'){const s=String(a||'').trim();if(!s)return 'Not completed';const p=ideaReport(q,s);return `${s} — Key ideas found: ${p.found.join('; ')||'none'}. Missing: ${p.missing.join('; ')||'none'}.${p.contradictions.length?' Conflicts with the evidence: '+p.contradictions.join('; ')+'.':''}`;}
@@ -269,6 +275,6 @@ function describe(q,a){
  const m=String(a||'').match(/^(c\d+|s[01-]{3}):r(-?\d+)$/);if(!m)return 'Not completed';const claim=q.statements?m[1].slice(1).split('').map((v,i)=>`${i+1}: ${v==='1'?'true':v==='0'?'false':'not selected'}`).join('; '):q.options[+m[1].slice(1)]||'No conclusion selected';return claim+' — '+(q.reasons[+m[2]]||'No reason selected');
 }
 function invalidReason(q){return q.kind==='numeric'?'Type a number (the unit is optional), for example 12.5 or 12.5 g. This has not been counted as a science error.':q.kind==='written'?'Write at least a short sentence before checking. This has not been counted as a science error.':q.kind==='roles'?'Choose a role for every variable before checking. This has not been counted as a science error.':'Select a conclusion (or every statement) and a reason before checking. This incomplete response has not been counted as an error.';}
-root.MochiSciencePathBank={REV,RESERVE,hasReserve:(id,form)=>!!S4[id]?.[form],make,mark,parts,describe,ideaReport,hash,validAnswer:(q,a)=>parts(q,a).valid,parse,invalidReason,answerLimit:600,unitKey,templates:S,revisions:S2,roleNames:ROLE_NAMES};
+root.MochiSciencePathBank={writtenVersion:WRITTEN_VERSION,REV,RESERVE,hasReserve:(id,form)=>!!S4[id]?.[form],make,mark,parts,describe,ideaReport,hash,validAnswer:(q,a)=>parts(q,a).valid,parse,invalidReason,answerLimit:600,unitKey,templates:S,revisions:S2,roleNames:ROLE_NAMES};
 if(typeof module!=='undefined')module.exports=root.MochiSciencePathBank;
 })(typeof globalThis!=='undefined'?globalThis:this);

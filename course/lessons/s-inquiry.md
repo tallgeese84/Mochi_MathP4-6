@@ -15,13 +15,13 @@ Repeat measurements or use several similar specimens to see whether a pattern is
 ## Worked example: seedlings
 Imagine three seedlings in each of two groups. Both groups have the same type of plant, similar starting sizes, equal soil and water, and the same duration. One receives more light. Record each plant’s starting and final height, then compare changes rather than just final heights.
 
-Even this design has limits: a lamp may also warm one group. Check temperature or choose a setup that reduces that difference. A taller seedling is not automatically healthier; a seedling in dim light can become long and pale. A careful conclusion identifies what was measured and avoids claiming more than the evidence shows.
+Even this design has limits: a lamp may also warm one group. Check temperature or choose a set-up that reduces that difference. A taller seedling is not automatically healthier; a seedling in dim light can become long and pale. A careful conclusion identifies what was measured and avoids claiming more than the evidence shows.
 ## Turn results into an explanation
 Suppose equal volumes of water in two containers fall by 8 ml and 3 ml. Describe the pattern, identify which condition belongs to each result, then connect the pattern to a relevant scientific idea. “Under these conditions, more water evaporated from the container with the larger exposed surface area” is stronger than “my prediction was right”.
 
 Tables preserve exact values. Graphs help reveal relationships. Put the changed numerical factor on the horizontal axis when appropriate, label quantities and units, and select a sensible scale. Do not invent values between categories such as wood and metal as though they formed a numerical sequence.
 ## Try a safe investigation
-Fold two equal sheets of paper into different bridge shapes. Keep the distance between supports the same. Add identical light counters one at a time and record the number supported before the bridge bends to a chosen limit. Keep fingers clear of falling objects and use only a low setup.
+Fold two equal sheets of paper into different bridge shapes. Keep the distance between supports the same. Add identical light counters one at a time and record the number supported before the bridge bends to a chosen limit. Keep fingers clear of falling objects and use only a low set-up.
 
 Before testing, write your prediction and a reason. Afterward, record whether the result supports it, what could have affected the comparison, and one improvement. A prediction that turns out to be wrong can still lead to excellent science if the evidence changes your explanation.
 ## Explain and transfer

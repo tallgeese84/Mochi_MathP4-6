@@ -19,7 +19,7 @@ A gas can be compressed much more readily than a liquid in simple classroom comp
 ## Worked example: trapped air
 Push an inverted clear cup with dry tissue at its inner base straight down into water. In a careful demonstration, the trapped air prevents water from filling the entire cup, keeping the tissue dry. Tilt the cup and air bubbles can escape, allowing water farther in.
 
-The explanation is that air occupies space, not that the cup contains “nothing”. A real test may fail if the cup tilts or the tissue hangs into water. Recognising such details helps distinguish an invalid idea from an imperfect setup.
+The explanation is that air occupies space, not that the cup contains “nothing”. A real test may fail if the cup tilts or the tissue hangs into water. Recognising such details helps distinguish an invalid idea from an imperfect set-up.
 ## Measure with care
 Compare equal water volumes in different unbreakable containers using a measuring jug. Record the volume before and after pouring, allowing for spills and drops left behind. Predict first whether changing the container changes the volume.
 

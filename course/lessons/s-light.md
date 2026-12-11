@@ -11,7 +11,7 @@ When a source, an opening and an observer are aligned, light can pass through th
 ## Materials and transmission
 Some materials allow much light through; some allow some light through but prevent a clear image; others block most light. The same material may behave differently at different thicknesses. Describe the observation under stated conditions rather than assuming all plastic behaves identically.
 
-Reflection and transmission are different. A surface can reflect some light and transmit some light. For primary questions, focus on the property relevant to the setup: whether light reaches the screen or the eye, and whether an opaque object interrupts the path.
+Reflection and transmission are different. A surface can reflect some light and transmit some light. For primary questions, focus on the property relevant to the set-up: whether light reaches the screen or the eye, and whether an opaque object interrupts the path.
 ## Forming a shadow
 A shadow forms where an object blocks light from reaching a surface. Identify the light source, object and screen. Without a receiving surface, a familiar shadow patch may not be visible even though light is blocked in a region.
 
@@ -19,7 +19,7 @@ For a small source and fixed source-to-screen distance, moving the object nearer
 ## Worked explanation
 Imagine a torch, a card and a wall along a line. Light passing around the edges of the card continues toward the wall. The card blocks paths through its area, leaving a darker region. Sketch two limiting straight paths past opposite card edges to reason about the shadow size.
 
-Use arrowheads away from the source, and place labels outside the paths. A decorative illustration is not accurate evidence of angles or distances. For a geometry-based answer, use the interactive model or your measured setup and state which distances stayed fixed.
+Use arrowheads away from the source, and place labels outside the paths. A decorative illustration is not accurate evidence of angles or distances. For a geometry-based answer, use the interactive model or your measured set-up and state which distances stayed fixed.
 ## Investigate safely
 Use a small torch, a plain card and a wall in a safely dimmed room. Keep the torch and wall fixed. Move the card to measured positions and record shadow width. Keep card size and orientation the same. Avoid lasers, hot lamps and complete darkness that creates a tripping risk.
 

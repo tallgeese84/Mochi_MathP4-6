@@ -5,7 +5,7 @@ const copy=x=>JSON.parse(JSON.stringify(x));
 function state(){return {entrance:M.fresh(),sciencePath:EScience.fresh(),planner:P.fresh(),coins:42,catFriends:{unlocked:['synthetic-cat']},worn:{neck:'bell'}};}
 function record(){return C.fresh({schema:1,id:'synthetic-nightly-2026-10-07',revision:1,student:'Euna',timeZone:'America/Chicago',reviewedDate:'2026-10-06',sessionDate:'2026-10-07',generatedAt:'2026-10-07T05:01:00Z',sourceExportedAt:'2026-10-07T01:00:00Z',subjects:{maths:{focus:'Name the whole.',steps:[{kind:'practice',unit:'percent',phase:'guided',count:1},{kind:'practice',unit:'percent',phase:'apply',count:2}]},science:{focus:'Compare one variable.',steps:[{kind:'practice',unit:'fairtest',phase:'guided',count:1},{kind:'practice',unit:'fairtest',phase:'apply',count:2}]}}},now);}
 function teach(E,d,id,at=now-10000){for(let p=0;p<3;p++)E.visit(d,id,p,at);E.concept(d,id,E.unit(id).check[2],at+1);E.complete(d,id,at+2);}
-function answer(E,d,id,phase,seed,at,correct=true){E.startPractice(d,id,{phase,seed,now:at});const q=E.question(d.draft);E.touchDraft(d,{answer:correct?(E===M?q.answerLabel:q.answer):'999999',working:'Use the given relationship.'},at+1);const out=E.respond(d,at+2);assert(out.ok);E.finishPractice(d);return out.attempt;}
+function answer(E,d,id,phase,seed,at,correct=true){E.startPractice(d,id,{phase,seed,now:at});const q=E.question(d.draft);E.touchDraft(d,{answer:correct?(E===M?q.answerLabel:q.answer):'999999',working:'Use the given relationship. 2 × 3 = 6'},at+1);const out=E.respond(d,at+2);assert(out.ok);E.finishPractice(d);return out.attempt;}
 function adapter(r){return {next:(s,u,t)=>C.next(r,s,u,engines,t),prelude:(s,u,t)=>C.prelude(r,s,u,engines,t),pending:(u,t)=>C.pending(r,u,t)};}
 for(const [subject,key,E,target,saved] of [['maths','entrance',M,'percent','relationships'],['science','sciencePath',EScience,'fairtest','measurement']]){
  test(subject+': finish saved mixed work rather than let an adaptive repair starve the received plan',()=>{
@@ -14,13 +14,13 @@ for(const [subject,key,E,target,saved] of [['maths','entrance',M,'percent','rela
   d.mixedLog=[{id:d.mixed.id,at:d.mixed.at,completedAt:0}];
   const before=JSON.stringify(s);global.MochiNightlyPlan=adapter(r);
   try{const task=T.task(s,subject,now);assert.equal(task.kind,'mixed');assert.equal(task.reasonCode,'SAVED_MIXED');assert.equal(task.resume,true);assert.equal(task.nightlyPrelude,true);assert.equal(task.nightly,undefined);assert.equal(JSON.stringify(s),before);assert.equal(r.startedAt,null);
-   const v=E.startMixedItem(d,now),q=E.question(v);E.touchDraft(d,{answer:E===M?q.answerLabel:q.answer,working:'Compare the measurements.'},now+1);const a=E.respond(d,now+2).attempt;assert(a.correct);assert(!a.nightlyPlan);E.finishPractice(d);
+   const v=E.startMixedItem(d,now),q=E.question(v);E.touchDraft(d,{answer:E===M?q.answerLabel:q.answer,working:'Compare the measurements. 2 × 3 = 6'},now+1);const a=E.respond(d,now+2).attempt;assert(a.correct);assert(!a.nightlyPlan);E.finishPractice(d);
    const task2=T.task(s,subject,now+3);assert.equal(task2.nightly,true);assert.equal(task2.unit,target);assert.equal(r.progress[subject].index,0);assert.equal(s.coins,42);assert.deepEqual(s.catFriends,{unlocked:['synthetic-cat']});
   }finally{delete global.MochiNightlyPlan;}
  });
  test(subject+': unsent drafts, unfinished lessons and papers remain protected',()=>{
   for(const kind of ['draft','lesson','paper']){const s=state(),d=s[key],r=record();
-   if(kind==='draft'){E.startPractice(d,saved,{phase:'apply',seed:14,now});E.touchDraft(d,{answer:'unfinished',working:'Keep this reasoning.'},now+1);}
+   if(kind==='draft'){E.startPractice(d,saved,{phase:'apply',seed:14,now});E.touchDraft(d,{answer:'unfinished',working:'Keep this reasoning. 2 × 3 = 6'},now+1);}
    if(kind==='lesson')E.visit(d,saved,1,now);
    if(kind==='paper')E.startPaper(d,'baseline-a',now);
    const before=JSON.stringify(s);assert.equal(C.prelude(r,s,subject,engines,now+2),null);assert.equal(C.next(r,s,subject,engines,now+2),null);assert.equal(C.routing(r,s,subject,engines,now+2).reasonCode,kind==='draft'?'SAVED_DRAFT':kind==='lesson'?'SAVED_LESSON':'SAVED_PAPER');assert.equal(JSON.stringify(s),before);

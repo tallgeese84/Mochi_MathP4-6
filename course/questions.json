@@ -2653,7 +2653,7 @@
     "prompt": "With a small source and screen fixed, moving an opaque card nearer the source generally makes its shadow…",
     "choices": [
       "Larger",
-      "Smaller in every setup",
+      "Smaller in every set-up",
       "Disappear because light curves around it"
     ],
     "answer": 0,
@@ -3315,7 +3315,7 @@
       "Against the sliding motion"
     ],
     "answer": 2,
-    "why": "In this specified sliding setup, friction opposes relative sliding."
+    "why": "In this specified sliding set-up, friction opposes relative sliding."
   },
   {
     "id": "s-forces-q4",

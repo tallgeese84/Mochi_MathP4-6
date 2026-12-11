@@ -6,7 +6,7 @@ const S=require('../science-path-core.js'),M=require('../entrance-core.js'),N=re
 S.B.reserveOff=true;M.B.reserveOff=true;
 const now=Date.parse('2026-10-27T15:00:00Z'),DAY=86400000;
 function teach(E,d,id,t=now-1000){for(let i=0;i<3;i++)E.visit(d,id,i,t);E.concept(d,id,E.unit(id).check[2],t+1);E.complete(d,id,t+2);}
-function answer(E,d,id,phase,seed,t=now){E.finishPractice(d);const v=E.startPractice(d,id,{phase,seed,now:t});assert(v,'a varied question must be available');const q=E.question(v);E.touchDraft(d,{answer:E===M?q.answerLabel:q.answer,working:'Use the stated relationship and compare the evidence.'},t+1);const out=E.respond(d,t+2);assert(out.ok);E.finishPractice(d);return out.attempt;}
+function answer(E,d,id,phase,seed,t=now){E.finishPractice(d);const v=E.startPractice(d,id,{phase,seed,now:t});assert(v,'a varied question must be available');const q=E.question(v);E.touchDraft(d,{answer:E===M?q.answerLabel:q.answer,working:'Use the stated relationship and compare the evidence. 2 × 3 = 6'},t+1);const out=E.respond(d,t+2);assert(out.ok);E.finishPractice(d);return out.attempt;}
 function exhaust(d,t=now){for(const [i,seed] of [3668340011,2027808484,2654435769].entries())answer(S,d,'water','transfer',seed,t+i*3);return d;}
 function setup(){const d=S.fresh();teach(S,d,'water');teach(S,d,'measurement');answer(S,d,'water','apply',11,now-20);answer(S,d,'water','apply',222,now-10);return d;}
 test('mist: changing seed or shuffling options never produces an immediate duplicate',()=>{
@@ -37,7 +37,7 @@ test('Maths no longer grants extra mastery from an exhausted familiar copy',()=>
  assert.equal(M.evidence(d,'percent',now+50).apply,1);assert.equal(M.practiceCounts(d,now+50).repeatQuestions,3);
 });
 test('edits of one unanswered question stay available; no history, help or rewards are cleared',()=>{
- const d=setup(),v=S.startPractice(d,'water',{phase:'transfer',seed:9,now});S.touchDraft(d,{answer:'c0:r0',working:'Keep this note.'},now+1);S.help(d,true,now+2);const snapshot=JSON.stringify(v);
+ const d=setup(),v=S.startPractice(d,'water',{phase:'transfer',seed:9,now});S.touchDraft(d,{answer:'c0:r0',working:'Keep this note. 2 × 3 = 6'},now+1);S.help(d,true,now+2);const snapshot=JSON.stringify(v);
  assert.equal(S.startPractice(d,'measurement',{phase:'apply',seed:42,now:now+10}),v);assert.equal(JSON.stringify(v),snapshot);
  const state={sciencePath:d,coins:42,catFriends:{unlocked:['synthetic-cat']},planner:{schedule:{unchanged:true}}},before=JSON.stringify(state);
  assert.equal(S.avoidRepeat(state,{kind:'practice',unit:'water'},now+10).unit,'water');assert.equal(JSON.stringify(state),before);
@@ -45,12 +45,12 @@ test('edits of one unanswered question stay available; no history, help or rewar
 test('one submitted single recall per day stops automatic recall loops even after a miss',()=>{
  const d=S.fresh();teach(S,d,'measurement',now-10*DAY);answer(S,d,'measurement','apply',2,now-9*DAY);answer(S,d,'measurement','apply',87,now-9*DAY+10);const a=answer(S,d,'measurement','transfer',97,now-9*DAY+20);
  const r=S.recommend({sciencePath:d},now);assert.equal(r.kind,'recall');const v=S.startPractice(d,r.unit,{phase:'recall',seed:144,now});const q=S.question(v),bad=q.answer.split(':')[0]+':r'+((+q.answer.split(':')[1].slice(1)+1)%q.reasons.length);
- S.touchDraft(d,{answer:bad,working:'Compare the supplied measurements.'},now+1);S.respond(d,now+2);S.finishPractice(d);
+ S.touchDraft(d,{answer:bad,working:'Compare the supplied measurements. 2 × 3 = 6'},now+1);S.respond(d,now+2);S.finishPractice(d);
  assert.notEqual(S.recommend({sciencePath:d},now+3).kind,'recall');assert.equal(S.evidence(d,'measurement',now+3).delayed,0,'routing allowance is not mastery');assert(a.independent);
 });
 test('valid spaced retrieval advances its due date; immediate replay cannot multiply retrieval credit',()=>{
  const d=S.fresh();teach(S,d,'water',now-30*DAY);answer(S,d,'water','apply',1,now-29*DAY);answer(S,d,'water','apply',22,now-29*DAY+10);const a=answer(S,d,'water','transfer',9,now-29*DAY+20);
- const q=S.B.make('water',2,9);for(let i=0;i<4;i++)S.record(d,{...a,id:'synthetic-recall-'+i,phase:'recall',at:now+i*10,answeredAt:now+i*10+1,seenBefore:true,recallOf:a.id,lessonViewedAt:now-30*DAY,responses:[{at:now+i*10+1,answer:q.answer,working:'Compare liquid droplets with gas-phase water.'}]});
+ const q=S.B.make('water',2,9);for(let i=0;i<4;i++)S.record(d,{...a,id:'synthetic-recall-'+i,phase:'recall',at:now+i*10,answeredAt:now+i*10+1,seenBefore:true,recallOf:a.id,lessonViewedAt:now-30*DAY,responses:[{at:now+i*10+1,answer:q.answer,working:'Compare liquid droplets with gas-phase water. 2 × 3 = 6'}]});
  const e=S.evidence(d,'water',now+100);assert.equal(e.delayed,1);assert(e.due>now+100);assert.equal(e.overdue,false);
 });
 test('exhausted nightly slot remains unfinished and reports NO_FRESH_QUESTION',()=>{

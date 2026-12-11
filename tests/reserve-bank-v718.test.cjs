@@ -65,7 +65,7 @@ test('a used-up topic draws on the reserve, the new answer counts as fresh evide
   const pick=E.practiceChoice(d,id,{phase:'transfer',now});assert.ok(pick,id);assert.equal(pick.rev,E.B.RESERVE);assert.equal(pick.seenBefore,false);assert.equal(pick.exhausted,false);
   assert.equal(E.practiceChoice(d,id,{phase:'apply',now}).rev,E.B.REV,'ordinary practice questions are still used first');
   const v=E.startPractice(d,id,{phase:'transfer',now});assert.equal(v.rev,E.B.RESERVE);const q=E.question(v);assert.equal(q.fingerprint,pick.q.fingerprint);
-  E.touchDraft(d,{answer:right(E,q),working:'I split the shape into parts I know.'},now);const r=E.respond(d,now);assert.ok(r.ok,r.reason);
+  E.touchDraft(d,{answer:right(E,q),working:'I split the shape into parts I know. 2 × 3 = 6'},now);const r=E.respond(d,now);assert.ok(r.ok,r.reason);
   assert.equal(r.attempt.correct,true);assert.equal(r.attempt.independent,true);assert.equal(r.attempt.rev,E.B.RESERVE);
   const saved=E.validate(JSON.parse(JSON.stringify(d)));assert.equal(saved.attempts.at(-1).rev,E.B.RESERVE,'the revision survives save and load');assert.equal(saved.attempts.at(-1).question,q.text,'and the same question is regenerated');
   E.finishPractice(d);const again=E.practiceChoice(d,id,{phase:'transfer',now:now+1000});assert.ok(again&&again.q.fingerprint!==q.fingerprint,'a different reserve question next time');

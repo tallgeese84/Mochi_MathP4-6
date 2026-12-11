@@ -3,7 +3,7 @@
 ## A force is an interaction
 A force is a push or pull exerted by one object on another. Forces can change an object’s speed, direction or shape. They do not always produce visible movement: pressing gently on a wall involves an interaction even if the wall does not noticeably move.
 
-Identify both objects in the interaction. “There is a force” is less useful than “the hand pushes the trolley”. Then connect the force to the observed effect. Not every change has the same cause, so look carefully at the setup before naming a force.
+Identify both objects in the interaction. “There is a force” is less useful than “the hand pushes the trolley”. Then connect the force to the observed effect. Not every change has the same cause, so look carefully at the set-up before naming a force.
 ## Contact and non-contact forces
 Friction and the force from a compressed spring usually involve contact. Gravitational and magnetic forces can act without direct contact between the interacting objects. An object can experience several forces at the same time.
 
@@ -11,7 +11,7 @@ Primary questions focus on qualitative effects. Numerical acceleration, formal v
 ## Gravity and weight
 Earth exerts gravitational force on objects, pulling them toward Earth. Weight is the gravitational force acting on an object. Mass and weight are different ideas even though everyday language sometimes mixes them. Mass is commonly measured in kilograms; force, including weight, is measured in newtons.
 
-You do not need a weight formula for this primary lesson. Explain falling in terms of gravity, while recognising that air resistance or other forces can also act. The statement “heavier objects always fall faster” is not a valid general rule for every setup.
+You do not need a weight formula for this primary lesson. Explain falling in terms of gravity, while recognising that air resistance or other forces can also act. The statement “heavier objects always fall faster” is not a valid general rule for every set-up.
 ## Friction
 Friction opposes relative sliding, or the tendency to slide, between surfaces in contact. It can slow a sliding object and produce heating. It can also be useful for grip, such as when a shoe grips the floor or a brake slows a wheel.
 

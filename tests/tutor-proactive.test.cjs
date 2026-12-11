@@ -6,7 +6,7 @@ const nextDay=Date.parse('2026-10-29T19:00:00Z');
 const fake=(subject='maths',now=today,phase='apply')=>{
  const q=subject==='maths'?{unit:'motion',form:1,structure:'',fingerprint:`finger-${now}`,kind:'numeric'}:{unit:'light',form:2,structure:'',figure:{type:'mirror'},fingerprint:`finger-${now}`,kind:'numeric'};
  const v={id:`attempt-${subject}-${now}`,phase,unit:q.unit,form:q.form,seed:55,rev:3,updatedAt:now,revealed:false};
- const a={id:v.id,correct:false,helped:false,responses:[{answer:'42',working:'I added the time',at:now}],answeredAt:now};
+ const a={id:v.id,correct:false,helped:false,responses:[{answer:'42',working:'I added the time 2 × 3 = 6',at:now}],answeredAt:now};
  return {q,v,a,d:{attempts:[a]}};
 };
 for(const subject of ['maths','science'])test(`${subject}: first incorrect answer offers automatic coaching exactly once`,()=>{

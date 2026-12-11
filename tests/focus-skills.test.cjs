@@ -15,7 +15,7 @@ for(const t of F.targets)test('publisher → deployed relay contract → fresh q
   const q=E.question(v);assert.equal(F.skill(q),t.key);assert(!fps.has(q.fingerprint));fps.add(q.fingerprint);assert.equal(v.helped,i<2);
   if(i===0){const x=E.B.make(v.unit,v.form,v.exampleSeed,v.rev);assert.equal(F.skill(x),t.key);assert(!fps.has(x.fingerprint));fps.add(x.fingerprint);}
   if(i===2){assert.equal(task.phase,'apply');assert.equal(v.modelled,true);assert.equal(F.learnerPanel(v,q,null,E.B),'');}
-  C.bind(r,task,{kind:'practice',unit:t.unit},v);E.touchDraft(d,{answer:q.answerLabel,working:'Compare the given quantities.'},now+1);assert(E.respond(d,now+2).attempt.correct);E.finishPractice(d);C.settle(r,state,t.subject);
+  C.bind(r,task,{kind:'practice',unit:t.unit},v);E.touchDraft(d,{answer:q.answerLabel,working:'Compare the given quantities. 2 × 3 = 6'},now+1);assert(E.respond(d,now+2).attempt.correct);E.finishPractice(d);C.settle(r,state,t.subject);
  }
  assert.equal(C.pending(r,t.subject,now),false);const cold=C.next(C.fresh(plan(t,true),now),state,t.subject,engines,now);assert.equal(cold.target.structure,F.code(t.key));assert(!cold.scaffold&&!cold.modelled);
 });

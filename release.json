@@ -1,5 +1,5 @@
 {
-  "version": "7.19.0",
-  "releasedOn": "2026-12-09",
-  "summary": "Three circle foundations before Circles: radius and circumference, area, and semicircles and quarter circles, with a circle explorer and notes on answering in terms of π."
+  "version": "7.20.0",
+  "releasedOn": "2026-12-11",
+  "summary": "Asks for a real first line of working, takes written Science answers as answer, evidence and reason, shows a school method beside algebra, and uses school wording throughout."
 }

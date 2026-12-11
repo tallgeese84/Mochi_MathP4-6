@@ -61,7 +61,7 @@ test('every tutor prompt carries the shared rules and every reply is cleaned bef
 
 test('one automatic nudge after a first wrong answer, in topics outside the pilot',async()=>{
  const now=Date.now(),d=M.fresh();N._reset();for(const u of ['rates','percent','capacity','remainders','cycles','factors'])teach(M,d,u,now-20*DAY);
- const wrong=(unit)=>{M.finishPractice(d);const v=M.startPractice(d,unit,{phase:'apply',now:Date.now()});M.touchDraft(d,{answer:'999999',working:'I added the two times'},Date.now());assert.ok(M.respond(d,Date.now()).ok);return v;};
+ const wrong=(unit)=>{M.finishPractice(d);const v=M.startPractice(d,unit,{phase:'apply',now:Date.now()});M.touchDraft(d,{answer:'999999',working:'I added the two times 2 × 3 = 6'},Date.now());assert.ok(M.respond(d,Date.now()).ok);return v;};
  let calls=0,reply='What do both pumps fill together in **one** hour?';globalThis.netReady=()=>true;globalThis.callModel=async o=>{calls++;assert.match(o.system,/I added the two times/);assert.match(o.system,/plain text only/);return reply;};
  M.finishPractice(d);M.startPractice(d,'rates',{phase:'apply',now});assert.equal(N.gate('maths',M,d),'NOT_FIRST_INCORRECT','nothing before an answer');M.finishPractice(d);
  const v1=wrong('rates');assert.equal(N.gate('maths',M,d),'READY');assert.equal(await N.run('maths',M,d,()=>{}),true);
@@ -77,7 +77,7 @@ test('one automatic nudge after a first wrong answer, in topics outside the pilo
  N._reset();wrong('percent');assert.equal(N.gate('maths',M,d),'NOT_GENERAL','pilot topics keep their own quick check');assert.equal(N.panel('maths',M,d),'');
  wrong('rates');globalThis.MochiTutorPilot.setAuto(d,false);assert.equal(N.gate('maths',M,d),'PAUSED_BY_PARENT');assert.equal(N.panel('maths',M,d),'');globalThis.MochiTutorPilot.setAuto(d,true);
  // Solved while Mochi was thinking: nothing is shown and the daily count is returned.
- const v6=d.draft,q6=M.question(v6);globalThis.callModel=async()=>{M.touchDraft(d,{answer:q6.answerLabel,working:'fixed it'},Date.now());M.respond(d,Date.now());return 'late';};
+ const v6=d.draft,q6=M.question(v6);globalThis.callModel=async()=>{M.touchDraft(d,{answer:q6.answerLabel,working:'fixed it 2 × 3 = 6'},Date.now());M.respond(d,Date.now());return 'late';};
  const used=N.read().used.maths||0;assert.equal(await N.run('maths',M,d,()=>{}),false);assert.equal(N.read().used.maths||0,used);assert.equal(N.read().notes[v6.id],undefined);
  delete globalThis.callModel;delete globalThis.netReady;
 });
