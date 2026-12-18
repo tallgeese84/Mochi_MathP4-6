@@ -12,12 +12,15 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 // awards/payments, private exports, older backup imports and reset preservation.
 // v7.13.1 keeps the Firebase schema and changes checkpoint and response handling.
 // Two-device behavior and backup compatibility are exercised in cloud-sync.test.cjs.
+// v7.21 keeps the exact backup, endpoint and secret envelope. Only the client
+// delivery policy changes. tablet-day.test.cjs exercises ack/retry, and the
+// original relay, review builder and Firebase merge/storage pins are unchanged.
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const FROZEN={
  'cloud-sync.js':'17d786145637643503f7d4ea3f0f298a54be41c131bd4b9a79f2cc200df54664',
  'cloud-backup.js':'a8237588bb7c0e9e0df0196d146b0c78e7fd471a7d00f399775be9c80c7532a8',
- 'drive-mirror.js':'5bc7fabf401e0179eeef99fbeb2cdae8cd6e9b3bddd4bdda8841e9c6cddfca08',
+ 'drive-mirror.js':'d9a38174eaec23ac6e3d621a2bff66c72d432469f0cd73f0641800016d288d49',
  'learning-review.js':'972b65609fbfb6a358b848613735df7580d6386699bf7c429e2d998a32ca2a60',
  'network.js':'9295381b7ad29d88db6c310a9b95565240ab49815711a99e2e3a62a33ca794e3',
  'tools/family-relay-tests/euna-only-v7.7.0.gs':'28722d9d45aaec8e3853f8af09efefbbe5d5062746306391089fa2164b4d967e'

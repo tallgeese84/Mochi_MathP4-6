@@ -4,7 +4,7 @@ const engines={maths:M,science:S},now=Date.parse('2026-11-29T17:00:00Z'),DAY=864
 function plan(t,single=false){const steps=unit=>single?[{kind:'practice',unit,phase:'apply',count:1}]:[{kind:'practice',unit,phase:'guided',count:1},{kind:'practice',unit,phase:'apply',count:2}];
  const subject=t.subject==='maths'?'science':'maths',other=F.targets.find(x=>x.subject===subject);
  const subjects=Object.fromEntries([t,other].map(x=>[x.subject,{focus:x.focus,steps:steps(x.unit)}]));
- return P.prepare({student:'Euna',subjects,validate:P.appValidator('Euna'),sourceExportedAt:'2026-11-29T14:00:00Z',now}).plan;
+ return P.prepare({student:'Euna',timeZone:'Asia/Singapore',subjects,validate:P.appValidator('Euna','Asia/Singapore'),sourceExportedAt:'2026-11-29T14:00:00Z',now}).plan;
 }
 const teach=(E,d,id)=>{for(let i=0;i<3;i++)E.visit(d,id,i,now-10*DAY);E.concept(d,id,E.unit(id).check[2],now-10*DAY);E.complete(d,id,now-10*DAY);};
 for(const t of F.targets)test('publisher → deployed relay contract → fresh questions: '+t.key,()=>{

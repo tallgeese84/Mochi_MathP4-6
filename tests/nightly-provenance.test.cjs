@@ -14,4 +14,9 @@ test('crossed provenance stays conflicted and cannot be laundered into another p
  const d=M.fresh(),q=M.startPractice(d,'counting',{phase:'guided',seed:717,now});q.nightlyPlan=ref;M.touchDraft(d,{answer:M.question(q).answerLabel},now+2);M.respond(d,now+3);
  const b=JSON.parse(JSON.stringify(d));b.attempts[0].nightlyPlan.revision=2;const m=M.merge(d,b);assert.equal(m.attempts[0].nightlyPlan,undefined);assert.equal(m.attempts[0].nightlyConflict,true);assert.equal(M.merge(m,d).attempts[0].nightlyPlan,undefined);assert.equal(m.attempts[0].independent,false);
 });
-test('an alternative valid timezone cannot change the family calendar',()=>{assert.throws(()=>C.validate({...plan,timeZone:'America/New_York'},{maths:M,science:S},now));});
+test('a valid offer from another zone cannot override the verified tablet calendar',()=>{
+ const p=C.validate({...plan,timeZone:'America/New_York'},{maths:M,science:S},now);
+ const {appValidator}=require('../tools/nightly-publication.cjs');
+ assert.throws(()=>appValidator('Euna','America/Chicago')(p,now),/identity or dates/);
+ assert.deepEqual(appValidator('Euna','America/New_York')(p,now),p);
+});

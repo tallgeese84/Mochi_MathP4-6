@@ -218,7 +218,7 @@ function paint(){
  if(!home.hidden){
   const signature=JSON.stringify([m,bonus,bonusOptions,rewardNote,cat?.points,cat?.timeBonusAwards,study,extension]);if(signature!==lastHome){lastHome=signature;
    const t=m.next,first=m.order[0],isPaper=t?.kind==='paper';
-   $('todayDate').textContent=new Date(m.date+'T12:00:00Z').toLocaleDateString(undefined,{timeZone:P.TIME_ZONE,weekday:'long',month:'short',day:'numeric'});
+   $('todayDate').textContent=new Date(m.date+'T12:00:00Z').toLocaleDateString(undefined,{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
    $('todayTitle').textContent=m.restDay&&!t?'Rest day':m.finished&&!t?'Today’s plan complete':'Today’s quests';
    $('todayIntro').textContent=isPaper?'Resume the saved paper first.':m.restDay&&!t?'No catch-up debt. Optional practice is still available.':m.finished&&!t?'Your study blocks are closed. Extra practice is optional.':'One quest at a time.';
    $('todayNowLabel').textContent=t?(isPaper?'SAVED PAPER':t.resume?'CONTINUE':t.nightly&&t.microcycle?(t.scaffold==='example'?'STUDY THE EXAMPLE':t.scaffold==='steps'?'FINISH THE STEPS':t.modelled?'ON YOUR OWN':t.phase==='guided'?'LEARN THE IDEA':t.phase==='transfer'?'INDEPENDENT CHALLENGE':'CHANGED PRACTICE'):'NEXT QUEST'):'DAILY QUESTS';

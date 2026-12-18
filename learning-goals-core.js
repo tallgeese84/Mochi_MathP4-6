@@ -2,20 +2,31 @@
    This module never changes mastery, cats, coins, timers or actual money. */
 (function(root){
 'use strict';
-const {TIME_ZONE,localDay:dayKey}=root.MochiPlanner||(typeof require==='function'?require('./planner-core.js'):null);
+const planner=root.MochiPlanner||(typeof require==='function'?require('./planner-core.js'):null);
+const dayKey=planner.localDay;
 const CENTS_PER_POINT=20,TRIAL_DAYS=28,MAX_POINTS=5,POINTS={maths:2,science:2,recall:1},KEYS={maths:'entrance',science:'sciencePath'};
 // Untagged records from v7.14.1 and earlier keep their original calendar, IDs and trial dates.
-const legacyCalendar=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'});
+const calendars=new Map();
+function calendar(zone){
+ if(typeof zone!=='string'||zone.length>60||!/^[A-Za-z][A-Za-z0-9_.+-]*(?:\/[A-Za-z0-9_.+-]+)*$/.test(zone))return null;
+ if(!calendars.has(zone)){
+  try{calendars.set(zone,new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}));}
+  catch(_){return null;}
+ }
+ return calendars.get(zone);
+}
 const copy=x=>x==null?null:JSON.parse(JSON.stringify(x)),text=(v,n=1500)=>typeof v==='string'?v.trim().slice(0,n):'',stamp=n=>Number.isFinite(n)&&n>0&&n<8640000000000000?n:0;
 const validDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T12:00:00Z'))&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
 const safeId=v=>typeof v==='string'&&v.length>0&&v.length<=160&&!['__proto__','prototype','constructor'].includes(v);
-const recordDay=(record,at)=>record.timeZone===TIME_ZONE?dayKey(at):legacyCalendar.format(at);
-const calendarTag=record=>record.timeZone===TIME_ZONE?{timeZone:TIME_ZONE}:{};
+// Read each historical record in the calendar in which it was created. Travel
+// changes today's quests, never the dates on a saved trial, finish or award.
+const recordDay=(record,at)=>calendar(record.timeZone??'America/Chicago')?.format(at);
+const calendarTag=record=>record.timeZone?{timeZone:record.timeZone}:{};
 const addDays=(day,n)=>new Date(Date.parse(day+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 const weekKey=day=>{const d=new Date(day+'T12:00:00Z');return addDays(day,-((d.getUTCDay()+6)%7));};
 const fresh=()=>({version:1,trial:null,goals:{},awards:{},settlements:{}});
 const fail=reason=>({ok:false,reason});
-function cleanTrial(raw){const startedAt=stamp(raw?.startedAt);if(!startedAt)return null;const startDay=recordDay(raw,startedAt);return {...calendarTag(raw),startedAt,startDay,endDay:addDays(startDay,TRIAL_DAYS-1)};}
+function cleanTrial(raw){const startedAt=stamp(raw?.startedAt);if(!startedAt)return null;const startDay=recordDay(raw,startedAt);if(!validDay(startDay))return null;return {...calendarTag(raw),startedAt,startDay,endDay:addDays(startDay,TRIAL_DAYS-1)};}
 function cleanFirst(raw,boundAt){if(!stamp(raw?.at)||raw.at<boundAt||!stamp(raw.capturedAt)||raw.capturedAt<raw.at||!Number.isInteger(raw.responseIndex)||raw.responseIndex<0||raw.responseIndex>11)return null;return {at:raw.at,capturedAt:raw.capturedAt,responseIndex:raw.responseIndex,unaided:raw.unaided===true,answer:text(raw.answer,4000)};}
 function cleanEvidence(raw){if(!safeId(raw?.id)||!text(raw.unit,80)||!stamp(raw.at)||!stamp(raw.answeredAt)||raw.answeredAt<raw.at||!Number.isInteger(raw.responseCount)||raw.responseCount<1||raw.responseCount>12||!stamp(raw.firstResponseAt)||raw.firstResponseAt<raw.at||raw.firstResponseAt>raw.answeredAt)return null;return {id:raw.id,unit:text(raw.unit,80),at:raw.at,answeredAt:raw.answeredAt,firstResponseAt:raw.firstResponseAt,responseCount:raw.responseCount,correct:raw.correct===true,helped:raw.helped===true,revealed:raw.revealed===true,seenBefore:raw.seenBefore===true,written:raw.written===true,phase:text(raw.phase,20)};}
 function cleanPrerequisite(raw,g){
@@ -38,7 +49,7 @@ function cleanFinish(raw,g){
 }
 function cleanGoal(raw){
  if(!raw||!Object.hasOwn(POINTS,raw.category)||!Object.hasOwn(KEYS,raw.subject)||raw.category!=='recall'&&raw.category!==raw.subject||!stamp(raw.startedAt))return null;
- const day=recordDay(raw,raw.startedAt),id=day+':'+raw.category;if(raw.id!==id||raw.day!==day)return null;
+ const day=recordDay(raw,raw.startedAt),id=day+':'+raw.category;if(!validDay(day)||raw.id!==id||raw.day!==day)return null;
  const g={...calendarTag(raw),id,day,category:raw.category,subject:raw.subject,unit:text(raw.unit,80),title:text(raw.title,240),taskKind:text(raw.taskKind,30),startedAt:raw.startedAt,draftId:safeId(raw.draftId)?raw.draftId:'',boundAt:stamp(raw.boundAt),responseFloor:Number.isInteger(raw.responseFloor)&&raw.responseFloor>=0&&raw.responseFloor<12?raw.responseFloor:0,firstAttempt:null,prerequisite:null,finishDraft:null,finish:null,review:null};
  if(!g.draftId||!g.boundAt||g.boundAt<g.startedAt){g.draftId='';g.boundAt=0;g.responseFloor=0;}
  if(g.draftId)g.firstAttempt=cleanFirst(raw.firstAttempt,g.boundAt);
@@ -87,10 +98,10 @@ function bindCheck(state,g,draftId,now){
 function beginGoal(state,options={},now=Date.now()){
  if(!stamp(now)||!Object.hasOwn(POINTS,options.category)||!Object.hasOwn(KEYS,options.subject)||options.category!=='recall'&&options.category!==options.subject)return fail('Choose a Maths, Science or return-and-remember goal.');
  const d=init(state),day=dayKey(now),id=day+':'+options.category;if(d.goals[id])return {ok:true,goal:d.goals[id],already:true};
- const g={timeZone:TIME_ZONE,id,day,category:options.category,subject:options.subject,unit:text(options.unit,80),title:text(options.title,240)||'Finish, explain and check this learning task',taskKind:text(options.taskKind,30)||'practice',startedAt:now,draftId:'',boundAt:0,responseFloor:0,firstAttempt:null,prerequisite:null,finishDraft:null,finish:null,review:null};
+ const g={timeZone:planner.TIME_ZONE,id,day,category:options.category,subject:options.subject,unit:text(options.unit,80),title:text(options.title,240)||'Finish, explain and check this learning task',taskKind:text(options.taskKind,30)||'practice',startedAt:now,draftId:'',boundAt:0,responseFloor:0,firstAttempt:null,prerequisite:null,finishDraft:null,finish:null,review:null};
  let bound;if(options.draftId){bound=bindCheck(state,g,options.draftId,now);if(!bound.ok)return bound;}
  if(d.trial&&now<d.trial.startedAt)return fail('The device date is earlier than this trial. Check its date before agreeing a goal.');
- d.trial??=cleanTrial({startedAt:now,timeZone:TIME_ZONE});d.goals[id]=g;
+ d.trial??=cleanTrial({startedAt:now,timeZone:planner.TIME_ZONE});d.goals[id]=g;
  if(bound){g.unit=bound.draft.unit;g.draftId=bound.draft.id;g.boundAt=now;g.responseFloor=bound.attempt?.responses?.length||0;}
  return {ok:true,goal:g};
 }
@@ -165,7 +176,8 @@ function approveGoal(state,id,review={},now=Date.now()){
  if(g.category==='recall'&&!g.firstAttempt?.unaided)return fail('The first retrieval attempt was not recorded with help closed.');
  g.finish.evidence=evidence(a);
  g.review={at:now,explanationReviewed:true,checkReviewed:true,writtenAnswerReviewed:review.writtenAnswerReviewed===true};
- const eligible=d.trial&&g.startedAt>=d.trial.startedAt&&g.day>=d.trial.startDay&&g.day<=d.trial.endDay;
+ const trialDay=d.trial&&recordDay(d.trial,g.startedAt);
+ const eligible=d.trial&&g.startedAt>=d.trial.startedAt&&g.day>=d.trial.startDay&&g.day<=d.trial.endDay&&trialDay<=d.trial.endDay;
  if(!eligible)return {ok:true,goal:g,points:0,cents:0,reason:'Learning finish confirmed. The cash trial has ended; earned points stay available.'};
  const award=cleanAward({goal:g,trial:d.trial},id);if(!award){g.review=null;return fail('This finish does not yet have the evidence needed for points.');}
  d.awards[id]=award;return {ok:true,goal:g,points:award.points,cents:award.cents};
@@ -182,8 +194,8 @@ function settle(state,week,now=Date.now()){
  return {ok:true,week,points:row.dueCents/CENTS_PER_POINT,cents:row.dueCents,awardIds:row.unpaidAwardIds};
 }
 function status(state,now=Date.now()){
- const d=validate(state.learningGoals),day=dayKey(now),awards=Object.values(d.awards).filter(a=>a.day===day),trial=d.trial?{...d.trial,started:true,active:day>=d.trial.startDay&&day<=d.trial.endDay,ended:day>d.trial.endDay,remainingDays:Math.max(0,Math.min(TRIAL_DAYS,Math.round((Date.parse(d.trial.endDay+'T12:00:00Z')-Date.parse(day+'T12:00:00Z'))/86400000)+1))}:{started:false,active:false,ended:false,remainingDays:TRIAL_DAYS};
- return {supported:true,day,timeZone:TIME_ZONE,currency:'USD',centsPerPoint:CENTS_PER_POINT,maxPoints:MAX_POINTS,trial,goals:Object.values(d.goals).filter(g=>g.day===day).sort((a,b)=>a.startedAt-b.startedAt||a.id.localeCompare(b.id)),points:awards.reduce((n,a)=>n+a.points,0),cents:awards.reduce((n,a)=>n+a.cents,0),pending:Object.values(d.goals).filter(g=>g.finish&&g.finish.kind!=='parked'&&!g.review&&!d.awards[g.id]).sort((a,b)=>a.startedAt-b.startedAt||a.id.localeCompare(b.id))};
+ const d=validate(state.learningGoals),day=dayKey(now),trialDay=d.trial&&recordDay(d.trial,now),awards=Object.values(d.awards).filter(a=>a.day===day),trial=d.trial?{...d.trial,started:true,active:trialDay>=d.trial.startDay&&trialDay<=d.trial.endDay,ended:trialDay>d.trial.endDay,remainingDays:Math.max(0,Math.min(TRIAL_DAYS,Math.round((Date.parse(d.trial.endDay+'T12:00:00Z')-Date.parse(trialDay+'T12:00:00Z'))/86400000)+1))}:{started:false,active:false,ended:false,remainingDays:TRIAL_DAYS};
+ return {supported:true,day,timeZone:planner.TIME_ZONE,currency:'USD',centsPerPoint:CENTS_PER_POINT,maxPoints:MAX_POINTS,trial,goals:Object.values(d.goals).filter(g=>g.day===day).sort((a,b)=>a.startedAt-b.startedAt||a.id.localeCompare(b.id)),points:awards.reduce((n,a)=>n+a.points,0),cents:awards.reduce((n,a)=>n+a.cents,0),pending:Object.values(d.goals).filter(g=>g.finish&&g.finish.kind!=='parked'&&!g.review&&!d.awards[g.id]).sort((a,b)=>a.startedAt-b.startedAt||a.id.localeCompare(b.id))};
 }
 function summary(state,now=Date.now()){
  const d=validate(state.learningGoals),weekly=weeks(state,now),totals=weekly.reduce((r,w)=>({points:r.points+w.points,cents:r.cents+w.cents,paidCents:r.paidCents+w.paidCents,dueCents:r.dueCents+w.dueCents}),{points:0,cents:0,paidCents:0,dueCents:0});
@@ -207,6 +219,6 @@ function merge(a,b){
  for(const week of [...new Set([...Object.keys(a.settlements),...Object.keys(b.settlements)])].sort()){const A=a.settlements[week],B=b.settlements[week];out.settlements[week]={week,awardIds:[...new Set([...(A?.awardIds||[]),...(B?.awardIds||[])])].sort(),at:Math.max(A?.at||0,B?.at||0)};}
  return validate(out);
 }
-root.MochiLearningGoals={TIME_ZONE,CENTS_PER_POINT,TRIAL_DAYS,MAX_POINTS,POINTS,fresh,validate,init,merge,dayKey,weekKey,beginGoal,bindGoal,choosePrerequisite,bindPrerequisite,saveFinishDraft,observe,recordFinish,approveGoal,status,summary,weeks,settle};
+root.MochiLearningGoals={get TIME_ZONE(){return planner.TIME_ZONE;},CENTS_PER_POINT,TRIAL_DAYS,MAX_POINTS,POINTS,fresh,validate,init,merge,dayKey,weekKey,beginGoal,bindGoal,choosePrerequisite,bindPrerequisite,saveFinishDraft,observe,recordFinish,approveGoal,status,summary,weeks,settle};
 if(typeof module!=='undefined')module.exports=root.MochiLearningGoals;
 })(typeof window!=='undefined'?window:globalThis);

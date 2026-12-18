@@ -53,7 +53,7 @@ Required keys:
 - `id`: 8–100 ASCII letters, digits, underscores or hyphens; stable for a session date
 - `revision`: integer 1–10000; increase for any changed content on the same date
 - `student`: `Euna`
-- `timeZone`: IANA timezone, `Asia/Singapore` for new Euna plans from v7.14.1; legacy Chicago plans retain their own dates
+- `timeZone`: IANA name from the verified `source.timeZone` on the exporting tablet. Existing plans retain their own dates.
 - `reviewedDate`, `sessionDate`: valid YYYY-MM-DD dates; session follows review by 1–3 days
 - `generatedAt`, `sourceExportedAt`: ISO UTC timestamps ending Z; source must precede
   generation, not be older than three days, and cover at least the review date
@@ -75,8 +75,19 @@ source/date/content should not reset the revision or make duplicate journal entr
 
 ## Freshness, privacy and limitations
 
-The app applies a plan only on its `sessionDate`, in the plan's timezone. It does not
-relable an expired plan as today's. If absent, stale, invalid, offline or not connected,
+From v7.21 the publication CLI takes the tablet zone from the complete verified
+export. There is no scheduler or previous-plan fallback. Before 20:00 in that
+zone, target today; from 20:00 target the next civil day. Review the prior
+tablet day or explicitly label earlier maintenance (72-hour limit). The
+v7.20 and earlier planner summary could still contain a fixed zone. Never
+substitute that summary for the device field. Preserve old goal and award
+keys, including untagged Chicago records, when the study zone changes.
+
+The app applies a plan only when its zone and session date match the tablet.
+It checks again on waking and at local rollover, including offline adoption
+of a matching cached plan. A ZONE_CHANGED diagnostic means to wait for a
+new matching plan, not to reset or backdate any work. It does not
+relabel an expired plan as today's. If absent, stale, invalid, offline or not connected,
 the existing built-in adaptive route remains usable. A valid same-day cached plan can
 be used offline. Older revisions or older-source replacements are rejected. Future
 plans wait for their own day. Unexpected fields and unknown units fail closed.
@@ -86,6 +97,12 @@ the existing relay credentials. Credentials never enter the learning export or a
 Queue position is device-local, not a new cross-device database; changing devices can
 repeat a planned activity, while the ordinary synced learning evidence still prevents
 that repeat being relabelled fresh. A parent can disable nightly priorities immediately.
+
+After travel, open the app online on the learning tablet. In Grown-ups,
+choose **ChatGPT learning mirror → Mirror now** and wait for Drive confirmation.
+**Nightly learning priorities → Check plan connection** shows the tablet zone
+and the status of the latest plan. Backup acknowledgement is not plan receipt.
+Neither one is proof that an answer was submitted.
 
 `nightlyPlanReview` in the normal private learning export reports plan ID/revision,
 source/export/session dates, receipt/adoption times and per-subject queue position.

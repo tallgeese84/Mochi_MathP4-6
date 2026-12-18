@@ -1,5 +1,6 @@
 /* Synthetic full-app controls. No pupil records, remote backup or payment service. */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+process.env.TZ='Asia/Singapore'; // Reproduce the Singapore tablet rollover.
 const {JSDOM,VirtualConsole,requestInterceptor}=require('jsdom');
 const root=path.resolve(__dirname,'..'),delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function page(){

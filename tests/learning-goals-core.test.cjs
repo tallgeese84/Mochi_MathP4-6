@@ -1,4 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
+process.env.TZ='Asia/Singapore'; // Device used for these historical fixtures.
 const G=require('../learning-goals-core.js');
 const t=Date.parse('2026-10-20T12:00:00Z'),review={explanationReviewed:true,checkReviewed:true};
 const copy=x=>JSON.parse(JSON.stringify(x));
@@ -14,7 +15,7 @@ function begin(s,subject='maths',now=t,category=subject){const v=s[key(subject)]
 function finish(s,id,now=t+2000,options={}){return G.recordFinish(s,id,{kind:'finished',explanation:'I split the total into equal parts.',check:'I multiplied to check the original total.',...options},now);}
 function earn(s,subject='maths',now=t,category=subject,id=subject+'-'+now){draft(s,subject,id,now);const b=begin(s,subject,now,category);assert(b.ok,b.reason);answer(s,subject,id,now+1000);assert(finish(s,b.goal.id,now+2000).ok);assert(G.approveGoal(s,b.goal.id,review,now+3000).ok);return b.goal.id;}
 
-test('Singapore calendar days and a four-week inclusive trial are independent of device zone and DST',()=>{
+test('Singapore tablet calendar days and its four-week inclusive trial',()=>{
  assert.equal(G.dayKey(Date.parse('2026-11-21T15:59:59Z')),'2026-11-21');
  assert.equal(G.dayKey(Date.parse('2026-11-21T16:00:00Z')),'2026-11-22');
  const s=state();draft(s,'maths','q');assert(begin(s).ok);
