@@ -29,7 +29,7 @@ function build(state,version){
  if(root.MochiQuestRewards&&state.questRewards)data.questRewards=root.MochiQuestRewards.validate(state.questRewards);
  if(root.MochiContest&&state.contest){data.contest=root.MochiContest.exportData(state.contest);data.contestReview=root.MochiContest.report(data.contest);}
  if(root.MochiLearningGoals&&state.learningGoals){data.learningGoals=root.MochiLearningGoals.validate(state.learningGoals);data.learningGoalsReview=root.MochiLearningGoals.summary(state);}
- data.source={appVersion:version||'unknown',student:'Euna',timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'unknown'};
+ data.source={appVersion:version||'unknown',student:'Euna',timeZone:root.MochiPlanner?.TIME_ZONE||Intl.DateTimeFormat().resolvedOptions().timeZone||'unknown'};
  if(root.MochiPlanner){data.planner=root.MochiPlanner.validate(root.MochiPlanner.init(state));data.learningPlanReview=root.MochiPlanner.report(state);}
  if(root.MochiNightlyPlan)data.nightlyPlanReview=root.MochiNightlyPlan.report();
  data.review={schema:1,maths:{...counts(data.learning.attempts),followUps:root.MochiRepair?.pending(data.learning).map(p=>({key:p.key,label:p.label,stage:p.stage,due:p.due,ready:p.ready}))||[]},science:counts(data.science?.attempts||[],true),

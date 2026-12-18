@@ -3,20 +3,25 @@
 const DAY=86400000,ZONE='America/Chicago',PREFIX={Euna:'nightly-',Hana:'hana-nightly-',Jonah:'jonah-nightly-'};
 const copy=x=>JSON.parse(JSON.stringify(x));
 function canonical(x){if(Array.isArray(x))return '['+x.map(canonical).join(',')+']';if(x&&typeof x==='object')return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}';return JSON.stringify(x);}
-const zoneFor=student=>student==='Euna'?'Asia/Singapore':ZONE;
+const {validZone}=require('./verify-learning-source.cjs');
+function zoneFor(student,tabletZone){
+ if(student!=='Euna')return ZONE;
+ if(!validZone(tabletZone))throw Error('Verified tablet timezone required');
+ return tabletZone;
+}
 function day(at,zone=ZONE){return new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(at));}
 function addDay(d,n){return new Date(Date.parse(d+'T12:00:00Z')+n*DAY).toISOString().slice(0,10);}
-function windowFor(now=Date.now(),student){
- const zone=zoneFor(student);
+function windowFor(now=Date.now(),student,timeZone){
+ const zone=zoneFor(student,timeZone);
  if(!Number.isFinite(now))throw Error('Invalid real clock');
  const localDate=day(now,zone),hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',hourCycle:'h23'}).format(new Date(now)));
  // An early evening scheduler must not publish a plan that expires at midnight.
  const sessionDate=hour>=20?addDay(localDate,1):localDate;
  return {timeZone:zone,localDate,sessionDate,reviewedDate:addDay(sessionDate,-1),generatedAt:new Date(now).toISOString()};
 }
-function prepare({student,sourceExportedAt,subjects,existing=null,validate,now=Date.now()}){
+function prepare({student,timeZone,sourceExportedAt,subjects,existing=null,validate,now=Date.now()}){
  if(!PREFIX[student]||typeof validate!=='function')throw Error('Student and app validator required');
- const w=windowFor(now,student),source=Date.parse(sourceExportedAt);
+ const w=windowFor(now,student,timeZone),source=Date.parse(sourceExportedAt);
  if(!Number.isFinite(source)||source>now||now-source>3*DAY)throw Error('Source is not current enough for publication');
  const reviewedDate=[w.reviewedDate,day(source,w.timeZone)].sort()[0];
  if(Date.parse(w.sessionDate)-Date.parse(reviewedDate)>3*DAY)throw Error('Review date outside permitted window');
@@ -54,7 +59,7 @@ function inspectDocument(input,expectedId,student){
 }
 function replacement(inspected,plan,validate,now=Date.now()){
  if(typeof validate!=='function')throw Error('App validator required');validate(plan,now);
- if(plan.sessionDate!==windowFor(now,plan.student).sessionDate)throw Error('Publication date rolled over; rebuild from real clock');
+ if(plan.sessionDate!==windowFor(now,plan.student,plan.timeZone).sessionDate)throw Error('Publication date rolled over; rebuild from real clock');
  if(inspected.plan&&(inspected.plan.student!==plan.student||inspected.plan.sessionDate>plan.sessionDate))throw Error('Document identity or date advanced');
  if(inspected.plan?.sessionDate===plan.sessionDate){
   if(canonical(inspected.plan)===canonical(plan))return null;
@@ -71,7 +76,8 @@ function verifyReadback(input,expectedId,plan){
  return {stage:'published',planId:plan.id,revision:plan.revision,sessionDate:plan.sessionDate,generatedAt:plan.generatedAt,sourceExportedAt:plan.sourceExportedAt,documentRevision:actual.revisionId};
 }
 // Worker needs only this helper, the release catalog and source verifier, not the whole app.
-function appValidator(student){
+function appValidator(student,timeZone){
+ const zone=zoneFor(student,timeZone);
  const catalog=require('./nightly-catalog.json')[student];if(!catalog)throw Error('Unknown student');
  const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>keys.includes(k));
  const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T12:00:00Z'))&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s;
@@ -79,7 +85,7 @@ function appValidator(student){
  const focus=s=>typeof s==='string'&&s.length>0&&s.length<=160&&!/[<>\u0000-\u001f]/.test(s);
  const list=(a,ids,regex,min=1)=>Array.isArray(a)&&a.length>=min&&a.length<=3&&new Set(a).size===a.length&&a.every(id=>typeof id==='string'&&regex.test(id)&&ids.includes(id));
  return (p,now=Date.now())=>{
-  if(!exact(p,['schema','id','revision','student','timeZone','reviewedDate','sessionDate','generatedAt','sourceExportedAt','subjects'])||p.schema!==1||p.student!==student||typeof p.id!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(p.id)||!Number.isInteger(p.revision)||p.revision<1||p.revision>10000||p.timeZone!==zoneFor(student)||!date(p.reviewedDate)||!date(p.sessionDate)||p.reviewedDate>=p.sessionDate||Date.parse(p.sessionDate)-Date.parse(p.reviewedDate)>3*DAY||!time(p.generatedAt)||!time(p.sourceExportedAt)||Date.parse(p.generatedAt)>now+300000||Date.parse(p.sourceExportedAt)>Date.parse(p.generatedAt)||Date.parse(p.generatedAt)-Date.parse(p.sourceExportedAt)>3*DAY||day(Date.parse(p.sourceExportedAt),p.timeZone)<p.reviewedDate)throw Error('Invalid plan identity or dates');
+  if(!exact(p,['schema','id','revision','student','timeZone','reviewedDate','sessionDate','generatedAt','sourceExportedAt','subjects'])||p.schema!==1||p.student!==student||typeof p.id!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(p.id)||!Number.isInteger(p.revision)||p.revision<1||p.revision>10000||p.timeZone!==zone||!date(p.reviewedDate)||!date(p.sessionDate)||p.reviewedDate>=p.sessionDate||Date.parse(p.sessionDate)-Date.parse(p.reviewedDate)>3*DAY||!time(p.generatedAt)||!time(p.sourceExportedAt)||Date.parse(p.generatedAt)>now+300000||Date.parse(p.sourceExportedAt)>Date.parse(p.generatedAt)||Date.parse(p.generatedAt)-Date.parse(p.sourceExportedAt)>3*DAY||day(Date.parse(p.sourceExportedAt),p.timeZone)<p.reviewedDate)throw Error('Invalid plan identity or dates');
   const subjects=student==='Euna'?['maths','science']:student==='Jonah'?['reading','maths']:['maths'];
   if(!exact(p.subjects,subjects)||subjects.some(s=>!p.subjects[s]))throw Error('Missing or unexpected subject');
   if(student==='Euna')for(const s of subjects){
@@ -103,8 +109,8 @@ if(require.main===module){
  if(mode==='prepare'){
   const now=Date.now(),{verify}=require('./verify-learning-source.cjs');
   const checked=verify(fs.readFileSync(input.sourcePath),read(input.beforePath),read(input.afterPath),{student:input.student,fileId:input.sourceFileId,parentId:input.parentId},now);
-  const doc=inspectDocument(read(input.documentPath),input.documentId,input.student),validate=appValidator(input.student);
-  const prepared=prepare({student:input.student,sourceExportedAt:checked.proof.sourceExportedAt,subjects:input.subjects,existing:doc.plan,validate,now});
+  const doc=inspectDocument(read(input.documentPath),input.documentId,input.student),validate=appValidator(input.student,checked.proof.timeZone);
+  const prepared=prepare({student:input.student,timeZone:checked.proof.timeZone,sourceExportedAt:checked.proof.sourceExportedAt,subjects:input.subjects,existing:doc.plan,validate,now});
   output={...prepared,request:replacement(doc,prepared.plan,validate,now),sourceProof:checked.proof};
  }else{const prepared=read(input.preparedPath);output=verifyReadback(read(input.documentPath),input.documentId,prepared.plan);}
  fs.writeFileSync(outputPath,JSON.stringify(output,null,2));

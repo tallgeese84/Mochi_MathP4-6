@@ -119,7 +119,18 @@ function init(){
  window.addEventListener('pagehide',()=>pause());window.addEventListener('blur',()=>pause('Paused while this window is inactive.'));
  const reset=$('resetBtn').onclick;$('resetBtn').onclick=()=>{const before=S.learning;reset();if(before!==S.learning){clock.stop();S.planner=P.fresh();save(S);schedulePaint();paint();}};
  root.MochiPlanUI={pause,start:subject=>{if(clock.subject!==subject)start(subject);},startBonus:subject=>{if(clock.subject!==subject)start(subject);},startMathsExtension,running:()=>clock.subject,status:()=>message,flush:()=>tick(true),refresh:()=>{clock.stop();schedulePaint();paint();}};
- setInterval(()=>tick(),1000);paint();
+ // A home-screen app may stay alive for days, including during travel.
+ const stamp=()=>P.TIME_ZONE+'|'+P.localDay();
+ let last=stamp();
+ function checkDay(){
+  if(document.hidden)return;
+  const current=stamp();if(current===last)return;
+  last=current;tick();paint();
+  document.dispatchEvent(new Event('mochi:study-day'));
+ }
+ document.addEventListener('visibilitychange',checkDay);
+ for(const name of ['focus','pageshow','online'])root.addEventListener(name,checkDay);
+ setInterval(()=>{tick();checkDay();},1000);paint();
 }
 if(root.MochiReady)init();else document.addEventListener('mochi:ready',init,{once:true});
 })(window);
