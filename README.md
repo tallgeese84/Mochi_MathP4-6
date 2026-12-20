@@ -1,4 +1,6 @@
-# Mochi · Euna’s maths and science studio
+# Mochi · Euna’s maths, science and Chinese studio
+
+**v7.23.0 (20 December 2026).** Choose **Today → Level check** beside Chinese, or open the [P1–P6 Chinese check](https://tallgeese84.github.io/Mochi_MathP4-6/?chinese=level). See [how to interpret the results](family/LEVEL.md). The four core sections, optional listening and adult observations leave the daily course, handwriting targets and rewards intact.
 
 **v7.14.0 (29 November 2026).** Circle practice distinguishes an omitted π from a boundary error; lever practice links the diagram to a balance equation. Grown-ups can see supported, fresh independent and week-later answers for each target. The [nightly focus guide](docs/FOCUS_SKILLS.md) describes how to select these skills with the existing family relay.
 

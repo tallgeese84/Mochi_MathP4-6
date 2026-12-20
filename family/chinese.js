@@ -10,6 +10,9 @@ const cfg={
   euna:{books:['p5','p6','bridge','p3','base'],minutes:25,batch:6,title:'Upper primary',home:'Mochi',prize:'coin'}
 }[kid];
 if(!cfg)return;
+// Optional placement module supplied by the upper-primary host.
+const check=advanced&&window.MochiChineseLevel&&window.MochiLevelUI?window.MochiChineseLevel:null;
+let checkUI,pausedCheck='';
 const name=kid[0].toUpperCase()+kid.slice(1), KEY='family.huawen.v1.'+kid, target=cfg.minutes*60000;
 const files=new URL('./',script.src),rev=script.src.split('?')[1]||'v=1', id=x=>document.getElementById(x);
 const day=()=>{if(advanced&&window.MochiPlanner?.localDay)return MochiPlanner.localDay();
@@ -27,7 +30,7 @@ const seconds=ms=>Math.ceil(ms/1000);
 const timer=ms=>Math.floor(seconds(ms)/60)+':'+String(seconds(ms)%60).padStart(2,'0');
 const recent=()=>Object.fromEntries(Object.entries(S.days).sort(([a],[b])=>b.localeCompare(a)).slice(0,35));
 const report=()=>({v:1,student:name,goalMinutes:cfg.minutes,writesPerCharacter:50,day:day(),updatedAt:S.at,
-  days:recent(),characters:structuredClone(S.chars),skills:structuredClone(S.skills),currentUnit:S.unit,focus:S.focus,
+  days:recent(),...(check?{placement:check.report(S.levelRuns,S.levelDraft)}:{}),characters:structuredClone(S.chars),skills:structuredClone(S.skills),currentUnit:S.unit,focus:S.focus,
   draftLengths:Object.fromEntries(Object.entries(S.drafts).map(([k,t])=>[k.replaceAll('.','-'),[...t].length])),
   history:S.history.slice(-100),completed:Object.values(S.chars).filter(x=>x.n>=50).length});
 function persist(change=false){
@@ -50,11 +53,13 @@ function repaint(){
    if(t)t.textContent=(done?'✓ ': '')+m+' / '+cfg.minutes+' min'+(junior?'':' · '+d.writes+' written');
    if(p)p.style.width=Math.min(100,d.ms*100/target)+'%';
  });
+ const launch=id('hwLevel');
+ if(check&&launch)launch.textContent=S.levelDraft?'Resume check':S.levelRuns?.length?'Level report':'Level check';
  const t=id('chineseTime');if(t){t.textContent=m+'/'+cfg.minutes+' min'+(done?' ✓':'');t.parentElement.classList.toggle('met',done);}
 }
-// Optional family sync stores aggregate counters only. Never send PINs, handwriting paths or essay text.
+// Optional family sync stores aggregate counters and completed level responses. Never send PINs, handwriting paths or essay text.
 function cloud(){
- return {v:1,kid,at:S.at,unit:S.unit||'',focus:S.focus||'',days:recent(),chars:S.chars,skills:S.skills};
+ return {v:1,kid,at:S.at,unit:S.unit||'',focus:S.focus||'',days:recent(),chars:S.chars,skills:S.skills,...(check&&S.levelRuns?.length?{levelRuns:check.merge(S.levelRuns)}:{})};
 }
 function merge(a,b){
  const valid=x=>x?.v===1&&x.kid===kid;
@@ -78,6 +83,7 @@ function merge(a,b){
    }
    return result;
  }
+ if(check&&(a.levelRuns||b.levelRuns))out.levelRuns=check.merge(a.levelRuns,b.levelRuns);
  out.days=counters('days',/^\d{4}-\d{2}-\d{2}$/,Object.keys(blank()));
  out.chars=counters('chars',/^[㐀-鿿]$/,['n','recall','miss','last']);
  out.skills=counters('skills',/^(write|dictate|recognise|word|tone|order|read|cloze)$/,['tries','first']);
@@ -90,13 +96,14 @@ function accept(remote){
    if(!loaded||units.some(u=>u.id===m.unit)){S.unit=m.unit;S.focus=/^[㐀-鿿]$/.test(m.focus)?m.focus:'';S.batch=S.step=0;}
  }
  S.at=m.at;
+ if(check&&m.levelRuns)S.levelRuns=m.levelRuns;
  for(const k of ['days','skills','chars']){
    for(const [key,values] of Object.entries(m[k]))Object.assign(S[k][key]??={},values);
  }
  persist();repaint();
 }
 function completed(){return today().ms>=target;}
-window.FamilyChinese={open:()=>open(),report,cloud,merge,accept,repaint,completed,get active(){return !!dialog?.open;},remaining:()=>Math.max(0,target-today().ms),target};
+window.FamilyChinese={open:()=>open(),...(check?{openCheck:()=>open(true)}:{}),report,cloud,merge,accept,repaint,completed,get active(){return !!dialog?.open;},remaining:()=>Math.max(0,target-today().ms),target};
 let dialog,root,view='',books,units,lex,ink,stories,W,modelWriter,token=0,later=0,activeAt=0,last=0,wasDay='',pause=false,extra=false,oldFocus;
 const labels={early:'First words',base:'P1–2 review',bridge:'More practice',p3:'Primary 3',p5:'Primary 5',p6:'Primary 6'};
 function load(file){
@@ -120,8 +127,14 @@ function mount(){
 
  const host=document.createElement('div');host.style.height='100%';dialog.append(host);root=host.attachShadow({mode:'open'});
  root.innerHTML='<link rel="stylesheet" href="'+new URL('class.css?'+rev,files)+'"><div class="room '+kid+'"><header><button id="leave" aria-label="Back to '+cfg.home+'">‹ <span>Home</span></button><b lang="zh-Hans">华文 <span>· '+name+'</span></b><button id="clock" title="Pause practice"></button></header><p id="saving" hidden>Storage is full or unavailable. Keep this screen open and free space to save your work.</p><main></main><nav></nav></div>';
+ if(check){
+   const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('level.css?'+rev,files);root.append(link);
+   checkUI=window.MochiLevelUI({check,root,state:()=>S,ink:()=>ink,live:t=>t===token&&dialog.open&&!pause,
+     page:(v,html)=>page(v,html,'level'),save:(sync=false)=>{tick();S.at=Date.now();persist(sync);if(sync)flush();repaint();},
+     safe,close});
+ }
  root.querySelector('#leave').onclick=close;
- root.querySelector('#clock').onclick=()=>{if(!loaded)return;if(pause){resume();return;}tick();pause=true;pauseView();};
+ root.querySelector('#clock').onclick=()=>{if(!loaded)return;if(pause){returnFromPause();return;}tick();pausedCheck=(view==='test'||view==='level')?view:'';pause=true;pauseView();};
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
  for(const event of ['pointerdown','keydown','input','wheel'])root.addEventListener(event,()=>{if(!pause){tick();activeAt=performance.now();}},true);
  root.addEventListener('click',event=>{
@@ -131,6 +144,8 @@ function mount(){
    if(k==='shelf')shelf();
    if(k==='read')library();
    if(k==='log')log();
+   if(k==='level')checkUI?.home();
+   if(k==='backToCheck')returnFromPause();
    if(k==='close')close();
  });
 }
@@ -138,7 +153,7 @@ function tick(){
  if(!dialog?.open||!loaded)return;
  const now=performance.now(),d=day();
  if(wasDay!==d){wasDay=d;last=now;extra=false;repaint();}
- if(!pause&&!document.hidden&&['work','question','essay'].includes(view)&&now-activeAt<45000&&last){
+ if(!pause&&!document.hidden&&['work','question','essay','test'].includes(view)&&now-activeAt<45000&&last){
    const elapsed=now-last;if(elapsed>0&&elapsed<4000){tally().ms+=Math.round(elapsed);pending=true;}
  }
  last=now;
@@ -151,18 +166,18 @@ function close(){
  tick();persist();flush();cancel();dialog.close();document.body.style.overflow=oldFocus;pause=false;repaint();
  document.dispatchEvent(new Event('huawen:return'));
 }
-async function open(){
+async function open(level=false){
  if(dialog?.open)return;
  if(!dialog)mount();
  oldFocus=document.body.style.overflow;document.body.style.overflow='hidden';
- dialog.showModal();pause=false;wasDay=day();last=activeAt=performance.now();extra=completed();
+ dialog.showModal();pause=false;pausedCheck='';wasDay=day();last=activeAt=performance.now();extra=completed();
  root.querySelector('main').innerHTML='<section class="card">Opening Chinese…</section>';
  try{if(!loaded){loading??=start();await loading;}if(!dialog.open)return;
-   tick();resume();
+   tick();if(level&&checkUI)checkUI.home();else resume();
  }catch(e){console.error(e);loading=null;root.querySelector('main').innerHTML='<section class="card">The Chinese lessons could not open. Reconnect and try again. Your saved work is still here.</section>';}
 }
 function cancel(){
- token++; clearTimeout(later);
+ token++; clearTimeout(later);checkUI?.release();
  try{W?.cancelQuiz();W?.pauseAnimation();}catch{} W?.releaseListeners?.();modelWriter?.releaseListeners?.();W=modelWriter=null;
  if(window.speechSynthesis) speechSynthesis.cancel();
 }
@@ -172,11 +187,18 @@ const ct=(s,v)=>{const el=$(s);if(el)el.textContent=v;};
 const btn=(txt,act,cls='')=>'<button type="button" class="'+cls+'" data-do="'+act+'">'+txt+'</button>';
 function page(v,html,tab='today'){
  cancel();view=v;const main=$('main');main.innerHTML=html;main.scrollTop=0;
- $('nav').innerHTML=pause?'':[['today','今日','Today'],['shelf','写字','Characters'],...(junior?[]:[['read','阅读','Stories']]),['log','进步','Progress']].map(([k,z,e])=>btn('<b lang="zh-Hans">'+z+'</b>'+e,k,k===tab?'on':'')).join('');
+ $('nav').innerHTML=pause?'':[['today','今日','Today'],['shelf','写字','Characters'],...(junior?[]:[['read','阅读','Stories']]),...(check?[['level','测评','Level']]:[]),['log','进步','Progress']].map(([k,z,e])=>btn('<b lang="zh-Hans">'+z+'</b>'+e,k,k===tab?'on':'')).join('');
+ if(v==='test')$('nav').innerHTML='<button data-do="level" style="max-width:none;font-size:16px">Save &amp; take a break</button>';
  $('#saving').hidden=!storageFail;
  tick();repaint();return token;
 }
-function pauseView(){page('pause','<section class="card centre"><h1>Rest your hand</h1><p>Your Chinese clock is paused.</p>'+btn('Continue','today','primary')+' '+btn('Home','close')+'</section>');tick();}
+function returnFromPause(){
+ if(!pausedCheck)return resume();
+ pause=false;last=activeAt=performance.now();
+ if(pausedCheck==='test'&&S.levelDraft)return checkUI.continue();
+ checkUI.home();
+}
+function pauseView(){page('pause','<section class="card centre"><h1>Rest your hand</h1><p>Your Chinese clock is paused.</p>'+btn('Continue',pausedCheck?'backToCheck':'today','primary')+' '+btn('Home','close')+'</section>');tick();}
 function speak(s,lang='zh-CN'){
  if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance){audioNote();return;}
  const t=token,voices=speechSynthesis.getVoices();
@@ -452,6 +474,7 @@ function log(){
  const old=read('hw-profiles',[]),profile=Array.isArray(old)?old.filter(p=>!p.del&&String(p.name).trim().toLowerCase()===kid):[];
  const last=S.history.slice(-7).reverse();
  page('log','<div class="heading"><h1>进步 · My progress</h1>'+btn('Resume','today','primary')+'</div><section class="card"><h2>'+name+' · '+cfg.title+'</h2>'+
+ (check?btn(S.levelDraft?'Resume level check':S.levelRuns?.length?'See Chinese level report':'Take a P1–P6 level check','level','light'):'')+
  '<p>Today · '+Math.floor(d.ms/60000)+' of '+cfg.minutes+' minutes · '+d.writes+' written · '+d.independent+' from memory</p>'+
  '<p>'+all.filter(x=>x.n>=50).length+' of '+pool.size+' characters at 50. Earn one '+cfg.prize+' every five writes or when a character reaches 50, up to ten a day.</p>'+
  '<h2>Writing stages</h2><p>1–15 · Trace &nbsp; 16–35 · Faint guide &nbsp; 36–50 · Memory</p><p>Every complete character counts. A memory success needs a first try with no help.</p>'+
@@ -470,10 +493,10 @@ function log(){
    S.at=Date.now();persist(true);flush();log();const el=$('#result');el.parentNode.open=true;el.textContent='Updated '+imported+' character counts.';
  });
 }
-document.addEventListener('click',event=>{if(event.target.closest?.('[data-hw-open]'))open();});
+document.addEventListener('click',event=>{if(event.target.closest?.('[data-hw-open]'))open();else if(check&&event.target.closest?.('#hwLevel'))open(true);});
 window.addEventListener('storage',event=>{if(event.key===KEY&&event.newValue){
  const incoming=read(KEY,null);if(!incoming)return;
- if(dialog?.open){tick();pause=true;cancel();S=incoming;pauseView();}else S=incoming;repaint();
+ if(dialog?.open){tick();pausedCheck=checkUI&&(view==='test'||view==='level')?view:'';pause=true;cancel();S=incoming;pauseView();}else S=incoming;repaint();
 }});
 document.addEventListener('visibilitychange',()=>{if(!dialog?.open)return;if(document.hidden){tick();persist();flush();}last=activeAt=performance.now();});
 window.addEventListener('pagehide',()=>{if(dialog?.open){tick();persist();flush();}});
