@@ -138,6 +138,10 @@ async function reconcile(url, editsBeforeSync, pendingAtStart){
           record.state.course.attempts=[];
         }
         const merged = normalise(mergeState(S, record.state, preferRemote));
+        if(window.FamilyChinese&&(S.huawen||record.state.huawen)){
+          merged.huawen=FamilyChinese.merge(FamilyChinese.cloud(),record.state.huawen);
+          FamilyChinese.accept(merged.huawen);
+        }
         if(signature(uploadState(merged)) !== current){
           S = merged;
           await localSave(S);

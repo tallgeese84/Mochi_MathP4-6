@@ -39,7 +39,7 @@ function open(){
  transition=false;document.dispatchEvent(new Event('mochi:activity'));$('todayTitle').focus({preventScroll:true});
  root.scrollTo?.({top:0,behavior:'instant'});
 }
-function launch(){extensionDay='';root.MochiNightlyPlan?.adopt();runTask(T.model(S).next);}
+function launch(){if(chineseNext(T.model(S)))return root.FamilyChinese.open();extensionDay='';root.MochiNightlyPlan?.adopt();runTask(T.model(S).next);}
 function focusInstead(){
  const d=S.entrance,E=root.MochiEntrance,b=T.model(S).blocks.find(x=>x.subject==='maths');
  if(!b||b.done||b.rest||!root.MochiNightlyPlan?.pending?.('maths')||!d?.draft)return;
@@ -207,6 +207,12 @@ function housekeep(){
  if(T.settleBalance?.(S,now))changed=true;
  if(changed)save(S);
 }
+function chineseNext(m){return !m.next&&!m.restDay&&m.finished&&root.FamilyChinese&&!root.FamilyChinese.completed();}
+document.addEventListener('huawen:return',()=>{lastHome='';paint();});
+document.addEventListener('mochi:chinese',()=>{if(root.FamilyChinese){S.huawen=JSON.parse(JSON.stringify(FamilyChinese.cloud()));save(S);}});
+document.addEventListener('huawen:ready',()=>{if(S?.huawen)root.FamilyChinese.accept(S.huawen);});
+document.addEventListener('mochi:ready',()=>{if(S?.huawen)root.FamilyChinese?.accept(S.huawen);});
+root.addEventListener('huawen:coin',()=>{S.coins=Math.max(0,Number(S.coins)||0)+1;save(S);root.paintCoins?.();});
 function paint(){
  root.MochiNightlyPlan?.paint();
  root.MochiLearningGoalsUI?.paint();
@@ -216,7 +222,7 @@ function paint(){
  // Existing modules can navigate by their own controls. Never leave two main views visible.
  if(v||!$('viewScience').hidden||!$('viewCourse').hidden||$('viewMaths').style.display!=='none'||$('viewRoom').style.display!=='none'||!$('viewMap').hidden)leave();
  if(!home.hidden){
-  const signature=JSON.stringify([m,bonus,bonusOptions,rewardNote,cat?.points,cat?.timeBonusAwards,study,extension]);if(signature!==lastHome){lastHome=signature;
+  const signature=JSON.stringify([m,root.FamilyChinese?.completed(),bonus,bonusOptions,rewardNote,cat?.points,cat?.timeBonusAwards,study,extension]);if(signature!==lastHome){lastHome=signature;
    const t=m.next,first=m.order[0],isPaper=t?.kind==='paper';
    $('todayDate').textContent=new Date(m.date+'T12:00:00Z').toLocaleDateString(undefined,{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
    $('todayTitle').textContent=m.restDay&&!t?'Rest day':m.finished&&!t?'Today’s plan complete':'Today’s quests';
@@ -233,6 +239,18 @@ function paint(){
    $('todayQuestStrip').innerHTML=m.blocks.map(b=>`<div class="today-quest-chip" data-status="${b.done?'done':b.rest?'rest':t?.subject===b.subject?'now':'next'}"><span class="today-quest-icon" aria-hidden="true">${b.done?'✓':b.rest?'–':b.subject==='maths'?'M':'S'}</span><span><strong>${esc(b.name)}</strong><small>${b.rest?'Rest':b.done?(b.goal?.finish?.kind==='parked'?'Saved for later':'Finished'):b.timeDone?'Finish & check':Math.max(1,Math.ceil(b.remaining/60000))+' min left'}</small></span></div>`).join('');
    $('todayProgress').textContent=m.restDay?'Rest day':`${m.completed}/${m.planned} study blocks closed`;
    $('todayProgressBar').max=m.planned||1;$('todayProgressBar').value=m.completed;
+   const hw=root.FamilyChinese;hw?.repaint();
+   if(hw&&!m.restDay){
+    const count=m.completed+Number(hw.completed());
+    $('todayProgress').textContent=count+'/'+(m.planned+1)+' study blocks closed';
+    $('todayProgressBar').max=m.planned+1;$('todayProgressBar').value=count;
+    if(chineseNext(m)){
+      $('todayTitle').textContent='Today’s quests';$('todayIntro').textContent='One quest at a time.';
+      $('todayNowLabel').textContent='NEXT';$('todayTaskTitle').textContent='Chinese · 华文';
+      $('todayTaskSubject').textContent='Chinese';$('todayTaskDetail').textContent='Practise handwriting, read a passage and write a response.';
+      $('todayStart').textContent='Continue Chinese';$('todayStart').dataset.subject='chinese';
+    }
+   }
    $('todayMathsExtension').hidden=!Q?.mathsExtensionTask(S)||m.next?.kind==='paper';
    $('todayMathsExtensionStart').textContent=root.MochiLearningGoalsUI?.active('maths')?'Finish this Maths problem · optional 5 minutes':extension.startedAt?'Resume optional Maths':'Optional · 5 more minutes of Maths';
    $('todayMathsExtensionNote').textContent=extension.startedAt?`${Math.ceil(extension.remaining/60000)} optional min left. Your daily Maths quest is already complete.`:'Your daily Maths quest is complete. Try a fresh question with help closed first. You can stop whenever you want.';
@@ -261,7 +279,7 @@ function paint(){
 function init(){
  if(!T||!root.MochiPlanUI||!U('maths')||!U('science')||$('todayHome'))return;
  home=document.createElement('main');home.id='todayHome';home.hidden=true;
- home.innerHTML=`<div class="today-layout"><div class="today-main"><div class="today-greeting"><img src="euna-avatar.webp" width="44" height="44" alt=""><p id="todayDate"></p></div><h1 id="todayTitle" tabindex="-1"></h1><p id="todayIntro" class="today-intro"></p><section class="today-card" aria-label="Today’s study plan"><div class="today-card-top"><span id="todayNowLabel" class="today-eyebrow"></span><span id="todayTaskSubject" class="today-subject"></span></div><h2 id="todayTaskTitle"></h2><p id="todayTaskDetail"></p><button id="todayStart" class="today-primary" type="button">Start next quest</button><button id="todayFocusInstead" type="button" hidden>Save this question for later · do today's Maths focus</button><button id="todayResumeDeferred" type="button" hidden>Resume a saved Maths question</button><div id="todayQuestStrip" class="today-quest-strip" aria-label="Daily quest progress"></div><div class="today-progress"><span id="todayProgress"></span><progress id="todayProgressBar" max="2" value="0" aria-label="Daily study blocks finished or saved"></progress></div></section><section id="todayBonus" class="today-bonus" hidden><div><strong>Bonus quest</strong><small id="todayBonusText"></small></div><span id="todayBonusCoins" class="today-bonus-coins"></span><p id="todayCatBonus" class="today-cat-bonus"></p><div id="todayBonusChoices" class="today-bonus-choices"></div></section><p id="todayNote" class="today-note"></p><p id="todayNightlyStatus" class="today-note" aria-live="polite"></p><section id="todayWide" class="today-wide" aria-label="Explore and wonder"></section></div><aside class="today-companion" aria-label="Mochi and rewards"><button id="todayMochi" class="today-mochi" type="button"><span class="today-mochi-says" id="todayMochiSays"></span><span class="mochi-greet" id="todayMochiGreet"><img id="todayMochiImage" src="mochi-flat-avatar.svg" width="150" height="150" alt=""></span><span class="today-mochi-visit">Visit Mochi’s room <span aria-hidden="true">→</span></span></button><div class="today-stats"><span class="today-stat"><span class="today-stat-icon" aria-hidden="true">🪙</span><strong id="todayCoins">0</strong><small>coins</small></span><span class="today-stat"><span class="today-stat-icon" aria-hidden="true">🐾</span><strong id="todayCatPoints">0</strong><small>Cat Points</small></span></div><div id="todayNextCat" class="today-next-cat"></div></aside></div>`;
+ home.innerHTML=`<div class="today-layout"><div class="today-main"><div class="today-greeting"><img src="euna-avatar.webp" width="44" height="44" alt=""><p id="todayDate"></p></div><h1 id="todayTitle" tabindex="-1"></h1><p id="todayIntro" class="today-intro"></p><section class="today-card" aria-label="Today’s study plan"><div class="today-card-top"><span id="todayNowLabel" class="today-eyebrow"></span><span id="todayTaskSubject" class="today-subject"></span></div><h2 id="todayTaskTitle"></h2><p id="todayTaskDetail"></p><button id="todayStart" class="today-primary" type="button">Start next quest</button><button id="todayFocusInstead" type="button" hidden>Save this question for later · do today's Maths focus</button><button id="todayResumeDeferred" type="button" hidden>Resume a saved Maths question</button><div id="todayQuestStrip" class="today-quest-strip" aria-label="Daily quest progress"></div><div class="today-progress"><span id="todayProgress"></span><progress id="todayProgressBar" max="2" value="0" aria-label="Daily study blocks finished or saved"></progress></div></section><button type="button" class="hwLaunch euna" id="hwLaunch" data-hw-open="today"><span class="hwMark" lang="zh-Hans">文</span><span class="hwInfo"><b>Chinese · P5–6</b><small></small><span class="hwTrack"><i></i></span></span><span aria-hidden="true">›</span></button><section id="todayBonus" class="today-bonus" hidden><div><strong>Bonus quest</strong><small id="todayBonusText"></small></div><span id="todayBonusCoins" class="today-bonus-coins"></span><p id="todayCatBonus" class="today-cat-bonus"></p><div id="todayBonusChoices" class="today-bonus-choices"></div></section><p id="todayNote" class="today-note"></p><p id="todayNightlyStatus" class="today-note" aria-live="polite"></p><section id="todayWide" class="today-wide" aria-label="Explore and wonder"></section></div><aside class="today-companion" aria-label="Mochi and rewards"><button id="todayMochi" class="today-mochi" type="button"><span class="today-mochi-says" id="todayMochiSays"></span><span class="mochi-greet" id="todayMochiGreet"><img id="todayMochiImage" src="mochi-flat-avatar.svg" width="150" height="150" alt=""></span><span class="today-mochi-visit">Visit Mochi’s room <span aria-hidden="true">→</span></span></button><div class="today-stats"><span class="today-stat"><span class="today-stat-icon" aria-hidden="true">🪙</span><strong id="todayCoins">0</strong><small>coins</small></span><span class="today-stat"><span class="today-stat-icon" aria-hidden="true">🐾</span><strong id="todayCatPoints">0</strong><small>Cat Points</small></span></div><div id="todayNextCat" class="today-next-cat"></div></aside></div>`;
  const optional=document.createElement('section');optional.id='todayMathsExtension';optional.className='today-maths-extension';optional.hidden=true;optional.setAttribute('aria-label','Optional Maths practice');
  optional.innerHTML='<button id="todayMathsExtensionStart" type="button">Optional · 5 more minutes of Maths</button><p id="todayMathsExtensionNote"></p>';
  home.querySelector('#todayBonus').before(optional);$('viewEntrance').before(home);

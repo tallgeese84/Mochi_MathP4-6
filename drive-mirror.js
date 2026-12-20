@@ -127,7 +127,7 @@ function init(){
   wrapSave();mount();hookBackupButton();
   const resume=()=>{if(configured()&&!document.hidden&&(get(DIRTY)||get(STAMP)!==stamp()))schedule(3000);};
   const flush=()=>{if(get(DIRTY)&&!busy)mirrorNow('pagehide');};
-  for(const name of ['mochi:cloud-merged','mochi:nightly-receipt','mochi:study-day','mochi:mirror-settings'])document.addEventListener(name,()=>schedule(3000));
+  for(const name of ['mochi:chinese','mochi:cloud-merged','mochi:nightly-receipt','mochi:study-day','mochi:mirror-settings'])document.addEventListener(name,()=>schedule(3000));
   window.addEventListener('online',()=>schedule(3000));
   for(const name of ['focus','pageshow'])window.addEventListener(name,resume);
   document.addEventListener('visibilitychange',()=>document.hidden?flush():resume());
