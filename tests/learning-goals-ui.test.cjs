@@ -53,6 +53,31 @@ test('a selected prerequisite is bound before answering and the parent sees its 
  }finally{dom.window.close();}
 });
 
+test('Today keeps a single plan, links to the library and starts the selected subject only on agreement',async()=>{
+ const {dom,w,errors}=await page();try{
+  const d=w.document,$=id=>d.getElementById(id),t=w.MochiTodayUI,nav=w.MochiShell;
+  const visiblePages=()=>Array.from($('todayHome').querySelectorAll('[data-page]:not([hidden])'),el=>el.dataset.page);
+  nav.init();t.open();
+  assert.deepEqual(visiblePages(),['today']);
+  assert.equal($('learningGoalCard').closest('[data-page]').dataset.page,'progress');
+  assert.equal($('hwTones').closest('[data-page]').dataset.page,'today');
+  assert.equal($('hwLevel').closest('[data-page]').dataset.page,'library');
+  assert.equal($('todayQuestStrip').querySelectorAll('[data-daily]').length,3);
+  $('dayQuiz').click();assert.deepEqual(visiblePages(),['library']);assert.equal(d.activeElement.id,'todayQuiz');
+  nav.go('progress');assert.deepEqual(visiblePages(),['progress']);
+  assert.equal($('dayTime').children.length,3);assert.equal(w.MochiPlanUI.running(),null);
+  nav.go('today');d.querySelector('[data-daily="science"]').click();
+  assert($('learningGoalDialog').open);assert.equal(w.MochiPlanUI.running(),null);
+  $('lgAgree').click();nav.paint(true);
+  assert.equal(w.MochiPlanUI.running(),'science');assert(d.body.classList.contains('lesson-focus'));
+  assert(d.querySelector('.ux-nav').hidden);assert.equal($('todayFocusSubject').textContent,'Science');
+  $('todayBack').click();nav.paint(true);
+  assert.equal(w.MochiPlanUI.running(),null);assert(!d.body.classList.contains('lesson-focus'));
+  assert(!d.querySelector('.ux-nav').hidden);assert(t.visible());assert.deepEqual(visiblePages(),['today']);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('an open or waking tablet replaces Sunday’s closed quests with Singapore Monday’s timers',async()=>{
  const {dom,w,errors}=await page();try{
   const s=w.eval('S'),G=w.MochiLearningGoals,T=w.MochiTodayUI,$=id=>w.document.getElementById(id);
@@ -67,6 +92,7 @@ test('an open or waking tablet replaces Sunday’s closed quests with Singapore 
   at=midnight-1;T.open();
   const chinese=w.FamilyChinese;
   assert.equal($('todayProgress').textContent,'2/3 study blocks closed');
+  assert.equal($('planCount').textContent,'2 of 3 closed');
   assert.equal($('todayStart').dataset.subject,'chinese');
   chinese.accept({v:1,kid:'euna',at,days:{'2026-12-06':{ms:chinese.target}}});
   T.paint();assert.match($('todayTitle').textContent,/complete/);
@@ -76,7 +102,9 @@ test('an open or waking tablet replaces Sunday’s closed quests with Singapore 
    at=now;w.document.dispatchEvent(new w.Event('visibilitychange'));T.paint();
    assert.match($('todayDate').textContent,/Monday/);assert.equal($('todayProgress').textContent,'0/3 study blocks closed');
    assert.equal(chinese.remaining(),chinese.target);
-   assert.match($('todayQuestStrip').textContent,/Maths25 min left.*Science20 min left/);assert.doesNotMatch($('todayStart').textContent,/Visit Mochi/);
+   const tiles=Array.from($('todayQuestStrip').querySelectorAll('.day-info'),el=>el.textContent.trim());
+   assert.deepEqual(tiles,['Maths25 min left','Science20 min left','Chinese25 min left']);
+   assert.doesNotMatch($('todayStart').textContent,/Visit Mochi/);
   }
   assert.equal(JSON.stringify(s.learningGoals),original);$('todayStart').click();$('lgAgree').click();
   assert.equal(w.MochiPlanUI.running(),'maths');assert.equal($('todayTimer').hidden,false);

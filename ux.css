@@ -3,19 +3,9 @@
 :root{
  --ux-ink:#2b1e3a;--ux-soft:#6d5f7c;--ux-plum:#5b3a86;--ux-plum-2:#7a56a8;--ux-lilac:#f4eefb;--ux-line:#e4daef;
  --ux-ginger:#e2873b;--ux-ginger-soft:#fdf0e3;--ux-mint:#2f9d72;--ux-mint-soft:#e6f6ef;--ux-coral:#d4664a;
- --ux-radius:20px;--ux-font:'DM Sans',ui-rounded,system-ui,-apple-system,'Segoe UI',sans-serif;--ux-head:'Manrope','DM Sans',system-ui,sans-serif;
+ --ux-radius:20px;--ux-font:'DM Sans',ui-rounded,system-ui,-apple-system,'Segoe UI',sans-serif;--ux-head:Nunito,'DM Sans',system-ui,sans-serif;
  --ux-nav-h:68px;--ux-safe:env(safe-area-inset-bottom,0px);
 }
-/* ---------- bottom navigation ---------- */
-.ux-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--ux-safe));z-index:60;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:min(440px,calc(100% - 24px));padding:6px;border-radius:24px;background:rgba(255,255,255,.92);border:1px solid var(--ux-line);box-shadow:0 10px 30px rgba(59,33,90,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:var(--ux-font)}
-.ux-nav[hidden]{display:none}
-.ux-nav button{display:grid;justify-items:center;gap:2px;border:0;background:transparent;color:var(--ux-soft);border-radius:18px;padding:7px 4px 6px;min-height:52px;font:600 12px var(--ux-font);cursor:pointer;transition:background .2s,color .2s}
-.ux-nav svg{width:24px;height:24px}
-.ux-nav button[aria-current]{background:var(--ux-lilac);color:var(--ux-plum)}
-.ux-nav button:focus-visible{outline:3px solid var(--ux-plum-2);outline-offset:2px}
-body.ux-has-nav{padding-bottom:calc(var(--ux-nav-h) + 28px + var(--ux-safe))}
-body.ux-has-nav .floating-dock{bottom:calc(var(--ux-nav-h) + 24px + var(--ux-safe))!important}
-
 /* ---------- shared type ---------- */
 .entrance-view,.science-path-view{font-family:var(--ux-font);color:var(--ux-ink)}
 .entrance-view h1,.science-path-view h1,.entrance-view h2,.science-path-view h2{font-family:var(--ux-head);letter-spacing:-.01em}
@@ -44,9 +34,8 @@ body.ux-has-nav .floating-dock{bottom:calc(var(--ux-nav-h) + 24px + var(--ux-saf
 .ep-attempt-note,.sp-attempt-note{margin-top:10px;font-size:13px}
 .ux-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* The action bar stays in reach above the bottom navigation. */
-.ux-dock{position:sticky;bottom:calc(var(--ux-nav-h) + 18px + var(--ux-safe));z-index:5;display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0!important;padding:10px!important;border-radius:22px;background:rgba(255,255,255,.94);border:1px solid var(--ux-line);box-shadow:0 8px 24px rgba(59,33,90,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-body.entrance-paper .ux-dock,body.science-path-paper .ux-dock{bottom:calc(12px + var(--ux-safe))}
+/* Question actions sit after the response. */
+.ux-dock{position:relative;z-index:5;display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0!important;padding:10px!important;border-radius:22px;background:rgba(255,255,255,.94);border:1px solid var(--ux-line);box-shadow:0 8px 24px rgba(59,33,90,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .ux-dock .ep-primary,.ux-dock .sp-primary{flex:1 1 160px;min-height:52px!important;border-radius:16px!important;font:700 18px var(--ux-font)!important;background:var(--ux-plum)!important;border-color:var(--ux-plum)!important}
 .ux-tool{border-radius:14px!important;min-height:48px!important;font-weight:600!important}
 .ux-footer{opacity:.92}.ux-footer button{font-size:14px!important}
@@ -136,14 +125,11 @@ li[data-state=later] .ux-node-name{color:var(--ux-soft)}
 .ux-marks{font-weight:700;color:var(--ux-plum)}
 
 /* ---------- Today ---------- */
-.today-card{border-radius:26px!important}
-#todayStart{border-radius:18px!important}
 
 @media(max-width:600px){
  .ep-question-text,.sp-question-text{font-size:19px!important}
  .ux-trail{grid-template-columns:repeat(3,minmax(0,1fr))}
  .ux-ring{width:56px;height:56px}.ux-ring>span{width:44px;height:44px;font-size:16px}
- .ux-dock{bottom:calc(var(--ux-nav-h) + 16px + var(--ux-safe))}
  .ux-steps li{font-size:11px}.ux-dot{width:34px;height:34px;font-size:15px}.ux-steps li+li::before{top:16px;right:calc(50% + 19px);width:calc(100% - 38px)}
 }
 @media (prefers-reduced-motion:reduce){

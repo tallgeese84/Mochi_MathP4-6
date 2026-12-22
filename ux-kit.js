@@ -8,7 +8,7 @@ const STEP_ICON=['📖','✏️','🔀','🧠','🏁'],STEP_NAME=['Learn','Try',
 /* Five steps of a method as dots, with the learning goal on one short line. */
 function masteryDots(P,progress,goal){
  if(!progress)return '';
- return `<section class="ux-steps" aria-label="Progress in this topic"><ol>${progress.steps.map((x,i)=>{const state=x.done?'done':i===progress.current?'now':'later';return `<li data-state="${state}"><span class="ux-dot" aria-hidden="true">${x.done?PAW:STEP_ICON[i]||'•'}</span><span class="ux-step-name">${esc(STEP_NAME[i]||x.label)}</span><span class="ux-sr">${state==='done'?'done':state==='now'?'now':'later'}</span></li>`;}).join('')}</ol>${goal?`<p class="ux-goal"><strong>Goal:</strong> ${esc(goal)}</p>`:''}</section>`;
+ return `<details class="ux-steps"><summary>Topic progress</summary><ol>${progress.steps.map((x,i)=>{const state=x.done?'done':i===progress.current?'now':'later';return `<li data-state="${state}"><span class="ux-dot" aria-hidden="true">${x.done?PAW:STEP_ICON[i]||'•'}</span><span class="ux-step-name">${esc(STEP_NAME[i]||x.label)}</span><span class="ux-sr">${state==='done'?'done':state==='now'?'now':'later'}</span></li>`;}).join('')}</ol>${goal?`<p class="ux-goal"><strong>Goal:</strong> ${esc(goal)}</p>`:''}</details>`;
 }
 /* Hints come one at a time: first the idea to use, then the first step. The full solution is separate. */
 function hintBox(level,goal,steps){

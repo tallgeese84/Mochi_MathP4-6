@@ -25,7 +25,7 @@ function openMenu(){
  $('todayMore').setAttribute('aria-expanded','true');$('todayMenuClose').focus();
 }
 function leave(){if(home)home.hidden=true;document.body.classList.remove('today-home');unmountGreeting();}
-function open(){
+function open(name='today'){
  if(!home||transition||!permitNavigation())return;
  transition=true;closeMenu();root.MochiPlanUI?.pause('Your work is saved. Continue when you are ready.');
  U('maths')?.leave();U('science')?.leave();
@@ -34,9 +34,10 @@ function open(){
  for(const id of ['viewScience','viewMap','viewCourse'])$(id).hidden=true;
  $('focusDock').hidden=true;$('courseReturn').hidden=true;
  document.body.classList.remove('science-active','course-active','entrance-active','science-path-active','entrance-paper','science-path-paper','today-guided');
- document.body.classList.add('today-home');guided=false;extensionDay='';home.hidden=false;bar.hidden=true;lastHome='';paint();
- const skip=document.querySelector('.skip-link');if(skip){skip.href='#todayTitle';skip.textContent='Skip to today’s plan';}
- transition=false;document.dispatchEvent(new Event('mochi:activity'));$('todayTitle').focus({preventScroll:true});
+ document.body.classList.remove('today-bonus-guided');
+ document.body.classList.add('today-home');guided=false;extensionDay='';home.hidden=false;bar.hidden=true;
+ showPage(name);lastHome='';paint();
+ transition=false;document.dispatchEvent(new Event('mochi:activity'));$(titles[page]).focus({preventScroll:true});
  root.scrollTo?.({top:0,behavior:'instant'});
 }
 function launch(){if(chineseNext(T.model(S)))return root.FamilyChinese.open();extensionDay='';root.MochiNightlyPlan?.adopt();runTask(T.model(S).next);}
@@ -147,11 +148,11 @@ function atBoundary(subject){
  open();return true;
 }
 function go(subject,kind){
- closeMenu();leave();guided=false;extensionDay='';document.body.classList.remove('today-guided');
+ closeMenu();leave();guided=false;extensionDay='';document.body.classList.remove('today-guided','today-bonus-guided');
  if(subject==='room'){root.MochiPlanUI?.pause();studioShow('room');}
  else if(subject==='labs'){U('maths')?.leave();U('science')?.leave();scShow('science');}
  else U(subject).open(kind);
- paint();
+ paint();root.scrollTo?.({top:0,behavior:'instant'});
 }
 function paintCompanion(m,cat){
  const t=m.next,says=$('todayMochiSays');
@@ -177,7 +178,7 @@ function mountGreeting(){
  if(calm||/Android/i.test(navigator.userAgent)||!root.WebGLRenderingContext)return;
  greeting=true;const v=document.querySelector('script[src*="today-ui.js"]')?.src.split('v=')[1]||'1';
  const growth=root.MochiPlanner?.pet?.(root.MochiPlanner.init(S))?.level||0;
- Promise.all([import('./mochi-greet.js?v='+v),import('./vendor/three-r180/three.module.js'),import('./mochi-home-cat.js?v='+v)]).then(([m,three,catModule])=>m.mountGreeting(box,{growth,three,catModule})).then(api=>{greet=api;greeting=false;if(home.hidden){greet.dispose();greet=null;}}).catch(()=>{greeting=false;greet=null;});
+ Promise.all([import('./mochi-greet.js?v='+v),import('./vendor/three-r180/three.module.js'),import('./mochi-home-cat.js?v='+v)]).then(([m,three,catModule])=>m.mountGreeting(box,{growth,three,catModule})).then(api=>{greet=api;greeting=false;if(home.hidden||page!=='today'){greet.dispose();greet=null;}}).catch(()=>{greeting=false;greet=null;});
 }
 function unmountGreeting(){greet?.dispose();greet=null;}
 function paintWide(){
@@ -189,7 +190,7 @@ function paintWide(){
  const contest=!mock&&root.MochiContestUI?root.MochiContestUI.todayCard(S):'';
  const sig=JSON.stringify([fact?.id,result,inv?.id,!!invDone,mock?.m?.id,contest]);if(sig===lastWide)return;lastWide=sig;
  box.innerHTML=(mock?`<article class="today-wide-card today-mock"><p class="today-eyebrow">Mock paper</p><h3>${esc(mock.m.title)}</h3><p>${mock.m.id.startsWith('hcis-')?'45 minutes, scientific calculator permitted. Original mixed-topic questions.':' '+mock.m.minutes+' minutes, no calculator, no hints.'} Practise independently; this is not an admissions prediction.</p><button type="button" id="todayMockOpen">See the paper</button></article>`:contest)
- +(fact?`<article class="today-wide-card"><p class="today-eyebrow">Did you know? · ${fact.subject==='maths'?'Maths':'Science'}</p><h3>${esc(fact.question)}</h3><div class="today-wide-choices">${fact.choices.map((c,i)=>`<button type="button" data-wide-choice="${i}" ${result?'disabled':''} data-state="${result?(i===fact.answer?'right':i===result.choice?'picked':''):''}">${esc(c)}</button>`).join('')}</div>${result?`<p class="today-wide-explain">${result.correct?'Yes! ':'Good guess. '}${esc(fact.explain)}</p>`:'<p class="today-wide-hint">One tap. Reading widely in maths and science helps at the selection test.</p>'}</article>`:'')
+ +(fact?`<article id="todayQuiz" tabindex="-1" class="today-wide-card"><p class="today-eyebrow">Did you know? · ${fact.subject==='maths'?'Maths':'Science'}</p><h3>${esc(fact.question)}</h3><div class="today-wide-choices">${fact.choices.map((c,i)=>`<button type="button" data-wide-choice="${i}" ${result?'disabled':''} data-state="${result?(i===fact.answer?'right':i===result.choice?'picked':''):''}">${esc(c)}</button>`).join('')}</div>${result?`<p class="today-wide-explain">${result.correct?'Yes! ':'Good guess. '}${esc(fact.explain)}</p>`:'<p class="today-wide-hint">Choose an answer to find out.</p>'}</article>`:'')
  +(inv?`<article class="today-wide-card"><p class="today-eyebrow">Weekend investigation · ${inv.subject==='maths'?'Maths':'Science'}</p><h3>${esc(inv.title)}</h3><p>${esc(inv.question)}</p><details><summary>${invDone?'Done ✓ · see it again':'Open the investigation'}</summary><p><strong>You need:</strong> ${esc(inv.materials.join(', '))}</p><p><strong>Predict first:</strong> ${esc(inv.predict)}</p><ol>${inv.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p><strong>Record:</strong> ${esc(inv.record)}</p><p><strong>Explain it to a grown-up:</strong></p><ul>${inv.explain.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${inv.safety?`<p class="today-wide-safety">${esc(inv.safety)}</p>`:''}<details class="today-wide-grownup"><summary>For the grown-up</summary><p>${esc(inv.grownUp)}</p></details><label for="todayInvNote">What did you find out?</label><textarea id="todayInvNote" rows="2" maxlength="2000">${esc(invDone?.note||'')}</textarea><button type="button" id="todayInvDone">${invDone?'Save my notes':'We did it!'}</button></details></article>`:'');
  for(const b of box.querySelectorAll('[data-wide-choice]'))b.onclick=()=>{const choice=+b.dataset.wideChoice,r=W.check(fact.id,choice);M.answerFact(d,fact.id,choice,!!r?.correct);save(S);lastWide='';paintWide();};
  if($('todayInvDone'))$('todayInvDone').onclick=()=>{M.finishInvestigation(d,inv.id,$('todayInvNote').value);save(S);lastWide='';paintWide();};
@@ -213,6 +214,116 @@ document.addEventListener('mochi:chinese',()=>{if(root.FamilyChinese){S.huawen=J
 document.addEventListener('huawen:ready',()=>{if(S?.huawen)root.FamilyChinese.accept(S.huawen);});
 document.addEventListener('mochi:ready',()=>{if(S?.huawen)root.FamilyChinese?.accept(S.huawen);});
 root.addEventListener('huawen:coin',()=>{S.coins=Math.max(0,Number(S.coins)||0)+1;save(S);root.paintCoins?.();});
+// Today, Library and Progress share the same read-only plan. Keep live DOM
+// nodes in place so clock updates do not steal focus or erase quiz notes.
+let page='today';
+const titles={today:'todayTitle',library:'libraryTitle',progress:'progressTitle'};
+function showPage(name){
+ page=Object.hasOwn(titles,name)?name:'today';
+ for(const screen of home.querySelectorAll('[data-page]'))screen.hidden=screen.dataset.page!==page;
+ if(page!=='today')unmountGreeting();
+ const skip=document.querySelector('.skip-link');
+ if(skip){skip.href='#'+titles[page];skip.textContent='Skip to '+(page==='today'?'today’s plan':page);}
+}
+function browse(name,anchor){
+ open(name);
+ if(page!==name||home.hidden||!anchor)return;
+ const el=$(anchor);
+ if(el&&!el.hidden){el.focus({preventScroll:true});el.scrollIntoView({block:'center'});}
+}
+function openDaily(subject){
+ if(home.hidden||!permitNavigation())return;
+ const m=T.model(S);
+ if(subject==='chinese')return root.FamilyChinese?.open();
+ if(m.next?.subject===subject)return launch();
+ const b=m.blocks.find(x=>x.subject===subject);
+ if(!b)return;
+ if(b.done||b.rest)return go(subject,'lessons');
+ // Honour the current day's routing, including parked work and targeted practice.
+ if(launchSubject(subject))return;
+ root.MochiNightlyPlan?.adopt();
+ const fresh=T.model(S).blocks.find(x=>x.subject===subject);
+ if(fresh&&!fresh.done&&!fresh.rest){extensionDay='';runTask(fresh.task);}
+}
+function renderPlan(m,hw){
+ const cn=!!hw&&!m.restDay,total=m.planned+Number(cn),count=m.completed+Number(cn&&hw.completed());
+ const next=chineseNext(m)?'chinese':m.next?.subject;
+ const done=total>0&&count===total&&!next;
+ $('todayTitle').textContent=next?'Hi, Euna!':done?'Today’s plan complete':'Rest day';
+ $('planTitle').textContent=m.restDay?'Optional practice':'Today’s plan';
+ $('planCount').textContent=total?count+' of '+total+(m.blocks.some(b=>b.goal?.finish?.kind==='parked')?' closed':' done'):'';
+ $('todayProgress').textContent=total?count+'/'+total+' study blocks closed':'Rest day';
+ $('todayProgressBar').max=total||1;$('todayProgressBar').value=count;
+ $('todayProgressBar').hidden=!total;
+ const cnLeft=hw?.remaining?.()??0;
+ const cnTime=hw&&page==='progress'?hw.report().days[m.date]?.ms||0:0;
+ const blocks=m.blocks.concat(hw?[{subject:'chinese',name:'Chinese',done:hw.completed(),minutes:hw.target/60000,remaining:cnLeft,spent:page==='progress'?cnTime:hw.target-cnLeft}]:[]);
+ for(const b of blocks){
+  const button=home.querySelector('[data-daily="'+b.subject+'"]');
+  const saved=b.goal?.finish?.kind==='parked',status=b.rest?'rest':b.done?'done':b.subject===next?'now':'next';
+  const minutes=Math.max(1,Math.ceil(b.remaining/60000));
+  const label=b.rest?'Optional':b.done?(saved?'Saved for later':'Finished'):b.timeDone?'Finish & check':minutes+' min left';
+  button.dataset.status=status;
+  button.querySelector('small').textContent=label;
+  button.querySelector('i').style.width=(b.done?100:b.minutes?Math.min(100,100*b.spent/(b.minutes*60000)):0)+'%';
+  const action=(b.rest||b.done)&&b.subject!=='chinese'?'Browse lessons':'Open '+b.name;
+  button.setAttribute('aria-label',b.name+', '+label+'. '+action);
+ }
+ $('hwLaunch').hidden=!hw;
+ $('hwTones').hidden=!hw?.openTones;
+ $('dayQuiz').hidden=!$('todayQuiz');
+ if(page!=='progress')return;
+ const time=blocks.map(b=>'<div class="'+b.subject+'"><span>'+b.name+'</span><strong>'+Math.floor(b.spent/60000)+' min</strong></div>').join('');
+ if($('dayTime').innerHTML!==time)$('dayTime').innerHTML=time;
+}
+function renderNext(m,hw){
+ const t=m.next,paper=t?.kind==='paper',cn=chineseNext(m);
+ let label=t?.resume?'Continue':'Up next',subject=t?names[t.subject]:'',title=t?.title,detail=t?.detail;
+ let start=t?.kind==='finish'?'Finish '+subject+' goal':(t?.resume?'Continue ':'Start ')+subject+(paper?' paper':'');
+ if(paper)label='Saved paper';
+ else if(t?.nightly&&t.microcycle){
+  label=t.scaffold==='example'?'Worked example':t.scaffold==='steps'?'Finish the steps':t.modelled?'On your own':t.phase==='guided'?'Learn the idea':t.phase==='transfer'?'Challenge':'Practice';
+ }else if(t?.kind==='lesson')detail=t.resume?'Continue from your last step.':'Learn the idea, then try it yourself.';
+ else if(t?.kind==='practice'&&t.hcis)detail='Try a question and show your working.';
+ else if(cn){
+  subject='Chinese';title='Chinese practice';label='Up next';
+  detail='Practise writing, reading and speaking.';start='Continue Chinese';
+ }else if(!t){
+  label=m.restDay?'Free time':'All done';start='Visit Mochi';
+  title=m.restDay?'Take a break with Mochi':'Nice work, Euna!';
+  detail=m.restDay?'You can explore the library any time.':'Your work is saved. Time to play!';
+ }
+ $('todayNowLabel').textContent=label;
+ $('todayTaskSubject').textContent=subject;
+ $('todayTaskTitle').textContent=title;
+ $('todayTaskDetail').textContent=detail||'';
+ $('todayStart').textContent=start;
+ $('todayStart').dataset.subject=cn?'chinese':t?.subject||'';
+ renderPlan(m,hw);
+}
+function setupHome(){
+ home.append($('todayLayout').content.cloneNode(true));
+ const icons={
+  mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/>',
+  bulb:'<path d="M9 17v-1c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7v1zM10 21h4M10 9a2 2 0 0 1 2-2"/>',
+  week:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-13 5h2m4 0h2"/>',
+  star:'<path d="m12 3 3 6 6 1-4.5 4.5L18 21l-6-3.5L6 21l1.5-6.5L3 10l6-1Z"/>'
+ };
+ for(const node of home.querySelectorAll('[data-icon]'))node.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+icons[node.dataset.icon]+'</svg>';
+ for(const button of home.querySelectorAll('[data-daily]')){
+  const subject=button.dataset.daily;
+  home.querySelector('.shelf.'+subject+' h2').prepend(button.querySelector('.subject-symbol').cloneNode(true));
+  button.onclick=()=>openDaily(subject);
+ }
+ for(const b of home.querySelectorAll('[data-today-subject]'))b.onclick=()=>go(b.dataset.todaySubject,b.dataset.todayView);
+ $('viewEntrance').before(home);
+ $('dayQuiz').onclick=()=>browse('library','todayQuiz');
+ $('dayExtras').onclick=()=>browse('library','todayBonus');
+ $('libraryOral').onclick=()=>root.FamilyChinese.openOral();
+ $('libraryTones').onclick=()=>root.FamilyChinese.openTones();
+ $('myWeek').onclick=()=>$('todayWeekly').click();
+}
+
 function paint(){
  root.MochiNightlyPlan?.paint();
  root.MochiLearningGoalsUI?.paint();
@@ -222,39 +333,20 @@ function paint(){
  // Existing modules can navigate by their own controls. Never leave two main views visible.
  if(v||!$('viewScience').hidden||!$('viewCourse').hidden||$('viewMaths').style.display!=='none'||$('viewRoom').style.display!=='none'||!$('viewMap').hidden)leave();
  if(!home.hidden){
-  const signature=JSON.stringify([m,root.FamilyChinese?.completed(),bonus,bonusOptions,rewardNote,cat?.points,cat?.timeBonusAwards,study,extension]);if(signature!==lastHome){lastHome=signature;
-   const t=m.next,first=m.order[0],isPaper=t?.kind==='paper';
-   $('todayDate').textContent=new Date(m.date+'T12:00:00Z').toLocaleDateString(undefined,{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
-   $('todayTitle').textContent=m.restDay&&!t?'Rest day':m.finished&&!t?'Today’s plan complete':'Today’s quests';
-   $('todayIntro').textContent=isPaper?'Resume the saved paper first.':m.restDay&&!t?'No catch-up debt. Optional practice is still available.':m.finished&&!t?'Your study blocks are closed. Extra practice is optional.':'One quest at a time.';
-   $('todayNowLabel').textContent=t?(isPaper?'SAVED PAPER':t.resume?'CONTINUE':t.nightly&&t.microcycle?(t.scaffold==='example'?'STUDY THE EXAMPLE':t.scaffold==='steps'?'FINISH THE STEPS':t.modelled?'ON YOUR OWN':t.phase==='guided'?'LEARN THE IDEA':t.phase==='transfer'?'INDEPENDENT CHALLENGE':'CHANGED PRACTICE'):'NEXT QUEST'):'DAILY QUESTS';
-   $('todayTaskTitle').textContent=t?t.title:m.finished?'Nice work, Euna':'A break with Mochi';
-   $('todayTaskSubject').textContent=t?names[t.subject]:m.restDay?'Rest day':'Maths + Science';
-   $('todayTaskDetail').textContent=t?t.detail:m.finished?'Your work stays saved. There is no catch-up debt.':'Your learning and saved work will be here when you return.';
-   $('todayStart').textContent=t?(t.kind==='finish'?'Finish '+names[t.subject]+' goal':(t.resume?'Continue ':'Start ')+names[t.subject]+(isPaper?' paper':'')):m.finished?'Visit Mochi':'Visit Mochi';
-   $('todayStart').dataset.subject=t?.subject||'';
+  const hw=root.FamilyChinese;
+  const signature=JSON.stringify([m,hw?.completed(),Math.ceil((hw?.remaining?.()||0)/60000),bonus,bonusOptions,rewardNote,cat?.points,cat?.timeBonusAwards,study,extension]);if(signature!==lastHome){lastHome=signature;
+   const isPaper=m.next?.kind==='paper';
+   $('todayDate').textContent=new Date(m.date+'T12:00:00Z').toLocaleDateString('en-SG',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
+   try{paintWide();}catch(e){}
+   hw?.repaint();renderNext(m,hw);
     const md=S.entrance||{},held=!!md.draft&&!md.attempts?.find(a=>a.id===md.draft.id)?.correct,mblock=m.blocks.find(x=>x.subject==='maths');
     $('todayFocusInstead').hidden=!(held&&mblock&&!mblock.done&&!mblock.rest&&root.MochiNightlyPlan?.pending?.('maths'));
     $('todayResumeDeferred').hidden=!!md.draft||!md.deferredDrafts?.length;
-   $('todayQuestStrip').innerHTML=m.blocks.map(b=>`<div class="today-quest-chip" data-status="${b.done?'done':b.rest?'rest':t?.subject===b.subject?'now':'next'}"><span class="today-quest-icon" aria-hidden="true">${b.done?'✓':b.rest?'–':b.subject==='maths'?'M':'S'}</span><span><strong>${esc(b.name)}</strong><small>${b.rest?'Rest':b.done?(b.goal?.finish?.kind==='parked'?'Saved for later':'Finished'):b.timeDone?'Finish & check':Math.max(1,Math.ceil(b.remaining/60000))+' min left'}</small></span></div>`).join('');
-   $('todayProgress').textContent=m.restDay?'Rest day':`${m.completed}/${m.planned} study blocks closed`;
-   $('todayProgressBar').max=m.planned||1;$('todayProgressBar').value=m.completed;
-   const hw=root.FamilyChinese;hw?.repaint();
-   if(hw&&!m.restDay){
-    const count=m.completed+Number(hw.completed());
-    $('todayProgress').textContent=count+'/'+(m.planned+1)+' study blocks closed';
-    $('todayProgressBar').max=m.planned+1;$('todayProgressBar').value=count;
-    if(chineseNext(m)){
-      $('todayTitle').textContent='Today’s quests';$('todayIntro').textContent='One quest at a time.';
-      $('todayNowLabel').textContent='NEXT';$('todayTaskTitle').textContent='Chinese · 华文';
-      $('todayTaskSubject').textContent='Chinese';$('todayTaskDetail').textContent='Practise handwriting, read a passage and write a response.';
-      $('todayStart').textContent='Continue Chinese';$('todayStart').dataset.subject='chinese';
-    }
-   }
    $('todayMathsExtension').hidden=!Q?.mathsExtensionTask(S)||m.next?.kind==='paper';
    $('todayMathsExtensionStart').textContent=root.MochiLearningGoalsUI?.active('maths')?'Finish this Maths problem · optional 5 minutes':extension.startedAt?'Resume optional Maths':'Optional · 5 more minutes of Maths';
    $('todayMathsExtensionNote').textContent=extension.startedAt?`${Math.ceil(extension.remaining/60000)} optional min left. Your daily Maths quest is already complete.`:'Your daily Maths quest is complete. Try a fresh question with help closed first. You can stop whenever you want.';
    const bonusBox=$('todayBonus');bonusBox.hidden=!bonus?.unlocked||m.restDay;
+   $('dayExtras').hidden=bonusBox.hidden||bonus.complete;
    if(!bonusBox.hidden){
     $('todayBonusCoins').textContent=`${bonus?.earned||0} bonus coin${bonus?.earned===1?'':'s'} today`;
     $('todayBonusText').textContent=bonus?.complete?'Three strong extra answers finished today’s chest.':`${bonus?.success.length||0}/3 complete · transfer or week-later recall earns 2 coins; fresh application earns 1`;
@@ -264,41 +356,42 @@ function paint(){
    }
    $('todayNote').textContent=isPaper?'Paper time is separate from the daily clock.':rewardNote||(m.finished?'Bonus questions are optional. Coins never change mastery.':'Reading and thinking count. No speed bonus.');
   }
-  const image=$('todayMochiImage'),pet=$('plannerPetImage')?.getAttribute('src')||root.MOCHI_AVATAR||'',src=!pet||/mochi-flat(-avatar)?\.svg/.test(pet)?(typeof MOCHI_AVATAR==='string'?MOCHI_AVATAR:'mochi-flat-avatar.svg').replace('mochi-flat-avatar.svg','mochi-flat.svg'):pet;if(image.getAttribute('src')!==src)image.src=src;paintCompanion(m,cat);try{paintWide();}catch(e){}try{mountGreeting();}catch(e){}
+  const image=$('todayMochiImage'),pet=$('plannerPetImage')?.getAttribute('src')||root.MOCHI_AVATAR||'',src=!pet||/mochi-flat(-avatar)?\.svg/.test(pet)?(typeof MOCHI_AVATAR==='string'?MOCHI_AVATAR:'mochi-flat-avatar.svg').replace('mochi-flat-avatar.svg','mochi-flat.svg'):pet;if(image.getAttribute('src')!==src)image.src=src;paintCompanion(m,cat);if(page==='today')try{mountGreeting();}catch(e){}
  }
  bar.hidden=!v||!['lesson','practice'].includes(v.kind)||!guided;
+ document.body.classList.toggle('lesson-focus',!bar.hidden);
  if(!bar.hidden){
   const b=m.blocks.find(b=>b.subject===v.subject),running=root.MochiPlanUI?.running()===v.subject,optional=!!extensionDay&&v.subject==='maths',finished=optional?(extension.done||extensionDay!==P.localDay()):b.timeDone||b.done;
   $('todayFocusSubject').textContent=names[v.subject];
+  const recall=root.MochiLearningGoalsUI?.active('recall');
+  bar.classList.toggle('time-notice',!running||finished||b.remaining<=120000||optional||recall?.subject===v.subject);
   $('todayFocusTime').textContent=optional?(finished?'Optional five minutes finished':Math.max(1,Math.ceil(extension.remaining/60000))+' optional min left'):b.rest?'Optional study':b.timeDone?'Time to finish & check':b.done?'Learning goal finished':Math.max(1,Math.ceil(b.remaining/60000))+' min left';
-  $('todayTimer').hidden=b.rest||finished;$('todayTimer').textContent=running?'Pause time':'Resume time';$('todayTimer').setAttribute('aria-pressed',String(running));
+  $('todayTimer').hidden=b.rest||finished;$('todayTimer').textContent=running?'Pause':'Resume';$('todayTimer').setAttribute('aria-pressed',String(running));
   $('todayFocusNote').textContent=finished?'Finish this problem, check your thinking, or save a clear next step. You can stop safely.':optional?(running?'Optional practice. Try with help closed first, then explain and check.':root.MochiPlanUI?.status?.()||'Optional time is paused. Your work is saved.'):running?(b.remaining<=2*60000?'Last two minutes: finish, explain and check. Save a next step if you need a break.':'Reading, thinking and paper work count.'):(root.MochiPlanUI?.status?.()||'Time is paused. Your work is saved.');
+  if(recall?.subject===v.subject&&running&&!finished&&b.remaining>120000)$('todayFocusNote').textContent='Try this one with hints closed, then check or correct it.';
   $('todayFinish').hidden=!finished&&!optional&&!b.goal;$('todayFinish').textContent=optional?'Stop optional practice':b.goal?'Finish & check':'Back to today’s plan';
  }
 }
 function init(){
  if(!T||!root.MochiPlanUI||!U('maths')||!U('science')||$('todayHome'))return;
  home=document.createElement('main');home.id='todayHome';home.hidden=true;
- home.innerHTML=`<div class="today-layout"><div class="today-main"><div class="today-greeting"><img src="euna-avatar.webp" width="44" height="44" alt=""><p id="todayDate"></p></div><h1 id="todayTitle" tabindex="-1"></h1><p id="todayIntro" class="today-intro"></p><section class="today-card" aria-label="Today’s study plan"><div class="today-card-top"><span id="todayNowLabel" class="today-eyebrow"></span><span id="todayTaskSubject" class="today-subject"></span></div><h2 id="todayTaskTitle"></h2><p id="todayTaskDetail"></p><button id="todayStart" class="today-primary" type="button">Start next quest</button><button id="todayFocusInstead" type="button" hidden>Save this question for later · do today's Maths focus</button><button id="todayResumeDeferred" type="button" hidden>Resume a saved Maths question</button><div id="todayQuestStrip" class="today-quest-strip" aria-label="Daily quest progress"></div><div class="today-progress"><span id="todayProgress"></span><progress id="todayProgressBar" max="2" value="0" aria-label="Daily study blocks finished or saved"></progress></div></section><div id="hwRow"><button type="button" class="hwLaunch euna" id="hwLaunch" data-hw-open="today"><span class="hwMark" lang="zh-Hans">文</span><span class="hwInfo"><b>Chinese · 华文</b><small></small><span class="hwTrack"><i></i></span></span><span aria-hidden="true">›</span></button><button id="hwTones" type="button">Tone coach</button><button id="hwLevel" type="button">Level check</button></div><section id="todayBonus" class="today-bonus" hidden><div><strong>Bonus quest</strong><small id="todayBonusText"></small></div><span id="todayBonusCoins" class="today-bonus-coins"></span><p id="todayCatBonus" class="today-cat-bonus"></p><div id="todayBonusChoices" class="today-bonus-choices"></div></section><p id="todayNote" class="today-note"></p><p id="todayNightlyStatus" class="today-note" aria-live="polite"></p><section id="todayWide" class="today-wide" aria-label="Explore and wonder"></section></div><aside class="today-companion" aria-label="Mochi and rewards"><button id="todayMochi" class="today-mochi" type="button"><span class="today-mochi-says" id="todayMochiSays"></span><span class="mochi-greet" id="todayMochiGreet"><img id="todayMochiImage" src="mochi-flat-avatar.svg" width="150" height="150" alt=""></span><span class="today-mochi-visit">Visit Mochi’s room <span aria-hidden="true">→</span></span></button><div class="today-stats"><span class="today-stat"><span class="today-stat-icon" aria-hidden="true">🪙</span><strong id="todayCoins">0</strong><small>coins</small></span><span class="today-stat"><span class="today-stat-icon" aria-hidden="true">🐾</span><strong id="todayCatPoints">0</strong><small>Cat Points</small></span></div><div id="todayNextCat" class="today-next-cat"></div></aside></div>`;
- const optional=document.createElement('section');optional.id='todayMathsExtension';optional.className='today-maths-extension';optional.hidden=true;optional.setAttribute('aria-label','Optional Maths practice');
- optional.innerHTML='<button id="todayMathsExtensionStart" type="button">Optional · 5 more minutes of Maths</button><p id="todayMathsExtensionNote"></p>';
- home.querySelector('#todayBonus').before(optional);$('viewEntrance').before(home);
- bar=document.createElement('section');bar.id='todayFocusBar';bar.hidden=true;bar.setAttribute('aria-label','Current study time');bar.innerHTML='<button id="todayBack" type="button">← Today</button><div><strong id="todayFocusSubject"></strong><span id="todayFocusTime"></span><small id="todayFocusNote"></small></div><button id="todayTimer" type="button" aria-pressed="false">Pause time</button><button id="todayFinish" type="button" hidden>Back to today’s plan</button>';
+ setupHome();
+ bar=document.createElement('section');bar.id='todayFocusBar';bar.hidden=true;bar.setAttribute('aria-label','Current study time');bar.innerHTML='<button id="todayBack" type="button">‹ Today</button><div><strong id="todayFocusSubject"></strong><span id="todayFocusTime"></span><small id="todayFocusNote"></small></div><button id="todayTimer" type="button" aria-pressed="false">Pause time</button><button id="todayFinish" type="button" hidden>Back to today’s plan</button>';
  home.before(bar);
- const more=document.createElement('button');more.id='todayMore';more.type='button';more.setAttribute('aria-controls','todayMenu');more.setAttribute('aria-expanded','false');more.setAttribute('aria-haspopup','dialog');more.innerHTML='More <span aria-hidden="true">☰</span>';document.querySelector('#studioSurface .topbar').append(more);
+ const more=document.createElement('button');more.id='todayMore';more.type='button';more.setAttribute('aria-controls','todayMenu');more.setAttribute('aria-expanded','false');more.setAttribute('aria-haspopup','dialog');more.setAttribute('aria-label','More');more.innerHTML='<img alt="" width="36" height="36" src="euna-avatar.webp"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';document.querySelector('#studioSurface .topbar').append(more);
  menu=document.createElement('dialog');menu.id='todayMenu';menu.setAttribute('aria-labelledby','todayMenuTitle');
- menu.innerHTML='<div class="today-menu-heading"><h2 id="todayMenuTitle">Everything else</h2><button id="todayMenuClose" type="button" aria-label="Close menu">×</button></div><p>Your daily plan already chooses the next step.</p><button data-today-home type="button">Today’s plan <span>Continue the guided route</span></button><button data-today-subject="maths" data-today-view="lessons" type="button">Maths lessons <span>Browse methods and worked examples</span></button><button data-today-subject="science" data-today-view="lessons" type="button">Science lessons <span>Explore ideas and evidence</span></button><button data-today-subject="labs" type="button">Experiment activities <span>Optional exploration</span></button><button data-today-subject="room" type="button">Mochi’s room <span>Cats, clothing and rewards</span></button><details><summary>Practice papers</summary><p>Keep reserved papers for planned assessments. Browsing this menu does not open their questions.</p><button data-today-subject="maths" data-today-view="papers" type="button">Maths papers and starting checks</button><button data-today-subject="science" data-today-view="papers" type="button">Science papers and starting checks</button></details><div class="today-adult"><button id="todayWeekly" type="button">Weekly time plan</button><button id="todayParent" type="button">Grown-up settings & progress</button></div>';
+ menu.innerHTML=`<div class="today-menu-heading"><h2 id="todayMenuTitle">More</h2><button id="todayMenuClose" type="button" aria-label="Close menu">×</button></div>
+ <div class="today-adult"><button id="todayWeekly" type="button">Weekly time plan</button><button id="todayParent" type="button">Grown-up settings &amp; progress</button></div>`;
  document.body.append(menu);
- $('todayStart').onclick=launch;$('todayFocusInstead').onclick=focusInstead;$('todayResumeDeferred').onclick=resumeHeld;$('todayMathsExtensionStart').onclick=launchMathsExtension;$('todayMochi').onclick=()=>go('room');$('todayBack').onclick=open;$('todayFinish').onclick=()=>{const v=current();if(v&&root.MochiLearningGoalsUI?.active(v.subject))root.MochiLearningGoalsUI.finish(v.subject);else open();};more.onclick=openMenu;$('todayMenuClose').onclick=closeMenu;
- menu.querySelector('[data-today-home]').onclick=open;
- for(const b of menu.querySelectorAll('[data-today-subject]'))b.onclick=()=>go(b.dataset.todaySubject,b.dataset.todayView);
+ menu.append($('appVersion'));
+ $('todayStart').onclick=launch;$('todayFocusInstead').onclick=focusInstead;$('todayResumeDeferred').onclick=resumeHeld;$('todayMathsExtensionStart').onclick=launchMathsExtension;$('todayMochi').onclick=()=>go('room');$('todayBack').onclick=()=>open();$('todayFinish').onclick=()=>{const goal=$('learningGoalFocus');if(goal&&!goal.hidden&&!extensionDay){goal.querySelector('button').click();return;}const v=current();if(v&&root.MochiLearningGoalsUI?.active(v.subject))root.MochiLearningGoalsUI.finish(v.subject);else open();};more.onclick=openMenu;$('todayMenuClose').onclick=closeMenu;
  menu.addEventListener('close',()=>{more.setAttribute('aria-expanded','false');lastFocus?.focus?.({preventScroll:true});});
  menu.addEventListener('click',e=>{if(e.target===menu){const r=menu.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeMenu();}});
  $('todayTimer').onclick=()=>{const v=current();if(!v)return;if(root.MochiPlanUI.running()===v.subject)root.MochiPlanUI.pause();else if(extensionDay===P.localDay()&&v.subject==='maths')root.MochiPlanUI.startMathsExtension();else root.MochiPlanUI.start(v.subject);paint();};
  $('todayParent').onclick=()=>{closeMenu();$('adultBtn').click();};
  $('todayWeekly').onclick=()=>{closeMenu();focusOpen('sessionPanel',$('todayMore'));$('mochiFocusHome').open=true;$('mochiFocusHome').scrollIntoView({block:'nearest'});};
  const bind=()=>{$('studioHome').onclick=e=>{e.preventDefault();open();};};bind();
- root.MochiTodayUI={open,leave,launch,launchSubject,extendCurrent,atBoundary,routeNightly,paint,visible:()=>!home.hidden,refresh:()=>{bind();lastHome='';open();}};
+ root.MochiTodayUI={open,leave,launch,launchSubject,extendCurrent,atBoundary,routeNightly,paint,section:()=>page,visible:()=>!home.hidden,refresh:()=>{bind();lastHome='';open();}};
  document.body.classList.add('today-enabled');
  document.addEventListener('mochi:activity',paint);
  document.addEventListener('mochi:nightly-plan',()=>{lastHome='';paint();});

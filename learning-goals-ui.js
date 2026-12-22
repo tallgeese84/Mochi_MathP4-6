@@ -20,8 +20,17 @@ function beforeTask(t,run){
  if(!L||!t||['paper','reflect','finish'].includes(t.kind)||goal(t.subject)||agreement?.subject===t.subject)return false;
  const status=L.status(state()),unit=t.kind==='lesson'?'':t.unit||'',subject=t.subject;
  root.MochiPlanUI?.pause('Choose a learning goal before starting.');
- const outcome=subject==='maths'?'Finish one problem, show or explain the key step, and check it.':'Finish one question, explain which evidence supports the answer, and check the feedback.';
- const form=formDialog('Your '+names[subject]+' goal',`<p class="lg-kicker">${esc(t.title||names[subject])}</p><p>${t.kind==='lesson'?'Study the lesson, then finish the first practice problem in today’s route. ':''}${outcome} Help is welcome.</p><p class="lg-small">If this is too hard, finish a suitable prerequisite and save a next step for the original. You can also stop and save a next step without earning points.</p><div class="lg-terms"><strong>${status.trial.ended?'Learning goals continue':'+2 points after a grown-up checks'}</strong><p>${status.trial.ended?'The four-week cash trial has ended. Your earned points stay safe.':'Maths 2 + Science 2 + return-and-remember 1 = up to 5 points a day. Each point is US$0.20; a grown-up settles weekly.'}</p>${!status.trial.started?'<p>Your four-week trial starts when you start this goal.</p>':''}<p>Regular recall can earn the extra point: try with hints closed first, then check or correct. No extra questions are required.</p></div><div class="lg-actions"><button id="lgAgree" class="lg-primary" type="submit">Agree & start</button><button id="lgNotNow" type="button">Not now</button></div>`);
+ const action=subject==='maths'?'Explain the key step.':'Explain which evidence supports your answer.';
+ const form=formDialog('Your '+names[subject]+' goal',`
+ <p class="lg-topic">${esc(t.title||names[subject])}</p>
+ <ol class="goal-steps"><li>${t.kind==='lesson'?'Read the lesson and try one question.':'Finish one question.'}</li><li>${action}</li><li>Check your answer.</li></ol>
+ <div class="lg-terms"><strong>${status.trial.ended?'Your learning goals continue':'+2 points after a grown-up checks'}</strong>
+ ${!status.trial.started?'<p>Your four-week trial starts when you start this goal.</p>':''}
+ <details><summary>Help and points</summary>
+ <p>You can ask for help. If this feels too hard, try an earlier skill and save a next step. You can also save your place without earning points.</p>
+ <p>${status.trial.ended?'The four-week cash trial has ended. Your earned points stay safe.':'You can earn 2 points for Maths, 2 for Science and 1 for recall each day. Each point is US$0.20, paid weekly.'}</p>
+ <p>For recall, try without hints first, then check or correct your answer.</p></details></div>
+ <div class="lg-actions"><button id="lgAgree" class="lg-primary" type="submit">Agree &amp; start</button><button id="lgNotNow" type="button">Not now</button></div>`);
  $('lgNotNow').onclick=()=>{agreement=null;close(dialog);};
  form.onsubmit=e=>{e.preventDefault();const d=state()[key(subject)]?.draft;const result=L.beginGoal(state(),{category:subject,subject,unit,title:t.title||names[subject]+' learning goal',taskKind:t.kind,draftId:d&&(!unit||d.unit===unit)&&!state()[key(subject)].attempts.some(a=>a.id===d.id&&a.correct)?d.id:''});if(!result.ok){$('lgError').textContent=result.reason||'Choose a task before starting.';return;}agreement={subject};persist();close(dialog);run();agreement=null;};
  show(dialog);return true;

@@ -37,7 +37,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.evaluate(()=>MochiPlanUI.running()),'maths');
   assert.match(await page.locator('#todayFocusTime').innerText(),/optional min left/);
   const draft=await page.evaluate(()=>S.entrance.draft.id);
-  await page.locator('#epAnswer').fill('17');await page.locator('#epWorkPanel summary').click();await page.locator('#epKeyboard').click();await page.locator('#epWorking').fill('My saved reasoning.');
+  await page.locator('#epAnswer').fill('17');await page.locator('#epWorkPanel > summary').click();await page.locator('#epKeyboard').click();await page.locator('#epWorking').fill('My saved reasoning.');
   await page.clock.runFor(120000);await page.locator('#todayTimer').click();
   const paused=await page.evaluate(()=>MochiPlanner.mathsExtension(S.planner).spent);
   await page.clock.runFor(30000);assert.equal(await page.evaluate(()=>MochiPlanner.mathsExtension(S.planner).spent),paused,'paused time never spends the extra budget');

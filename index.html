@@ -4,21 +4,22 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex" />
-<!-- Mochi Maths v7.25.0 — 2026-12-22 -->
+<!-- Mochi Maths v7.26.0 — 2026-12-22 -->
 <title>Mochi · Euna’s Maths, Science and Chinese classroom</title>
-<meta name="description" content="A family maths and science classroom.">
-<link rel="manifest" href="manifest.webmanifest?v=7.25.0">
+<meta name="description" content="Maths, Science and Chinese practice with Mochi.">
+<link rel="manifest" href="manifest.webmanifest?v=7.26.0">
 <meta name="theme-color" content="#f7f5fc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mochi Maths">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=7.25.0">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=7.25.0">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media=&#39;all&#39;"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
-<noscript><link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"></noscript>
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=7.26.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=7.26.0">
+<link rel="preload" href="vendor/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* Variable Latin type from Fontsource 5.3.1, OFL licences in vendor/fonts. */
+  @font-face{font-family:Nunito;font-weight:200 1000;src:url('vendor/fonts/nunito.woff2') format('woff2');font-display:swap}
+  @font-face{font-family:'DM Sans';font-weight:100 1000;src:url('vendor/fonts/dm-sans.woff2') format('woff2');font-display:swap}
+</style>
 <style>
   :root{
     /* A ginger cat, taken apart into colours. */
@@ -314,24 +315,24 @@
   }
   :focus-visible{outline:3px solid var(--ginger);outline-offset:2px;}
 </style>
-<link rel="stylesheet" href="tutor.css?v=7.25.0">
-<link rel="stylesheet" href="studio.css?v=7.25.0">
-<link rel="stylesheet" href="science.css?v=7.25.0">
-<link rel="stylesheet" href="responsive.css?v=7.25.0">
-<link rel="stylesheet" href="lesson-layout.css?v=7.25.0">
-<link rel="stylesheet" href="course.css?v=7.25.0">
-<link rel="stylesheet" href="geometry.css?v=7.25.0">
-<link rel="stylesheet" href="entrance.css?v=7.25.0">
-<link rel="stylesheet" href="contest.css?v=7.25.0">
-<link rel="stylesheet" href="science-path.css?v=7.25.0">
-<link rel="stylesheet" href="today.css?v=7.25.0">
-<link rel="stylesheet" href="learning-goals.css?v=7.25.0">
-<link rel="stylesheet" href="teaching.css?v=7.25.0">
-<link rel="stylesheet" href="planner.css?v=7.25.0">
-<link rel="stylesheet" href="mochi-home.css?v=7.25.0">
-<link rel="stylesheet" href="cat-friends.css?v=7.25.0">
-<link rel="stylesheet" href="mochi-ux.css?v=7.25.0">
-<link rel="stylesheet" href="ux.css?v=7.25.0">
+<link rel="stylesheet" href="tutor.css?v=7.26.0">
+<link rel="stylesheet" href="studio.css?v=7.26.0">
+<link rel="stylesheet" href="science.css?v=7.26.0">
+<link rel="stylesheet" href="responsive.css?v=7.26.0">
+<link rel="stylesheet" href="lesson-layout.css?v=7.26.0">
+<link rel="stylesheet" href="course.css?v=7.26.0">
+<link rel="stylesheet" href="geometry.css?v=7.26.0">
+<link rel="stylesheet" href="entrance.css?v=7.26.0">
+<link rel="stylesheet" href="contest.css?v=7.26.0">
+<link rel="stylesheet" href="science-path.css?v=7.26.0">
+<link rel="stylesheet" href="today.css?v=7.26.0">
+<link rel="stylesheet" href="learning-goals.css?v=7.26.0">
+<link rel="stylesheet" href="teaching.css?v=7.26.0">
+<link rel="stylesheet" href="planner.css?v=7.26.0">
+<link rel="stylesheet" href="mochi-home.css?v=7.26.0">
+<link rel="stylesheet" href="cat-friends.css?v=7.26.0">
+<link rel="stylesheet" href="mochi-ux.css?v=7.26.0">
+<link rel="stylesheet" href="ux.css?v=7.26.0">
 <script defer src="family/level-items.js?v=5"></script>
 <script defer src="family/level-core.js?v=5"></script>
 <script defer src="family/level-ui.js?v=5"></script>
@@ -340,127 +341,249 @@
 <script defer src="family/tone-coach.js?v=5"></script>
 <script defer src="family/oral.js?v=5"></script>
 <script defer data-student="euna" src="family/chinese.js?v=5"></script>
-<script defer src="grownup-gate.js?v=7.25.0"></script>
-<script defer src="course-data.js?v=7.25.0"></script>
-<script defer src="teaching-core.js?v=7.25.0"></script>
-<script defer src="course-core.js?v=7.25.0"></script>
-<script defer src="geometry-bridge.js?v=7.25.0"></script>
-<script defer src="geometry-visuals.js?v=7.25.0"></script>
-<script defer src="geometry-lab.js?v=7.25.0"></script>
-<script defer src="circle-bridge.js?v=7.25.0"></script>
-<script defer src="dsa-extension.js?v=7.25.0"></script>
-<script defer src="dsa-numbers.js?v=7.25.0"></script>
-<script defer src="dsa-puzzles.js?v=7.25.0"></script>
-<script defer src="dsa-contest.js?v=7.25.0"></script>
-<script defer src="paper-practice.js?v=7.25.0"></script>
-<script defer src="entrance-data.js?v=7.25.0"></script>
-<script defer src="entrance-figures.js?v=7.25.0"></script>
-<script defer src="entrance-bank.js?v=7.25.0"></script>
-<script defer src="hcis-prep.js?v=7.25.0"></script>
-<script defer src="tutor-guard.js?v=7.25.0"></script>
-<script defer src="tutor-pilot-core.js?v=7.25.0"></script>
-<script defer src="thinking-core.js?v=7.25.0"></script>
-<script defer src="focus-skills.js?v=7.25.0"></script>
-<script defer src="path-core.js?v=7.25.0"></script>
-<script defer src="entrance-core.js?v=7.25.0"></script>
-<script defer src="contest-core.js?v=7.25.0"></script>
-<script defer src="science-path-data.js?v=7.25.0"></script>
-<script defer src="science-discovery-data.js?v=7.25.0"></script>
-<script defer src="science-path-figures.js?v=7.25.0"></script>
-<script defer src="science-path-rev2.js?v=7.25.0"></script>
-<script defer src="science-path-rev4.js?v=7.25.0"></script>
-<script defer src="science-path-sx.js?v=7.25.0"></script>
-<script defer src="science-practice.js?v=7.25.0"></script>
-<script defer src="science-writing.js?v=7.25.0"></script>
-<script defer src="science-path-bank.js?v=7.25.0"></script>
-<script defer src="science-path-core.js?v=7.25.0"></script>
-<script defer src="quick-checks.js?v=7.25.0"></script>
-<script defer src="wide-reading.js?v=7.25.0"></script>
-<script defer src="bar-models.js?v=7.25.0"></script>
-<script defer src="mochi-buddy.js?v=7.25.0"></script>
-<script defer src="path-coach.js?v=7.25.0"></script>
-<script defer src="tutor-pilot-ui.js?v=7.25.0"></script>
-<script defer src="tutor-nudge.js?v=7.25.0"></script>
-<script defer src="thinking-ui.js?v=7.25.0"></script>
-<link rel="stylesheet" href="tutor-pilot.css?v=7.25.0">
-<script defer src="planner-core.js?v=7.25.0"></script>
-<script defer src="learning-goals-core.js?v=7.25.0"></script>
-<script defer src="cat-friends-core.js?v=7.25.0"></script>
-<script defer src="course-visuals.js?v=7.25.0"></script>
-<script defer src="reasoning.js?v=7.25.0"></script>
-<script defer src="learning.js?v=7.25.0"></script>
-<script defer src="question-bank.js?v=7.25.0"></script>
-<script defer src="challenge-bank.js?v=7.25.0"></script>
-<script defer src="transfer-bank.js?v=7.25.0"></script>
-<script defer src="adaptive-repair.js?v=7.25.0"></script>
-<script defer src="app.js?v=7.25.0"></script>
-<script defer src="input-mode.js?v=7.25.0"></script>
-<script defer src="study-ui.js?v=7.25.0"></script>
-<script defer src="science-core.js?v=7.25.0"></script>
-<script defer src="science-scenes.js?v=7.25.0"></script>
-<script defer src="science-ui.js?v=7.25.0"></script>
-<script defer src="learning-review.js?v=7.25.0"></script>
-<script defer src="studio.js?v=7.25.0"></script>
-<script defer src="responsive.js?v=7.25.0"></script>
-<script defer src="review-ui.js?v=7.25.0"></script>
-<script defer src="network.js?v=7.25.0"></script>
-<script defer src="cloud-sync.js?v=7.25.0"></script>
-<script defer src="cloud-backup.js?v=7.25.0"></script>
-<script defer src="drive-mirror.js?v=7.25.0"></script>
-<script defer src="course-ui.js?v=7.25.0"></script>
-<script defer src="teaching-ui.js?v=7.25.0"></script>
-<script defer src="planner-ui.js?v=7.25.0"></script>
-<script defer src="mochi-home-core.js?v=7.25.0"></script>
-<script defer src="mochi-home-ui.js?v=7.25.0"></script>
-<script defer src="mochi-room.js?v=7.25.0"></script>
-<script defer src="cat-friends-ui.js?v=7.25.0"></script>
-<script defer src="ux-kit.js?v=7.25.0"></script>
-<script defer src="ux-celebrate.js?v=7.25.0"></script>
-<script defer src="readiness-ui.js?v=7.25.0"></script>
-<script defer src="contest-ui.js?v=7.25.0"></script>
-<script defer src="school-methods.js?v=7.25.0"></script>
-<script defer src="entrance-ui.js?v=7.25.0"></script>
-<script defer src="writing-review.js?v=7.25.0"></script>
-<script defer src="science-path-ui.js?v=7.25.0"></script>
-<script defer src="nightly-plan-core.js?v=7.25.0"></script>
-<script defer src="today-core.js?v=7.25.0"></script>
-<script defer src="quest-core.js?v=7.25.0"></script>
-<script defer src="today-ui.js?v=7.25.0"></script>
-<script defer src="learning-goals-ui.js?v=7.25.0"></script>
-<script defer src="nightly-plan.js?v=7.25.0"></script>
-<script defer src="ux-shell.js?v=7.25.0"></script>
-<style>
-#hwLaunch.hwLaunch{--hi:#664295;--bg:#f6effe;display:flex;gap:14px;align-items:center;justify-content:flex-start;width:100%;max-width:520px;border:1px solid #e5d9f5;border-radius:20px;background:white;padding:14px 18px;margin:12px 0;text-align:left;color:#352651;font:700 18px/1.35 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #3823520b;min-height:72px;letter-spacing:0}
-#hwLaunch.hwLaunch.euna{--hi:#186b62;--bg:#dcf5ef;max-width:none;border-color:#cce7e1;color:#20514e}
-#hwLaunch.hwLaunch:hover{background:var(--bg)}
-#hwLaunch .hwMark{background:var(--bg);color:var(--hi);font:700 28px/48px serif;text-align:center;width:48px;border-radius:14px}
-#hwLaunch .hwInfo{display:grid;gap:4px;flex:1}
-#hwLaunch small{font:600 14px/1.4 system-ui;color:#565774}
-#hwLaunch .hwTrack{height:5px;background:#e6e7ee;border-radius:9px;overflow:hidden}
-#hwLaunch i{display:block;background:var(--hi);height:100%;border-radius:9px}
-#hwLaunch>span:last-child{font-size:28px;color:var(--hi)}
-#hwRow{display:flex;gap:8px;margin:12px 0}
-#hwRow #hwLaunch{margin:0;flex:1;min-width:0}
-#hwLevel,#hwTones{cursor:pointer;border:1px solid #b9dfd7;color:#155e56;background:#e7f7f0;font:700 16px/1.25 system-ui,sans-serif;max-width:30%;padding:12px 18px;border-radius:19px}
-#hwLevel:hover,#hwTones:hover{background:#d7f2e7}
-#hwTones{color:#fff;background:#176a61;border-color:#176a61}
-#hwTones:hover{color:#103f3a}
-@media(max-width:675px){#hwRow{flex-wrap:wrap}#hwRow #hwLaunch{flex:1 0 100%}#hwRow #hwLevel,#hwRow #hwTones{flex:1;max-width:none;font-size:15px;padding:11px}}
-@media(max-width:600px){#hwRow{gap:5px}#hwRow #hwLaunch{padding:10px;gap:8px;font-size:16px}#hwRow .hwMark{width:34px;font:700 22px/36px serif}#hwRow #hwLaunch small{font-size:12px}#hwRow #hwLaunch>span:last-child{display:none}#hwLevel{font-size:14px;padding:8px}}
-</style></head>
+<script defer src="grownup-gate.js?v=7.26.0"></script>
+<script defer src="course-data.js?v=7.26.0"></script>
+<script defer src="teaching-core.js?v=7.26.0"></script>
+<script defer src="course-core.js?v=7.26.0"></script>
+<script defer src="geometry-bridge.js?v=7.26.0"></script>
+<script defer src="geometry-visuals.js?v=7.26.0"></script>
+<script defer src="geometry-lab.js?v=7.26.0"></script>
+<script defer src="circle-bridge.js?v=7.26.0"></script>
+<script defer src="dsa-extension.js?v=7.26.0"></script>
+<script defer src="dsa-numbers.js?v=7.26.0"></script>
+<script defer src="dsa-puzzles.js?v=7.26.0"></script>
+<script defer src="dsa-contest.js?v=7.26.0"></script>
+<script defer src="paper-practice.js?v=7.26.0"></script>
+<script defer src="entrance-data.js?v=7.26.0"></script>
+<script defer src="entrance-figures.js?v=7.26.0"></script>
+<script defer src="entrance-bank.js?v=7.26.0"></script>
+<script defer src="hcis-prep.js?v=7.26.0"></script>
+<script defer src="tutor-guard.js?v=7.26.0"></script>
+<script defer src="tutor-pilot-core.js?v=7.26.0"></script>
+<script defer src="thinking-core.js?v=7.26.0"></script>
+<script defer src="focus-skills.js?v=7.26.0"></script>
+<script defer src="path-core.js?v=7.26.0"></script>
+<script defer src="entrance-core.js?v=7.26.0"></script>
+<script defer src="contest-core.js?v=7.26.0"></script>
+<script defer src="science-path-data.js?v=7.26.0"></script>
+<script defer src="science-discovery-data.js?v=7.26.0"></script>
+<script defer src="science-path-figures.js?v=7.26.0"></script>
+<script defer src="science-path-rev2.js?v=7.26.0"></script>
+<script defer src="science-path-rev4.js?v=7.26.0"></script>
+<script defer src="science-path-sx.js?v=7.26.0"></script>
+<script defer src="science-practice.js?v=7.26.0"></script>
+<script defer src="science-writing.js?v=7.26.0"></script>
+<script defer src="science-path-bank.js?v=7.26.0"></script>
+<script defer src="science-path-core.js?v=7.26.0"></script>
+<script defer src="quick-checks.js?v=7.26.0"></script>
+<script defer src="wide-reading.js?v=7.26.0"></script>
+<script defer src="bar-models.js?v=7.26.0"></script>
+<script defer src="mochi-buddy.js?v=7.26.0"></script>
+<script defer src="path-coach.js?v=7.26.0"></script>
+<script defer src="tutor-pilot-ui.js?v=7.26.0"></script>
+<script defer src="tutor-nudge.js?v=7.26.0"></script>
+<script defer src="thinking-ui.js?v=7.26.0"></script>
+<link rel="stylesheet" href="tutor-pilot.css?v=7.26.0">
+<script defer src="planner-core.js?v=7.26.0"></script>
+<script defer src="learning-goals-core.js?v=7.26.0"></script>
+<script defer src="cat-friends-core.js?v=7.26.0"></script>
+<script defer src="course-visuals.js?v=7.26.0"></script>
+<script defer src="reasoning.js?v=7.26.0"></script>
+<script defer src="learning.js?v=7.26.0"></script>
+<script defer src="question-bank.js?v=7.26.0"></script>
+<script defer src="challenge-bank.js?v=7.26.0"></script>
+<script defer src="transfer-bank.js?v=7.26.0"></script>
+<script defer src="adaptive-repair.js?v=7.26.0"></script>
+<script defer src="app.js?v=7.26.0"></script>
+<script defer src="input-mode.js?v=7.26.0"></script>
+<script defer src="study-ui.js?v=7.26.0"></script>
+<script defer src="science-core.js?v=7.26.0"></script>
+<script defer src="science-scenes.js?v=7.26.0"></script>
+<script defer src="science-ui.js?v=7.26.0"></script>
+<script defer src="learning-review.js?v=7.26.0"></script>
+<script defer src="studio.js?v=7.26.0"></script>
+<script defer src="responsive.js?v=7.26.0"></script>
+<script defer src="review-ui.js?v=7.26.0"></script>
+<script defer src="network.js?v=7.26.0"></script>
+<script defer src="cloud-sync.js?v=7.26.0"></script>
+<script defer src="cloud-backup.js?v=7.26.0"></script>
+<script defer src="drive-mirror.js?v=7.26.0"></script>
+<script defer src="course-ui.js?v=7.26.0"></script>
+<script defer src="teaching-ui.js?v=7.26.0"></script>
+<script defer src="planner-ui.js?v=7.26.0"></script>
+<script defer src="mochi-home-core.js?v=7.26.0"></script>
+<script defer src="mochi-home-ui.js?v=7.26.0"></script>
+<script defer src="mochi-room.js?v=7.26.0"></script>
+<script defer src="cat-friends-ui.js?v=7.26.0"></script>
+<script defer src="ux-kit.js?v=7.26.0"></script>
+<script defer src="ux-celebrate.js?v=7.26.0"></script>
+<script defer src="readiness-ui.js?v=7.26.0"></script>
+<script defer src="contest-ui.js?v=7.26.0"></script>
+<script defer src="school-methods.js?v=7.26.0"></script>
+<script defer src="entrance-ui.js?v=7.26.0"></script>
+<script defer src="writing-review.js?v=7.26.0"></script>
+<script defer src="science-path-ui.js?v=7.26.0"></script>
+<script defer src="nightly-plan-core.js?v=7.26.0"></script>
+<script defer src="today-core.js?v=7.26.0"></script>
+<script defer src="quest-core.js?v=7.26.0"></script>
+<script defer src="today-ui.js?v=7.26.0"></script>
+<script defer src="learning-goals-ui.js?v=7.26.0"></script>
+<script defer src="nightly-plan.js?v=7.26.0"></script>
+<script defer src="ux-shell.js?v=7.26.0"></script>
+<link rel="stylesheet" href="classroom.css?v=7.26.0">
+</head>
 <body>
-<div class="mochi-watermarks" aria-hidden="true"><img decoding="async" class="watermark-cat cat-right" src="mochi-flat-avatar.svg?v=7.25.0" alt="" draggable="false"><img decoding="async" class="watermark-cat cat-left" src="mochi-flat-avatar.svg?v=7.25.0" alt="" draggable="false"></div>
+<!-- One plan, one library and a separate record of progress. Mounted after the planners are ready. -->
+<template id="todayLayout">
+  <div class="today-layout">
+    <div class="today-main">
+      <section data-page="today" aria-labelledby="todayTitle">
+        <div class="day-heading">
+          <h1 id="todayTitle" tabindex="-1">Hi, Euna!</h1>
+          <p id="todayDate"></p>
+        </div>
+        <section class="next-up" aria-labelledby="todayTaskTitle">
+          <div class="next-copy">
+            <div class="next-meta"><span id="todayNowLabel"></span><span id="todayTaskSubject"></span></div>
+            <h2 id="todayTaskTitle"></h2>
+            <p id="todayTaskDetail"></p>
+            <button id="todayStart" class="today-primary" type="button">Start</button>
+          </div>
+          <div class="meadow">
+            <img class="hills" src="study-hills.svg?v=7.26.0" alt="" draggable="false">
+            <button id="todayMochi" type="button" aria-label="Visit Mochi’s room">
+              <span class="mochi-greet" id="todayMochiGreet"><img id="todayMochiImage" src="mochi-flat.svg" width="180" height="180" alt=""></span>
+            </button>
+          </div>
+        </section>
+        <div class="day-alternatives">
+          <button id="todayFocusInstead" type="button" hidden>Save this question and do today’s Maths focus</button>
+          <button id="todayResumeDeferred" type="button" hidden>Resume a saved Maths question</button>
+        </div>
+        <div class="plan-heading">
+          <h2 id="planTitle">Today’s plan</h2>
+          <div class="plan-count">
+            <span id="planCount" aria-hidden="true"></span><span id="todayProgress" class="ux-sr"></span>
+            <progress id="todayProgressBar" max="3" value="0" aria-label="Subjects finished or saved"></progress>
+          </div>
+        </div>
+        <div id="todayQuestStrip" aria-labelledby="planTitle">
+          <button type="button" class="day-subject maths" data-daily="maths">
+            <span class="subject-symbol" aria-hidden="true">
+              <svg viewBox="0 0 40 40"><rect x="7" y="3" width="26" height="34" rx="6" fill="currentColor"/>
+                <rect x="11" y="7" width="18" height="8" rx="2.5" fill="white"/>
+                <path d="M12 20h2m5 0h2m5 0h2M12 25h2m5 0h2m-9 5h2m5 0h2" stroke="white" stroke-linecap="round" stroke-width="2.8"/><rect x="25" y="24" width="4" height="8" rx="2" fill="#FFDB76"/>
+              </svg>
+            </span>
+            <span class="day-info"><strong>Maths</strong><small></small></span>
+            <span class="day-track"><i></i></span>
+          </button>
+          <button type="button" class="day-subject science" data-daily="science">
+            <span class="subject-symbol" aria-hidden="true">
+              <svg viewBox="0 0 40 40"><path d="M15 5h10v11l9 15q2 5-4 5H10q-6 0-4-5l9-15Z" fill="white" stroke="currentColor" stroke-linejoin="round" stroke-width="2.8"/>
+                <path fill="currentColor" d="M12 22q5-4 9 0t7 0l6 10q2 4-4 4H10q-6 0-4-4Z"/><path d="M13 5h14" stroke="currentColor" stroke-linecap="round" stroke-width="4"/>
+                <g fill="white"><circle cx="15" cy="29" r="2.5"/><circle cx="22" cy="32" r="1.6"/></g><circle cx="31" cy="13" r="2.4" fill="#5ec5a4"/>
+              </svg>
+            </span>
+            <span class="day-info"><strong>Science</strong><small></small></span>
+            <span class="day-track"><i></i></span>
+          </button>
+          <button type="button" class="day-subject chinese" data-daily="chinese" id="hwLaunch">
+            <span class="subject-symbol" aria-hidden="true">
+              <svg viewBox="0 0 40 40"><path d="M10 4h21q3 0 3 3v28H10Q5 35 5 30V10q0-6 5-6" fill="currentColor"/>
+              <path d="M11 29h22v5H11q-5-2.5 0-5" fill="#fff3dd"/><path d="M33 34H11q-5-2.5 0-5h22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="m20 9 1 2m-8 2h14m-10 1q2 7 10 10m-3-10q-3 7-11 10" stroke="white" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M23 29v9l2.5-2 2.5 2v-9" fill="#e09819"/></svg>
+            </span>
+            <span class="day-info"><strong>Chinese</strong><small></small></span>
+            <span class="day-track"><i></i></span>
+          </button>
+        </div>
+        <div class="practice-links">
+          <button id="hwTones" type="button"><span data-icon="mic"></span>Tone coach</button>
+          <button id="dayQuiz" type="button"><span data-icon="bulb"></span>Daily quiz</button>
+          <button id="dayExtras" type="button" hidden><span data-icon="star"></span>Bonus practice</button>
+        </div>
+        <section id="todayMathsExtension" class="today-maths-extension" aria-label="Optional Maths practice" hidden>
+          <button id="todayMathsExtensionStart" type="button"></button>
+          <p id="todayMathsExtensionNote"></p>
+        </section>
+        <p id="todayNightlyStatus" role="status" hidden></p>
+      </section>
+
+      <section data-page="library" aria-labelledby="libraryTitle" hidden>
+        <div class="day-heading"><h1 id="libraryTitle" tabindex="-1">Library</h1></div>
+        <div class="subject-shelves">
+          <section class="shelf maths">
+            <h2>Maths</h2>
+            <button type="button" data-today-subject="maths" data-today-view="lessons">Maths lessons</button>
+            <button type="button" data-today-subject="maths" data-today-view="papers">Practice papers</button>
+            <button type="button" data-today-subject="maths" data-today-view="contest">AMC practice</button>
+          </section>
+          <section class="shelf science">
+            <h2>Science</h2>
+            <button type="button" data-today-subject="science" data-today-view="lessons">Science lessons</button>
+            <button type="button" data-today-subject="science" data-today-view="papers">Practice papers</button>
+            <button type="button" data-today-subject="labs">Experiments</button>
+          </section>
+          <section class="shelf chinese">
+            <h2>Chinese</h2>
+            <button type="button" data-hw-open="today">Daily practice</button>
+            <button type="button" id="libraryOral">Oral practice</button>
+            <button type="button" id="libraryTones">Tone coach</button>
+            <button type="button" id="hwLevel">Level check</button>
+          </section>
+        </div>
+        <section id="todayBonus" class="today-bonus" tabindex="-1" hidden>
+          <div><strong>Bonus practice</strong><small id="todayBonusText"></small></div>
+          <span id="todayBonusCoins" class="today-bonus-coins"></span>
+          <div id="todayBonusChoices" class="today-bonus-choices"></div>
+          <p id="todayCatBonus" class="today-cat-bonus"></p>
+        </section>
+        <h2 class="subheading">Explore</h2>
+        <section id="todayWide" class="today-wide" aria-label="Explore and wonder"></section>
+      </section>
+
+      <section data-page="progress" aria-labelledby="progressTitle" hidden>
+        <div class="day-heading"><h1 id="progressTitle" tabindex="-1">My progress</h1></div>
+        <h2 class="time-heading">Study time today</h2>
+        <div id="dayTime"></div>
+        <div class="progress-layout">
+          <div class="progress-work">
+            <p id="todayNote"></p>
+            <button type="button" class="quiet-action" id="myWeek"><span data-icon="week"></span>Weekly time plan</button>
+          </div>
+          <aside class="rewards" aria-label="Mochi and rewards">
+            <h2>Mochi’s rewards</h2>
+            <div class="today-stats">
+              <span><strong id="todayCoins">0</strong>Coins</span>
+              <span><strong id="todayCatPoints">0</strong>Cat Points</span>
+            </div>
+            <div id="todayNextCat" class="today-next-cat"></div>
+            <button class="quiet-action" type="button" data-today-subject="room">Visit Mochi’s room</button>
+            <p id="todayMochiSays"></p>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+
+<div class="mochi-watermarks" aria-hidden="true"><img decoding="async" class="watermark-cat cat-right" src="mochi-flat-avatar.svg?v=7.26.0" alt="" draggable="false"><img decoding="async" class="watermark-cat cat-left" src="mochi-flat-avatar.svg?v=7.26.0" alt="" draggable="false"></div>
 <a class="skip-link" href="#qText">Skip to the problem</a>
 <div class="wrap studio" id="studioSurface">
 
   <header class="topbar">
     <div class="catwrap settled" id="catWrap" hidden>
       <div class="catphoto">
-        <img id="catImg" alt="" src="mochi-flat.svg?v=7.25.0" />
+        <img id="catImg" alt="" src="mochi-flat.svg?v=7.26.0" />
         <svg class="ph" id="catPh" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><ellipse cx="6" cy="8" rx="2.6" ry="3.4"/><ellipse cx="11.5" cy="5.4" rx="2.7" ry="3.6"/><ellipse cx="17" cy="7.4" rx="2.6" ry="3.4"/><ellipse cx="20.4" cy="12.8" rx="2.2" ry="2.9"/><path d="M12.4 11.4c4 0 6.7 2.7 6.7 5.5 0 2.4-2 3.9-4.4 3.9-1.6 0-2.3-.6-3.7-.6s-2.1.6-3.7.6c-2.4 0-4.4-1.5-4.4-3.9 0-2.8 2.7-5.5 6.7-5.5z"/></svg>
       </div>
     </div>
-    <a class="studio-brand" id="studioHome" href="#qText" aria-label="Mochi maths and science studio" aria-describedby="appVersion"><span class="brand-identity"><strong>mochi<span class="brand-mark" aria-hidden="true">/</span></strong><span id="appVersion" class="app-version" data-app-version>v7.25.0</span></span><span class="brand-descriptor">MATHS + SCIENCE</span></a>
+    <a class="studio-brand" id="studioHome" href="#qText" aria-label="Mochi home" aria-describedby="appVersion"><svg class="mochi-mark" aria-hidden="true" viewBox="0 0 40 40">
+        <path d="M4 20C4 15 3 6 6 5c2-1 7 3 10 5q4-1 8 0c3-2 8-6 10-5 3 1 2 10 2 15 4 10-4 16-16 16S0 30 4 20Z" fill="currentColor"/>
+        <path d="M11 18v3m18-3v3M16 24q2 4 4 0 2 4 4 0" stroke="white" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        <path d="M6 24h4m20 0h4" stroke="#FFBDAC" stroke-width="2.5" stroke-linecap="round"/>
+      </svg><span class="brand-identity"><strong>mochi</strong><span id="appVersion" class="app-version" data-app-version>v7.26.0</span></span><span class="brand-descriptor">MATHS + SCIENCE</span></a>
     <div class="topmeta">
       <b id="catName">Mochi</b>
       <span class="paws" id="paws" aria-label="Streak"></span>
@@ -554,7 +677,7 @@ For example: 24 ÷ 3 = 8"></textarea>
     </div>
   </section>
 
-<nav class="floating-dock instrument-rail" id="focusDock" aria-label="Studio navigation"><button id="focusThink" class="dock-item " aria-label="Think" aria-controls="thinkPanel" aria-expanded="false"><span class="dock-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15v5Z"/></svg></span><span class="dock-label">Think</span></button><button id="coachFloat" class="tutor-orb" aria-label="Ask Mochi" aria-controls="coachCard" aria-expanded="false"><span class="tutor-avatar"><img data-mochi-avatar src="mochi-flat-avatar.svg?v=7.25.0" alt="" width="44" height="44"></span><span class="tutor-orb-label">Ask Mochi</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg></button></nav>
+<nav class="floating-dock instrument-rail" id="focusDock" aria-label="Studio navigation"><button id="focusThink" class="dock-item " aria-label="Think" aria-controls="thinkPanel" aria-expanded="false"><span class="dock-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15v5Z"/></svg></span><span class="dock-label">Think</span></button><button id="coachFloat" class="tutor-orb" aria-label="Ask Mochi" aria-controls="coachCard" aria-expanded="false"><span class="tutor-avatar"><img data-mochi-avatar src="mochi-flat-avatar.svg?v=7.26.0" alt="" width="44" height="44"></span><span class="tutor-orb-label">Ask Mochi</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg></button></nav>
   <div class="session-finish" id="sessionFinish" hidden><span class="overline">SESSION COMPLETE</span><h2>What idea will you take with you?</h2><p id="sessionFinishText"></p><button id="finishInsight" class="btn">Keep one insight</button><button id="finishMap" class="btn quiet">See my learning map</button></div>
   </main>
 
@@ -629,7 +752,7 @@ For example: 24 ÷ 3 = 8"></textarea>
 </div>
 
       <div class="stage" id="stage" data-portrait="flat" role="button" tabindex="0" aria-label="Pet Mochi">
-        <img id="roomImg" alt="" src="mochi-flat.svg?v=7.25.0" />
+        <img id="roomImg" alt="" src="mochi-flat.svg?v=7.26.0" />
         <svg class="acc" id="accLayer" viewBox="0 0 100 100" aria-hidden="true"></svg>
       </div>
       <div class="purrwrap">
@@ -730,7 +853,7 @@ For example: 24 ÷ 3 = 8"></textarea>
 </div><details class="solution-menu"><summary>Hints &amp; next steps</summary><div class="menu-actions"><button class="btn quiet" id="modelBtn">Draw the model</button><button class="btn quiet" id="workingBtn">Show the working</button><button class="btn quiet" id="skipBtn">Save for later</button></div></details>
 <div class="more-footer"><button id="tabRoom" class="text-button">Mochi’s room ↗</button><span class="coinchip" id="coinChip">✦ <b class="cn" id="coinCount">0</b></span><label class="voice-control">Voice     <button class="ibtn off" id="voiceBtn" title="Silent" aria-label="Toggle voice">&#128263;</button></label></div>        <span class="netbadge" id="netBadge"></span></section>
   <aside class="focus-panel coach-card" role="dialog" hidden tabindex="-1" id="coachCard" aria-label="Mochi tutor">
-    <div class="coach-head"><img data-mochi-avatar src="mochi-flat-avatar.svg?v=7.25.0" alt="" width="48" height="48"><div><h2>Mochi</h2><span>Your thinking partner</span></div><button id="coachClose" class="icon-button" aria-label="Close tutor">×</button></div>
+    <div class="coach-head"><img data-mochi-avatar src="mochi-flat-avatar.svg?v=7.26.0" alt="" width="48" height="48"><div><h2>Mochi</h2><span>Your thinking partner</span></div><button id="coachClose" class="icon-button" aria-label="Close tutor">×</button></div>
     <details class="panel-reference"><summary>See the problem</summary><p id="coachQuestion"></p></details><div class="coach-move"><span class="overline">ONE NEXT STEP</span><h3 id="moveTitle">Follow your idea</h3><p id="movePrompt">Show me where your thinking starts.</p></div>
     <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Conversation"></div>
     <div class="chips">
@@ -778,8 +901,8 @@ For example: 24 ÷ 3 = 8"></textarea>
     <div id="panel" style="display:none">
       <section class="release-details" aria-labelledby="releaseTitle">
         <h4 id="releaseTitle">Version on this device</h4>
-        <p class="release-number"><b data-app-version>v7.25.0</b> · <time data-release-date datetime="2026-12-22">22 December 2026</time></p>
-        <p id="releaseNotes">Chinese → Oral now includes Tone coach. Listen to a native example, record one syllable and compare the pitch lines. Your recordings stay on this device.</p>
+        <p class="release-number"><b data-app-version>v7.26.0</b> · <time data-release-date datetime="2026-12-22">22 December 2026</time></p>
+        <p id="releaseNotes">Today shows the next activity and your three subjects. Find lessons and papers in Library, and study time and rewards in Progress. Tone coach is still on Today.</p>
         <p class="release-help">Refresh while online to load a newer published release.</p>
       </section>
       <p class="sect">The cat</p>

@@ -38,7 +38,7 @@ for (const file of ['index.html', 'app.js', 'sw.js', 'manifest.webmanifest']) {
       './vendor/three-r180/GLTFLoader.js', './vendor/three-r180/BufferGeometryUtils.js', './models/cat-cottage.glb?v=' + release.version, './models/cat-tree.glb?v=' + release.version,
       ...fs.readdirSync(runtime).filter(f => /^science-.*\.webp$/.test(f)).map(f => './' + f),
       ...fs.readdirSync(path.join(runtime,'course/assets')).filter(f => /\.webp$/.test(f)).map(f => './course/assets/' + f),
-      ...Array.from(html.matchAll(/(?:src|href)="([^"]+\.(?:js|css|png|svg)(?:\?[^"]*)?)"/g), m => './' + m[1]).filter(x => !x.includes('://'))];
+      ...Array.from(html.matchAll(/(?:src|href)="([^"]+\.(?:js|css|png|svg|woff2)(?:\?[^"]*)?)"/g), m => './' + m[1]).filter(x => !x.includes('://'))];
     for (const asset of core) if (!fs.existsSync(path.join(runtime, asset.split('?')[0]))) throw Error('Missing offline asset: ' + asset);
     text = text.replace(/const VERSION = '[^']+';/, `const VERSION = '${release.version}';`)
       .replace(/const CORE = .*?;[^\n]*/, 'const CORE = ' + JSON.stringify([...new Set(core)]) + '; // Generated from index.html.');

@@ -1,0 +1,361 @@
+/* Classroom layout. Keep the same spacing and typography online and offline. */
+:root{
+ --class-ink:#27243f;--class-soft:#615f78;--class-paper:#f8f8fd;--class-line:#e4e4f1;
+ --class-purple:#6546c7;--class-pale:#eeeafd;--class-shadow:0 3px 0 #25245305;
+ --class-pad:max(24px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --class-width:1000px;
+ --ux-ink:var(--class-ink);--ux-soft:var(--class-soft);--ux-plum:#5939b1;
+ --ux-plum-2:#6247b3;--ux-lilac:var(--class-pale);--ux-line:var(--class-line);
+}
+body.today-enabled{background:var(--class-paper);color:var(--class-ink);font-family:var(--ux-font)}
+.today-enabled :is(.mochi-watermarks,.brand-descriptor){display:none!important}
+.today-enabled #studioSurface{margin:0 auto!important;max-width:none;width:100%;padding:env(safe-area-inset-top,0px) 0 max(24px,env(safe-area-inset-bottom))!important}
+.today-enabled #studioSurface .topbar{
+ box-sizing:border-box;min-height:76px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:15px;
+ background:white;border-bottom:1px solid var(--class-line);margin:0 auto;
+ padding:10px max(var(--class-pad),calc((100% - var(--class-width)) / 2));
+}
+#studioHome{display:inline-flex;gap:7px;justify-self:start;align-items:center;text-decoration:none;min-height:44px}
+#studioHome strong{font:950 32px/1 var(--ux-head);letter-spacing:-1.5px;color:var(--class-ink)}
+.mochi-mark{height:37px;width:37px;color:var(--class-purple);transform:rotate(-8deg)}
+#todayMore{grid-column:3;display:flex;align-items:center;gap:12px;justify-self:end;cursor:pointer;min-width:44px;min-height:44px;color:var(--class-ink);background:none;border:0;border-radius:16px;padding:2px 4px}
+#todayMore img{border-radius:100%;width:38px;height:38px;background:var(--class-pale);object-fit:cover;border:1px solid var(--class-line)}
+.ux-nav{grid-column:2;grid-row:1;display:flex;align-items:center;gap:8px}
+.ux-nav button{font:650 15px/1.25 var(--ux-font);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 16px;background:none;color:var(--class-soft);border:none;border-radius:14px;cursor:pointer}
+.ux-nav button[aria-current]{color:#5636b5;background:#efebff;font-weight:800}
+.ux-nav svg{width:23px;height:23px}
+:is(#todayHome,#todayFocusBar,#todayMenu,.topbar) :is(button,a,summary):focus-visible{outline:3px solid #795bd9;outline-offset:3px}
+#todayHome [hidden],#todayHome[hidden],#todayFocusBar[hidden],#todayFocusBar [hidden],.ux-nav[hidden]{display:none!important}
+#todayHome,#todayFocusBar{font:500 16px/1.5 var(--ux-font);color:var(--class-ink);margin-inline:auto;width:min(var(--class-width),100% - 2 * var(--class-pad))}
+#todayHome{padding:0;margin-block:clamp(20px,4.5vh,44px) 0}
+#todayHome button{cursor:pointer}
+#todayHome button:disabled{cursor:default}
+#todayHome h1,#todayHome h2,#todayHome h3{letter-spacing:-.025em;line-height:1.18;font-family:var(--ux-head);font-weight:850;color:var(--class-ink)}
+#todayHome h1{margin:0;font-size:clamp(29px,3.3vw,38px);font-weight:900;outline:none}
+#todayHome h2{font-size:clamp(21px,2.1vw,25px);margin:0}
+.day-heading,.plan-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.day-heading{margin-bottom:20px}
+#todayDate{font-size:16px;color:var(--class-soft);font-weight:600;white-space:nowrap;margin:0}
+/* The next action stays first in reading and tab order. The scene cannot cover the button. */
+.next-up{
+ display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;
+ min-height:clamp(255px,28vw,302px);border-radius:30px;
+ background:linear-gradient(107deg,#eeebff 25%,#e0dcff 70%,#d8e0ff 100%);
+}
+.next-copy{width:59%;padding:clamp(30px,3.3vw,40px);padding-right:0;z-index:1;pointer-events:none}
+.next-copy>*{pointer-events:auto}
+.next-meta{display:flex;align-items:center;color:#5535ac;font-size:14px;font-weight:850;gap:11px}
+#todayNowLabel{text-transform:uppercase;font-size:12px;letter-spacing:.105em}
+#todayTaskSubject:not(:empty){display:inline-flex;align-items:center;gap:11px}
+#todayTaskSubject:not(:empty)::before{content:"";width:4px;height:4px;background:#947ad9;border-radius:50%}
+#todayHome #todayTaskTitle{font-size:clamp(29px,3.3vw,39px);font-weight:900;line-height:1.12;letter-spacing:-.035em;text-wrap:balance;margin:10px 0 0;overflow-wrap:anywhere}
+#todayTaskDetail{margin:11px 0 0;color:#534e72;line-height:1.45;font-size:17px;font-weight:500;max-width:48ch}
+#todayStart{
+ display:inline-flex;align-items:center;justify-content:center;gap:22px;color:white;background:var(--class-purple);
+ min-height:54px;padding:13px 24px;border:0;box-shadow:0 4px 0 #4b31a2,0 7px 14px #5631a51a;
+ font:800 18px/1.28 var(--ux-font);border-radius:16px;margin-top:24px;transition:background .16s,transform .16s;
+}
+#todayStart::after{content:"";width:20px;height:18px;background:currentColor;clip-path:polygon(0 44%,76% 44%,45% 11%,55% 0,100% 50%,55% 100%,45% 89%,76% 56%,0 56%);flex:none}
+#todayStart:active{box-shadow:0 1px 0 #4b31a2;transform:translateY(3px)}
+.meadow{position:absolute;right:0;bottom:-1px;width:54%;aspect-ratio:560/320;pointer-events:none}
+.meadow .hills{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#todayMochi{position:absolute;left:44%;width:35%;aspect-ratio:1;bottom:15%;background:none;border:0;padding:0;pointer-events:auto;border-radius:50%;transition:transform .24s ease}
+#todayMochi .mochi-greet,#todayMochi img{display:block;width:100%;height:100%;object-fit:contain;user-select:none}
+#todayMochi img{filter:drop-shadow(0 5px 3px #40345414)}
+.day-alternatives:has(button:not([hidden])){display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.day-alternatives button,.practice-links button,.quiet-action{
+ display:inline-flex;align-items:center;gap:8px;min-height:46px;background:transparent;border:0;border-radius:12px;
+ font:700 15px var(--ux-font);color:var(--ux-plum);padding:9px 14px}
+.plan-heading{margin:clamp(22px,3.7vh,36px) 0 15px}
+.plan-count{display:flex;align-items:center;gap:13px;color:var(--class-soft);font-size:15px;font-weight:600}
+#todayHome progress{display:block;appearance:none;border:0;background:#e5e4f2;color:var(--class-purple);width:100%;height:7px;overflow:hidden;border-radius:8px}
+#todayHome progress::-webkit-progress-bar{background:#e5e4f2}
+#todayHome progress::-webkit-progress-value{background:var(--class-purple);border-radius:8px}
+#todayHome progress::-moz-progress-bar{background:var(--class-purple)}
+#todayHome #todayProgressBar{width:88px}
+#todayQuestStrip,.subject-shelves,#dayTime{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.maths{--mark:#7054d9;--tint:#eee9ff}
+.science{--mark:#098574;--tint:#dbf6ec}
+.chinese{--mark:#dd6546;--tint:#ffede4}
+.day-subject,.shelf,.rewards,#learningGoalCard,#dayTime{
+ background:white;border:1px solid var(--class-line);border-radius:22px;box-shadow:var(--class-shadow)}
+.day-subject{
+ position:relative;padding:20px 22px;display:grid;grid-template-columns:auto minmax(0,1fr) 12px;grid-template-rows:auto auto;
+ font:inherit;gap:17px 14px;align-items:center;text-align:left;color:var(--class-ink);
+ transition:border-color .16s,transform .16s,box-shadow .16s}
+.day-subject::after,.shelf button:after{content:"";justify-self:end;width:8px;height:8px;border-top:2px solid #9794ad;border-right:2px solid #9794ad;transform:rotate(45deg);grid-area:1/3}
+.day-subject[data-status=done]::after{border-color:#088169;border-width:3px;width:12px;height:7px;transform:rotate(135deg)}
+.day-info{display:grid;gap:3px;min-width:0}
+.day-info strong{font:850 21px/1.15 var(--ux-head);letter-spacing:-.02em}
+.day-info small{font:550 14px/1.4 var(--ux-font);color:var(--class-soft)}
+.subject-symbol{width:52px;height:52px;display:grid;place-items:center;background:var(--tint);color:var(--mark);border-radius:16px}
+.subject-symbol svg{width:67%;height:67%}
+.day-track{display:block;height:7px;overflow:hidden;grid-column:1/-1;background:#efeff6;border-radius:10px}
+.day-track i{display:block;height:100%;width:0;background:var(--mark);border-radius:10px}
+.practice-links{margin:20px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
+.practice-links button{color:#595373}
+#todayHome [data-icon]{display:grid;place-items:center;color:#7054bd}
+#todayHome [data-icon] svg{width:21px;height:21px}
+#todayNightlyStatus,#todayNote{font-size:14px;color:var(--class-soft);text-align:center;margin:12px auto;max-width:66ch}
+#todayMathsExtension{margin:12px auto 0;max-width:660px;text-align:center;padding:0;border:none;background:none}
+#todayMathsExtension button{font:700 15px var(--ux-font);min-height:44px}
+#todayMathsExtensionNote{font-size:14px;color:var(--class-soft)}
+/* The library is grouped by subject. Optional activities appear after the shelves. */
+.subject-shelves{align-items:stretch}
+.shelf,.rewards{padding:22px 24px}
+.shelf h2{display:flex;align-items:center;gap:12px;padding-bottom:14px}
+.shelf button{
+ display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 4px;text-align:left;border:0;
+ background:white;border-top:1px solid #eeedf5;color:var(--class-ink);font:650 16px/1.3 var(--ux-font);min-height:49px}
+.shelf button::after{margin:0 5px}
+#todayHome .subheading{margin-top:32px}
+#todayWide{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:18px;align-items:start}
+#todayWide .today-wide-card,#todayBonus{padding:22px 24px;scroll-margin:30px;border-radius:22px}
+.today-wide-card h3{font-size:21px}
+.today-wide-card .today-eyebrow{font-weight:750;color:var(--ux-plum);margin:0 0 10px}
+#todayWide button{font:650 15px/1.38 var(--ux-font)}
+#todayWide .today-wide-hint{font-size:14px!important;color:var(--class-soft)!important;margin-bottom:0}
+#todayWide .today-wide-choices{grid-template-columns:1fr 1fr}
+#todayBonus{margin:24px 0 0;background:#fff}
+#todayBonus strong,.today-bonus-choices button{font:750 17px var(--ux-font)}
+#todayBonus small,#todayCatBonus,.today-bonus-choices button small,#todayBonusCoins{font:550 14px/1.5 var(--ux-font)!important;color:var(--class-soft)}
+.today-bonus-choices button{padding:15px}
+#todayHome #dayTime{padding:20px 0;gap:0;margin:14px auto 24px}
+#dayTime>div{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 22px}
+#dayTime span{display:flex;align-items:center;gap:9px}
+#dayTime span::before{content:"";width:10px;height:10px;background:var(--mark);border-radius:100%}
+#dayTime strong{font:800 20px var(--ux-head)}
+.progress-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+#learningGoalCard{margin:0;max-width:100%;padding:22px 24px;color:var(--class-ink)}
+#learningGoalCard .lg-small,#learningGoalCard .lg-goal-list small{font-size:14px!important}
+.progress-work{text-align:center}
+.progress-work>*:not(button){text-align:left}
+.rewards{display:grid;gap:20px}
+.today-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.today-stats span{display:grid;border-radius:15px;padding:13px 16px;gap:0;background:#faf3df;color:#704c23;font-size:14px}
+.today-stats span+span{background:var(--class-pale);color:#51369d}
+.today-stats strong{font:900 26px var(--ux-head)}
+.today-next-cat{display:flex;gap:16px;align-items:center}
+.today-next-art{flex:none;width:80px}
+.today-next-info{flex:1;display:grid;gap:2px}
+.today-next-info span,#todayMochiSays{font-size:14px;color:var(--class-soft);margin:0}
+.today-next-info progress{margin-top:8px}
+.rewards button{background:var(--class-pale);justify-content:center}
+#todayMochiSays{text-align:center;margin-top:-8px}
+#todayMenu{border-color:var(--class-line);font-family:var(--ux-font);max-width:410px}
+#todayMenu :is(button,summary){font:650 16px/1.4 var(--ux-font);color:var(--class-ink);min-height:44px}
+#todayMenu .today-adult button{font:650 16px var(--ux-font);color:var(--class-ink);background:var(--class-pale,#f4f2ff);padding:15px}
+#todayMenu #appVersion{display:block;font:600 12px var(--ux-font);text-align:right;margin:10px 0 0;color:var(--class-soft)}
+@media(hover:hover){
+ #todayStart:hover{background:#5635b5}
+ #todayMore:hover,.ux-nav button:hover,.practice-links button:hover,.quiet-action:hover,.day-alternatives button:hover,.shelf button:hover{background:var(--class-pale);color:#50369a}
+ #todayMochi:hover{transform:translateY(-4px) rotate(-3deg)}
+ .day-subject:hover{transform:translateY(-2px);box-shadow:0 5px 12px #3c35580c;border-color:var(--mark)}
+}
+
+/* While working keep the back button, time and one goal action in the same row.
+   The separate goal summary is still available on self-directed practice. */
+body.lesson-focus #studioSurface .topbar,body.lesson-focus #learningGoalFocus{display:none!important}
+#todayFocusBar{width:min(900px,100% - 2 * var(--class-pad));padding:15px 0;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--class-line)}
+#todayFocusBar button{color:var(--ux-plum);border:1px solid #dad4ee;background:white;min-height:44px;cursor:pointer;font:750 15px var(--ux-font);padding:9px 16px;border-radius:13px}
+#todayFocusBar #todayBack{background:transparent;border-color:transparent;padding-left:0;font-size:17px}
+#todayFocusBar #todayFinish{background:#ece8fe;border-color:transparent;color:#5130a8}
+#todayFocusBar>div{flex:1;min-width:0}
+#todayFocusBar strong{font:850 17px var(--ux-head);margin-right:12px}
+#todayFocusTime{font-variant-numeric:tabular-nums;font-size:15px;color:var(--class-soft)}
+#todayFocusNote{display:none;font:550 14px/1.4 var(--ux-font);color:#59506f}
+.time-notice #todayFocusNote{display:block;margin-top:4px}
+:is(.entrance-view,.science-path-view){width:min(var(--class-width),100% - 2 * var(--class-pad));padding:0;margin:26px auto 24px}
+.lesson-focus :is(.entrance-view,.science-path-view){width:min(900px,100% - 2 * var(--class-pad));margin-top:20px}
+:is(.entrance-view,.science-path-view) h1{font-weight:850;letter-spacing:-.03em;line-height:1.2;color:var(--class-ink);font-size:clamp(25px,3.2vw,34px)}
+.ep-kicker,.sp-kicker{letter-spacing:.01em!important;font-size:14px!important}
+.ep-heading,.sp-heading{margin:0 0 12px}
+.ux-steps{margin:-7px 0 8px}
+.ux-steps summary{width:fit-content;cursor:pointer;font-weight:700;color:var(--ux-plum);font-size:15px;padding:10px 0;min-height:44px}
+.ux-steps ol{margin-top:7px}
+.ux-steps[open]{margin-bottom:18px}
+.ux-q{padding:clamp(20px,2.8vw,32px);box-shadow:var(--class-shadow)!important}
+.ux-q .ux-dock{display:flex!important;align-items:center;flex-wrap:wrap;position:static;background:none;box-shadow:none;border:0;gap:9px;border-radius:0;margin:18px 0 0!important;padding:0!important}
+.ux-q .ux-dock :is(.ep-primary,.sp-primary){flex:1 1 130px;max-width:340px;min-height:50px!important;background:var(--class-purple)!important;border-color:var(--class-purple)!important;border-radius:14px!important}
+.ux-q .ux-dock .ux-tool{min-height:48px!important;color:var(--ux-plum)}
+.ux-q .ux-dock .ux-tool-label{display:inline;font-size:15px}
+.ux-q .ux-dock [aria-hidden=true]{display:none}
+.ux-q :is(.ep-feedback,.sp-feedback):empty{display:none}
+.ux-q .mochi-buddy{margin:17px 0 8px}
+.ux-q .mochi-buddy img{height:44px;width:44px;flex-basis:44px}
+.ux-q .mochi-buddy-says{font:550 15px/1.3 var(--ux-font)}
+.ux-q + .ux-footer{margin-top:12px}
+.ep-teaching,.sp-teaching{max-width:none}
+:is(.ep-lesson-tabs,.sp-lesson-tabs){gap:7px;margin:18px 0}
+:is(.ep-lesson-tabs,.sp-lesson-tabs) button{font:700 15px var(--ux-font);border:0;background:transparent;color:var(--class-soft)}
+:is(.ep-lesson-tabs,.sp-lesson-tabs) button[aria-pressed=true]{background:#e7e2fc;color:#5131a6}
+.lesson-focus :is(.ep-actions,.sp-actions) button:disabled:is(#epLessonPrevious,#spLessonPrevious){display:none}
+:is(.ep-actions,.sp-actions) button{font:700 15px var(--ux-font)}
+/* 'Read on' reveals one teaching card. The tab above still lets her jump to the example. */
+.ep-teaching:has(#epMoreCard) ~ .ep-actions #epLessonNext{background:white!important;color:var(--ux-plum)!important;border-color:#d7d1ee!important}
+.ux-more button{font:700 16px var(--ux-font)}
+.ux-card p{font-size:18px;line-height:1.58}
+.ux-strand{box-shadow:var(--class-shadow)!important}
+.ux-strand .ux-ring{box-shadow:none!important}
+.ux-strand .ux-ring>span{box-shadow:none;background:white}
+.ux-strand li[data-state=done] .ux-ring>span{background:#ffdf99}
+.ux-strand .ux-node .ux-node-title{color:var(--class-ink)}
+.lg-dialog{font-family:var(--ux-font);border-radius:24px}
+.lg-dialog h2{font:850 26px/1.2 var(--ux-head);color:var(--class-ink)}
+.lg-dialog .lg-topic{color:#5a428f;font-weight:700;font-size:17px}
+.goal-steps{display:grid;gap:9px;margin:0 0 3px;list-style:none;padding:0;counter-reset:step}
+.goal-steps li{display:flex;align-items:center;gap:12px;line-height:1.35;font-size:16px}
+.goal-steps li::before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:30px;height:30px;flex-shrink:0;border-radius:50%;background:var(--class-pale);color:var(--ux-plum);font:800 15px var(--ux-head)}
+.lg-dialog .lg-terms{background:#f6f4fd;padding:16px 18px 3px}
+.lg-terms summary{display:list-item;cursor:pointer;padding:11px 0;min-height:44px;color:var(--ux-plum);font-weight:700}
+.lg-terms details[open]{padding-bottom:12px}
+.lg-dialog #lgAgree{background:var(--class-purple);color:white;border-color:transparent;min-height:48px;padding-inline:22px}
+.lg-dialog #lgNotNow{background:white;color:var(--class-soft);border-color:var(--class-line);min-height:48px}
+.lg-dialog #lgError:empty{display:none}
+@media(max-width:930px){
+ .ux-nav{gap:3px}
+ .ux-nav button{font-size:14px;padding:9px 11px;gap:6px}
+ .day-subject{padding:17px;gap:14px 11px}
+ .subject-symbol{width:46px;height:46px}
+ .shelf,.rewards,#learningGoalCard{padding:18px}
+ .day-info strong{font-size:19px}
+ #todayQuestStrip,.subject-shelves{gap:13px}
+ #dayTime>div{margin:0 16px}
+ .progress-layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+}
+@media(min-width:701px) and (max-height:720px){
+ .today-enabled #studioSurface .topbar{min-height:60px;padding-block:6px}
+ #todayHome{margin-top:17px}
+ .day-heading{margin-bottom:12px}
+ #todayHome h1{font-size:31px}
+ .next-up{min-height:236px}
+ .next-copy{padding-block:22px}
+ #todayHome #todayTaskTitle{font-size:31px}
+ .meadow{width:min(50%,460px)}
+ #todayStart{margin-top:16px;min-height:48px}
+ .day-subject{padding:15px 18px;row-gap:12px}
+ .plan-heading{margin:20px 0 12px}
+ .practice-links{margin-top:9px}
+}
+@media(max-width:740px){
+ :root{--class-pad:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ #studioHome strong{font-size:27px}
+ .mochi-mark{width:32px;height:32px}
+ .today-enabled #studioSurface .topbar{grid-template-columns:1fr auto;gap:4px;min-height:56px;padding-block:5px 9px}
+ #todayMore{grid-column:2}
+ #todayMore img{width:33px;height:33px}
+ .ux-nav{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ .ux-nav button{justify-content:center;padding:7px 5px}
+ #todayHome{margin-top:20px}
+ .day-heading{margin-bottom:14px}
+ .next-copy{padding:24px 0 25px 24px}
+ #todayHome #todayTaskTitle{font-size:clamp(25px,4vw,29px)}
+ #todayTaskDetail{font-size:16px}
+ #todayStart{font-size:16px;min-height:48px;gap:14px;margin-top:20px}
+ .plan-heading{margin:21px 0 12px}
+ .plan-count{gap:9px;font-size:14px}
+ .day-subject{padding:13px 11px;gap:12px 8px}
+ .subject-symbol{width:40px;height:40px;border-radius:12px}
+ .day-info strong{font-size:18px}
+ .day-info small{font-size:13px}
+ .shelf,.rewards,#learningGoalCard{padding:16px}
+ .shelf button{padding-inline:0;font-size:15px}
+ .shelf h2{gap:8px}
+ .shelf button::after{width:7px;height:7px}
+ .progress-layout{grid-template-columns:minmax(0,1fr)}
+ #dayTime>div{flex-direction:column;gap:3px;margin:0 5px;font-size:14px}
+ #todayFocusBar{padding:10px 0;gap:8px}
+ #todayFocusBar button{padding-inline:10px;font-size:14px}
+ #todayFocusBar strong{font-size:15px}
+ #todayFocusTime{font-size:14px}
+}
+@media(max-width:620px){
+ #todayDate{font-size:14px}
+ .day-heading{gap:8px}
+ #todayHome h1{font-size:26px}
+ .day-heading:has(h1:not(:only-child)){flex-wrap:wrap}
+ .next-up{min-height:228px;border-radius:23px;align-items:stretch}
+ .next-copy{width:100%;display:flex;flex-direction:column;align-items:flex-start;padding:22px;gap:0}
+ #todayHome #todayTaskTitle{max-width:95%;font-size:clamp(23px,5.75vw,28px);margin:8px 0 0;line-height:1.14}
+ .next-meta{font-size:14px}
+ #todayTaskDetail{max-width:60%;font-size:15px;margin:10px 0 17px}
+ #todayStart{margin-top:auto;max-width:60%;gap:10px;padding:12px 16px;min-height:48px;font-size:16px;border-radius:14px}
+ #todayStart:after{width:16px;height:16px}
+ .meadow{width:min(62%,265px);right:-3%;bottom:-3px}
+ .meadow .hills{mask-image:linear-gradient(to right,transparent 0%,transparent 25%,#000 47%)}
+ #todayMochi{width:39%;left:43%;bottom:14%}
+ #todayHome .plan-heading h2{font-size:20px}
+ #todayHome #todayProgressBar{width:55px;height:6px}
+ #todayQuestStrip,.subject-shelves{grid-template-columns:1fr;gap:10px}
+ .day-subject{display:grid;grid-template-columns:auto minmax(0,1fr) 18px;grid-template-rows:auto 5px;padding:12px 17px;gap:8px 13px;border-radius:18px}
+ .day-subject .subject-symbol{grid-row:1/-1;width:42px;height:42px}
+ .day-info{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ .day-subject::after{grid-row:1/-1;grid-column:3}
+ .day-track{height:5px;grid-column:2;grid-row:2}
+ .day-info small{font-size:13px}
+ .practice-links{gap:4px;margin-top:10px}
+ .practice-links button{font-size:14px;gap:6px;padding-inline:10px}
+ .shelf{padding:15px 19px 9px;border-radius:18px}
+ .shelf h2{padding-bottom:10px}
+ #todayWide .today-wide-card,#todayBonus{padding:17px}
+ #todayHome .subheading{margin-top:22px}
+ .ux-nav button{flex-direction:column;font-size:12px;gap:2px;min-height:50px;border-radius:12px}
+ .ux-nav svg{width:21px;height:21px}
+ #todayFocusBar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px}
+ #todayFocusBar:has(#todayFinish[hidden]){grid-template-columns:auto minmax(0,1fr) auto}
+ #todayFocusBar strong{display:block;font-size:14px;line-height:1.2;margin:0}
+ #todayFocusBar #todayBack{font-size:15px}
+ #todayFocusBar button{font-size:13px;padding:8px;line-height:1.22}
+ #todayFocusBar #todayFinish{max-width:85px}
+ #todayFocusBar>div{display:contents}
+ #todayFocusBar strong{grid-column:2;grid-row:1;align-self:start;margin-top:4px}
+ #todayFocusTime{grid-column:2;grid-row:1;align-self:end;line-height:1.25;margin-top:21px;margin-bottom:3px;font-size:13px}
+ #todayFocusNote{grid-row:2;grid-column:1/-1}
+ #todayTimer,#todayFinish{grid-row:1}
+ #todayTimer{grid-column:3}
+ #todayFinish{grid-column:4}
+ #todayFocusBar:has(#todayTimer[hidden]){grid-template-columns:auto minmax(0,1fr) auto}
+ #todayFocusBar:has(#todayTimer[hidden]) #todayFinish{grid-column:3}
+ .ep-lesson-tabs,.sp-lesson-tabs{margin:12px 0;gap:5px}
+ :is(.ep-lesson-tabs,.sp-lesson-tabs) button{padding:8px 9px;min-height:44px;font-size:14px}
+ .lesson-focus :is(.entrance-view,.science-path-view){margin-top:14px}
+ :is(.entrance-view,.science-path-view) h1{font-size:24px}
+ .ux-q{padding:17px 15px}
+ .ep-question-text,.sp-question-text{font-size:18px!important;line-height:1.5!important}
+ .ux-q .ux-dock{gap:7px}
+ .ux-q .ux-dock :is(.ep-primary,.sp-primary){width:100%;max-width:none;flex-basis:100%}
+ .ux-q .ux-dock .ux-tool{flex:1 1 auto;min-height:44px!important}
+ .ux-steps summary{font-size:14px}
+ .lg-dialog .lg-heading h2{font-size:23px}
+ .lg-dialog-body{gap:11px;padding:18px}
+ .lg-terms{font-size:14px}
+ .lg-dialog .lg-terms{padding:12px 14px 2px}
+ .lg-card-heading{gap:10px;flex-wrap:wrap}
+}
+@media(max-width:380px){
+ :root{--class-pad:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .day-heading h1{font-size:23px!important}
+ .day-info{flex-wrap:wrap}
+ .day-subject{padding:11px 12px;column-gap:10px}
+ .next-copy{padding:19px}
+ #todayTaskDetail{font-size:14px}
+ #todayStart{padding:12px;font-size:15px}
+ #todayStart:after{display:none}
+ #todayHome #todayProgressBar{display:none}
+ #todayDate{font-size:13px}
+ #todayFocusBar{gap:4px}
+ #todayFocusBar button{padding:7px}
+ #todayFocusBar #todayBack{font-size:14px}
+ #todayFocusBar #todayFinish{max-width:75px}
+ #dayTime>div{font-size:13px}
+ #dayTime strong{font-size:17px}
+ #dayTime span{gap:5px}
+ #dayTime span:before{width:7px;height:7px}
+ #todayWide .today-wide-choices{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ #todayHome *,#todayFocusBar *{transition:none!important;animation:none!important}
+}
+@media print{
+ .today-enabled #studioSurface .topbar,#todayFocusBar,#todayHome,.ux-nav{display:none!important}
+}
