@@ -81,3 +81,24 @@ test('oral scripts precede the classroom, with matching versions for offline use
   }
   assert.ok(read('today-ui.js').includes('FamilyChinese.openOral()'));
 });
+
+test('review uses plain counter snapshots and a new device can recover a placement without private voice data', () => {
+  const level = require('../family/level-core.js');
+  const window = {addEventListener(){},MochiChineseLevel:level,MochiLevelUI(){}};
+  const document = {currentScript:{dataset:{student:'euna'},src:'https://mochi.test/family/chinese.js?v=4'},
+    querySelectorAll:()=>[],getElementById:()=>null,addEventListener(){},dispatchEvent(){}};
+  let answers='', q;
+  while ((q=level.replay('A',answers).next)) answers+=q.skill==='write'?'N':'1';
+  const state = {unit:'5.1',chars:{'一':{n:12}},drafts:{'5.1':'private draft'},oralHistory:[{form:'B',ratings:[1,null,null,null]}]};
+  const localStorage = {getItem:()=>JSON.stringify(state),setItem(){}};
+  vm.runInNewContext(read('family/chinese.js'), {window,document,localStorage,URL,Event,setInterval(){}});
+  const family = window.FamilyChinese;
+  family.accept({v:1,kid:'euna',at:9,unit:'5.1',levelRuns:[{v:1,form:'A',at:8,started:2,answers}]});
+  const report=family.report();
+  assert.equal(report.currentUnit,'1.1');
+  assert.equal(report.oralHistory[0].ratings[0],1);
+  report.characters['一'].n=50;
+  assert.equal(family.report().characters['一'].n,12);
+  assert.equal(family.cloud().oralHistory,undefined);
+  assert.doesNotMatch(JSON.stringify(report),/private draft|transcript|blob:/);
+});

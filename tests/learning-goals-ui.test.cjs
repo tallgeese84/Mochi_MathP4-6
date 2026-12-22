@@ -64,11 +64,18 @@ test('an open or waking tablet replaces Sunday’s closed quests with Singapore 
    delete s.learningGoals.goals[goal.id].timeZone; // the previously installed release
   }
   delete s.learningGoals.trial.timeZone;
-  at=midnight-1;T.open();assert.match($('todayTitle').textContent,/complete/);
+  at=midnight-1;T.open();
+  const chinese=w.FamilyChinese;
+  assert.equal($('todayProgress').textContent,'2/3 study blocks closed');
+  assert.equal($('todayStart').dataset.subject,'chinese');
+  chinese.accept({v:1,kid:'euna',at,days:{'2026-12-06':{ms:chinese.target}}});
+  T.paint();assert.match($('todayTitle').textContent,/complete/);
+  assert.equal($('todayProgress').textContent,'3/3 study blocks closed');
   const original=JSON.stringify(s.learningGoals);
   for(const now of [midnight,Date.parse('2026-12-07T07:21:00+08:00')]){
    at=now;w.document.dispatchEvent(new w.Event('visibilitychange'));T.paint();
-   assert.match($('todayDate').textContent,/Monday/);assert.equal($('todayProgress').textContent,'0/2 study blocks closed');
+   assert.match($('todayDate').textContent,/Monday/);assert.equal($('todayProgress').textContent,'0/3 study blocks closed');
+   assert.equal(chinese.remaining(),chinese.target);
    assert.match($('todayQuestStrip').textContent,/Maths25 min left.*Science20 min left/);assert.doesNotMatch($('todayStart').textContent,/Visit Mochi/);
   }
   assert.equal(JSON.stringify(s.learningGoals),original);$('todayStart').click();$('lgAgree').click();

@@ -15,13 +15,16 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 // v7.21 keeps the exact backup, endpoint and secret envelope. Only the client
 // delivery policy changes. tablet-day.test.cjs exercises ack/retry, and the
 // original relay, review builder and Firebase merge/storage pins are unchanged.
+// v7.22 added the Chinese merge, changed-event listener and review summary.
+// These pins include exactly those three additions. The v7.24 oral exercises
+// use the existing report path and keep recordings and transcripts out of it.
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const FROZEN={
- 'cloud-sync.js':'17d786145637643503f7d4ea3f0f298a54be41c131bd4b9a79f2cc200df54664',
+ 'cloud-sync.js':'45326fea1047eb78088b2d9a34a76fc5a3236bd0a8bb487adc7d646de22aa4d8',
  'cloud-backup.js':'a8237588bb7c0e9e0df0196d146b0c78e7fd471a7d00f399775be9c80c7532a8',
- 'drive-mirror.js':'d9a38174eaec23ac6e3d621a2bff66c72d432469f0cd73f0641800016d288d49',
- 'learning-review.js':'972b65609fbfb6a358b848613735df7580d6386699bf7c429e2d998a32ca2a60',
+ 'drive-mirror.js':'f4247f1bd82300fb7ade2f21e515a860ac4e76addec95e74020bf9daa98f122e',
+ 'learning-review.js':'929ebd8f43d932be093d018c500ec0430dfb863f21a1f3c5ad24a39755d67216',
  'network.js':'9295381b7ad29d88db6c310a9b95565240ab49815711a99e2e3a62a33ca794e3',
  'tools/family-relay-tests/euna-only-v7.7.0.gs':'28722d9d45aaec8e3853f8af09efefbbe5d5062746306391089fa2164b4d967e'
 };
