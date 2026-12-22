@@ -24,8 +24,14 @@ We used the [Singapore MOE 2015 primary Chinese syllabus](https://www.moe.gov.sg
 
 ## Storage and maintenance
 
-Time on questions contributes to the existing daily Chinese clock. Assessment work is excluded from repetition counts, practice accuracy, coins, cash points and course selection. Progress is saved after every submission. Configured family sync can merge up to eight completed records. Only the answer codes and observations are kept with the form and dates. No raw strokes, speech recordings, PINs, paper samples or unfinished answers are included. The existing learning JSON and configured Drive mirror include summaries and the latest item evidence under `chinese.placement`.
+Time on questions contributes to the existing daily Chinese clock. Assessment work is excluded from repetition counts, practice accuracy, coins, and cash points. A completed core check with sufficient evidence now starts daily work at the assessed level. P1 developing starts with P1 Unit 1. The change is applied once to existing results. Manual choices are preserved across restarts and same-level retests. Listening and oral observations alone will not change placement. Progress is saved after every submission. Configured family sync can merge up to eight completed records. Only the answer codes and observations are kept with the form and dates. No raw strokes, speech recordings, PINs, paper samples or unfinished answers are included. The existing learning JSON and configured Drive mirror include summaries and the latest item evidence under `chinese.placement`.
 
 Keep completed form versions stable. If content changes, preserve the old replay rules and add a new data version. The off-screen handwriting adapter uses the pinned Hanzi Writer 3.7.3 stroke matcher. Test it when updating the writer. The shared classroom checks for the optional host module. Load the item bank, scoring code and UI before the classroom script. Cache all four module assets, including the shadow stylesheet, in the service worker.
 
 Run `node family/level-test.cjs` from the repository root for item checks, simulated profiles, thresholds, history and merge tests. Those checks verify software behaviour only.
+
+
+## Oral practice
+Open Chinese → Oral. Choose a topic and question set. The opening two turns allow optional Pinyin. Read the unseen passage and answer the remaining questions without help. The app scores the listening choices. A parent can rate each spoken response separately. These short home tasks use narrated situations, not official examination videos.
+
+On supported browsers, Record uses the microphone only after a tap and stops within 90 seconds. Recordings and transcripts are temporary. Download clips before leaving if you want a copy. Turn on **Transcribe Mandarin** only if comfortable with the browser speech service potentially sending voice to its provider. The switch starts off each time. Text may be inaccurate, especially with a child's voice, and is never used to grade pronunciation. No app upload of audio or transcripts. The local results and the review export contain only summary scores and participation information.

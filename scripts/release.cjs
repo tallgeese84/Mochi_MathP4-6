@@ -29,7 +29,10 @@ for (const file of ['index.html', 'app.js', 'sw.js', 'manifest.webmanifest']) {
   }
   if (file === 'sw.js') {
     const html = generated.find(f => path.basename(f.filename) === 'index.html').text;
+    const familyVersion = html.match(/family\/chinese\.js\?v=(\d+)/)[1];
     const core = ['./index.html', './manifest.webmanifest', './euna-avatar.webp',
+      // These lessons and styles load when the classroom opens.
+      ...['class.css','level.css','writer.js','pinyin.js','base.js','bridge.js','p3.js','p5.js','p6.js','read.js'].map(f => './family/' + f + '?v=' + familyVersion),
       './mochi-home-scene.js?v=' + release.version, './mochi-home-cat.js?v=' + release.version, './mochi-toon-cat-data.js?v=' + release.version, './mochi-greet.js?v=' + release.version, './vendor/three-r180/three.module.js', './vendor/three-r180/three.core.js',
       './vendor/three-r180/GLTFLoader.js', './vendor/three-r180/BufferGeometryUtils.js', './models/cat-cottage.glb?v=' + release.version, './models/cat-tree.glb?v=' + release.version,
       ...fs.readdirSync(runtime).filter(f => /^science-.*\.webp$/.test(f)).map(f => './' + f),

@@ -308,10 +308,12 @@ function init(){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')paint();});
  const reset=$('resetBtn').onclick;$('resetBtn').onclick=()=>{const before=S.learning;reset();if(before!==S.learning){if(Q)S.questRewards=Q.fresh();open();}};
  setInterval(paint,1000);open();
- if(new URLSearchParams(location.search).get('chinese')==='level'&&root.FamilyChinese?.openCheck&&!home.hidden){
+ const chineseView=new URLSearchParams(location.search).get('chinese');
+ if(['level','oral'].includes(chineseView)&&root.FamilyChinese?.openCheck&&!home.hidden){
    const url=new URL(location.href);url.searchParams.delete('chinese');
    try{history.replaceState(history.state,'',url);}catch{}
-   root.FamilyChinese.openCheck();
+   if(chineseView==='oral'&&root.FamilyChinese.openOral)root.FamilyChinese.openOral();
+   else root.FamilyChinese.openCheck();
  }
 }
 if(root.MochiReady)init();else document.addEventListener('mochi:ready',init,{once:true});

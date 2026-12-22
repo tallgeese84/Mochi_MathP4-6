@@ -49,7 +49,7 @@ function startPage(){
     <p>Let’s find where to start, Euna. The questions get easier or harder as you go.</p>${scale()}
     <p>Take about 15–25 minutes, or split it up. Work on your own without a dictionary. Choose “I’m not sure” when you don’t know.</p>
     ${warning}${buttonRow(action('lvStart','Start check →',true)+(p?action('lvPrior','Go back'):''))}
-    <small>Active time counts towards Chinese today. You can pause at any time. Your practice and rewards stay as they are.</small></section>
+    <small>Active time counts towards Chinese today. You can pause at any time. A new level sets your practice starting point. You keep your progress and rewards.</small></section>
     <section class="card"><h2>Four short sections</h2>${parts()}<small>Optional afterwards · Listening, speaking and a writing sample</small></section></div>
     <p class="lc-foot">Singapore standard Chinese · Unofficial home estimate</p>${method()}`));
   bind('lvPrior',home);
@@ -304,13 +304,13 @@ function report(r){
       const score=C.score(p);
       return '<button class="lc-history" data-lv-run="'+C.key(p)+'"><b>'+date(p.started)+' · '+p.form+(p.cycle>2?' (repeat)':'')+' · '+score.level+'</b><small>'+Object.entries(score.skills).map(([k,a])=>C.labels[k]+' '+a.level).join(' · ')+'</small></button>';
     }).join('')+'</details>':'';
-  const choices=(draft?action('lvBack','Resume check →',true):'')+
+  const choices=(window.HuawenOral?'<button type="button" data-do="oral">口试 · Oral check</button>':'')+(draft?action('lvBack','Resume check →',true):'')+
     (last&&!draft&&!r.audio?action('lvListen','Add listening',true):'')+
     (last&&!draft?action('lvAgain','Retest · Form '+nextForm()):'')+(!last?action('lvMostRecent','Latest report'):'');
   page('level',wrap(`<div class="lc-result"><div class="lc-kicker">Euna · ${date(r.started)} · Form ${r.form}${r.cycle>2?' · Repeated form':''}</div>
     <h1>${title}</h1><p>Chinese literacy estimate · Singapore standard Chinese</p>
     ${scale(s.band)}<p>${caution}</p>
-    <small>This home check samples four skills. Speaking, composition and listening are separate. Your daily course has not changed.</small></div>
+    <small>This home check samples four skills. Speaking, composition and listening are separate. ${last&&s.band!==null?'Daily practice follows your level. You can switch units in Characters.':''}</small></div>
     <div class="lc-top"><h2>Skill levels</h2><small>Correct / tried · ✓ target met · ↗ practise</small></div>
     ${skillCards(s)}${incomplete}
     <div class="lc-extras">${listening}${choices?buttonRow(choices):''}</div>
