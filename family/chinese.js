@@ -12,7 +12,7 @@ const cfg={
 if(!cfg)return;
 // Optional placement module supplied by the upper-primary host.
 const check=advanced&&window.MochiChineseLevel&&window.MochiLevelUI?window.MochiChineseLevel:null;
-let checkUI,oralUI,pausedCheck='';
+let checkUI,oralUI,toneUI,pausedCheck='';
 const name=kid[0].toUpperCase()+kid.slice(1), KEY='family.huawen.v1.'+kid, target=cfg.minutes*60000;
 const files=new URL('./',script.src),rev=script.src.split('?')[1]||'v=1', id=x=>document.getElementById(x);
 const day=()=>{if(advanced&&window.MochiPlanner?.localDay)return MochiPlanner.localDay();
@@ -30,7 +30,7 @@ const seconds=ms=>Math.ceil(ms/1000);
 const timer=ms=>Math.floor(seconds(ms)/60)+':'+String(seconds(ms)%60).padStart(2,'0');
 const recent=()=>Object.fromEntries(Object.entries(S.days).sort(([a],[b])=>b.localeCompare(a)).slice(0,35));
 const report=()=>({v:1,student:name,goalMinutes:cfg.minutes,writesPerCharacter:50,day:day(),updatedAt:S.at,
-  days:recent(),oralHistory:(S.oralHistory||[]).slice(-12),...(check?{placement:check.report(S.levelRuns,S.levelDraft)}:{}),characters:JSON.parse(JSON.stringify(S.chars)),skills:JSON.parse(JSON.stringify(S.skills)),currentUnit:S.unit,focus:S.focus,
+  days:recent(),tonePractice:JSON.parse(JSON.stringify(S.tonePractice?.days||{})),oralHistory:(S.oralHistory||[]).slice(-12),...(check?{placement:check.report(S.levelRuns,S.levelDraft)}:{}),characters:JSON.parse(JSON.stringify(S.chars)),skills:JSON.parse(JSON.stringify(S.skills)),currentUnit:S.unit,focus:S.focus,
   draftLengths:Object.fromEntries(Object.entries(S.drafts).map(([k,t])=>[k.replaceAll('.','-'),[...t].length])),
   history:S.history.slice(-100),completed:Object.values(S.chars).filter(x=>x.n>=50).length});
 function persist(change=false){
@@ -140,7 +140,7 @@ function accept(remote){
  persist(!dialog?.open&&applyPlacement());repaint();
 }
 function completed(){return today().ms>=target;}
-window.FamilyChinese={open:()=>open(),...(check?{openCheck:()=>open(true),openOral:()=>open('oral')}:{}),report,cloud,merge,accept,repaint,completed,get active(){return !!dialog?.open;},remaining:()=>Math.max(0,target-today().ms),target};
+window.FamilyChinese={open:()=>open(),...(check?{openCheck:()=>open(true),openOral:()=>open('oral'),openTones:()=>open('tones')}:{}),report,cloud,merge,accept,repaint,completed,get active(){return !!dialog?.open;},remaining:()=>Math.max(0,target-today().ms),target};
 let dialog,root,view='',books,units,lex,ink,stories,W,modelWriter,token=0,later=0,activeAt=0,last=0,wasDay='',pause=false,extra=false,oldFocus;
 const labels={early:'First words',base:'P1–2 review',bridge:'More practice',p3:'Primary 3',p5:'Primary 5',p6:'Primary 6'};
 function load(file){
@@ -163,12 +163,15 @@ function mount(){
  document.body.append(dialog);
 
  const host=document.createElement('div');host.style.height='100%';dialog.append(host);root=host.attachShadow({mode:'open'});
- root.innerHTML='<link rel="stylesheet" href="'+new URL('class.css?'+rev,files)+'"><div class="room '+kid+'"><header><button id="leave" aria-label="Back to '+cfg.home+'">‹ <span>Home</span></button><b lang="zh-Hans">华文 <span>· '+name+'</span></b><button id="clock" title="Pause practice"></button></header><p id="saving" hidden>Storage is full or unavailable. Keep this screen open and free space to save your work.</p><main></main><nav></nav><div id="oralPause" hidden class="card centre" style="grid-row:3"><h1>Oral check paused</h1><button id="resumeOral">Continue</button></div></div>';
+ root.innerHTML='<link rel="stylesheet" href="'+new URL('class.css?'+rev,files)+'"><div class="room '+kid+'"><header><button id="leave" aria-label="Back to '+cfg.home+'">‹ <span>Home</span></button><b lang="zh-Hans">华文 <span>· '+name+'</span></b><button id="clock" title="Pause practice"></button></header><p id="saving" hidden>Storage is full or unavailable. Keep this screen open and free space to save your work.</p><main></main><nav></nav><div id="oralPause" hidden class="card centre" style="grid-row:3"><h1>Speaking practice paused</h1><button id="resumeOral">Continue</button></div></div>';
  if(check){
    const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('level.css?'+rev,files);root.append(link);
    checkUI=window.MochiLevelUI({check,root,state:()=>S,ink:()=>ink,live:t=>t===token&&dialog.open&&!pause,
      page:(v,html)=>page(v,html,'level'),save:(sync=false)=>{tick();S.at=Date.now();if(sync)applyPlacement();persist(sync);if(sync)flush();repaint();},
      safe,close});
+   toneUI=window.ToneCoach?.({root,page,state:()=>S,day,asset:p=>new URL(p+'?'+rev,files).href,
+     loadVoices:()=>window.MandarinVoices?Promise.resolve():load('tone-voices'),
+     save:()=>{tick();S.at=Date.now();persist(true);flush();repaint();}});
    oralUI=window.HuawenOral?.({root,page,speak,safe,day,annotated,state:()=>S,
      save:()=>{tick();S.at=Date.now();persist(true);flush();repaint();}});
  }
@@ -176,7 +179,7 @@ function mount(){
  root.querySelector('#leave').onclick=close;
  root.querySelector('#clock').onclick=()=>{if(!loaded)return;
  if(view==='oral'){
-   if(!pause){tick();oralUI?.suspend();pause=true;}else{pause=false;activeAt=last=performance.now();}
+   if(!pause){tick();oralUI?.suspend();toneUI?.suspend();pause=true;}else{pause=false;activeAt=last=performance.now();}
    $('main').hidden=$('nav').hidden=pause;$('#oralPause').hidden=!pause;tick();return;
  }
  if(pause){returnFromPause();return;}tick();pausedCheck=(view==='test'||view==='level')?view:'';pause=true;pauseView();};
@@ -193,6 +196,7 @@ function mount(){
    if(k==='log')log();
    if(k==='level')checkUI?.home();
    if(k==='oral')oralUI?.open();
+   if(k==='tones')toneUI?.open(Number(b.dataset.deck)||0);
    if(k==='backToCheck')returnFromPause();
    if(k==='close')close();
  });
@@ -201,7 +205,7 @@ function tick(){
  if(!dialog?.open||!loaded)return;
  const now=performance.now(),d=day();
  if(wasDay!==d){wasDay=d;last=now;extra=false;repaint();}
- if(!pause&&!document.hidden&&['work','question','essay','test','oral'].includes(view)&&(now-activeAt<45000||(view==='oral'&&oralUI?.recording))&&last){
+ if(!pause&&!document.hidden&&['work','question','essay','test','oral'].includes(view)&&(now-activeAt<45000||(view==='oral'&&(oralUI?.recording||toneUI?.recording)))&&last){
    const elapsed=now-last;if(elapsed>0&&elapsed<4000){tally().ms+=Math.round(elapsed);pending=true;}
  }
  last=now;
@@ -222,11 +226,11 @@ async function open(level=false){
  dialog.showModal();pause=false;pausedCheck='';wasDay=day();last=activeAt=performance.now();extra=completed();
  root.querySelector('main').innerHTML='<section class="card">Opening Chinese…</section>';
  try{if(!loaded){loading??=start();await loading;}if(!dialog.open)return;
-   tick();if(level==='oral'&&oralUI)oralUI.open();else if(level&&checkUI)checkUI.home();else resume();
+   tick();if(level==='tones'&&toneUI)toneUI.open();else if(level==='oral'&&oralUI)oralUI.open();else if(level&&checkUI)checkUI.home();else resume();
  }catch(e){console.error(e);loading=null;root.querySelector('main').innerHTML='<section class="card">The Chinese lessons could not open. Reconnect and try again. Your saved work is still here.</section>';}
 }
 function cancel(){
- token++; clearTimeout(later);checkUI?.release();oralUI?.release();
+ token++; clearTimeout(later);checkUI?.release();oralUI?.release();toneUI?.release();
  if(view==='oral'){$('main').hidden=$('nav').hidden=false;$('#oralPause').hidden=true;}
  try{W?.cancelQuiz();W?.pauseAnimation();}catch{} W?.releaseListeners?.();modelWriter?.releaseListeners?.();W=modelWriter=null;
  if(window.speechSynthesis) speechSynthesis.cancel();
@@ -371,7 +375,7 @@ function tones(){
  return '<details class="tones"><summary>四声 · Hear the four tones</summary>'+
  '<div class="tone-grid">'+[['妈','mā','→','High'],['麻','má','↗','Rising'],['马','mǎ','↘↗','Dip'],['骂','mà','↘','Falling']].map(([c,p,a,l])=>
  '<button type="button" data-tone="'+c+'"><b>'+p+' '+a+'</b><span lang="zh-Hans">'+c+'</span><small>'+l+'</small></button>').join('')+
- '</div><p>Tap, listen and repeat.</p><small role="status" class="toneStatus"></small></details>';
+ '</div><p>Tap, listen and repeat.</p>'+(toneUI?'<button data-do="tones" data-deck="1" class="light">Try the four tones with the microphone</button>':'')+'<small role="status" class="toneStatus"></small></details>';
 }
 function heading(u,title,hints=true){
  return '<div class="heading"><div><small>'+unitName(u)+(hints?' · '+annotated(u.title):'')+'</small><h1>'+title+'</h1></div>'+btn('Choose set','shelf','light')+'</div>';
@@ -579,6 +583,8 @@ function log(){
  (check?btn(S.levelDraft?'Resume level check':S.levelRuns?.length?'See Chinese level report':'Take a P1–P6 level check','level','light'):'')+
  '<p>Today · '+Math.floor(d.ms/60000)+' of '+cfg.minutes+' minutes · '+d.writes+' written · '+d.independent+' from memory</p>'+
  '<p>'+all.filter(x=>x.n>=50).length+' of '+pool.size+' characters at 50. Earn one '+cfg.prize+' every five writes or when a character reaches 50, up to ten a day.</p>'+
+ (toneUI?'<div class="spread"><h2>声调 · Tone coach</h2>'+btn('Practise tones','tones','light')+'</div>'+
+   (S.tonePractice?.days?.[day()]?'<p>Today · '+S.tonePractice.days[day()].matches+' of '+S.tonePractice.days[day()].tries+' clear tries matched.</p>':''):'')+
  '<h2>Writing stages</h2><p>1–15 · Trace &nbsp; 16–35 · Faint guide &nbsp; 36–50 · Memory</p><p>Every complete character counts. A memory success needs a first try with no help.</p>'+
  '<div class="tiles">'+Object.keys(S.chars).filter(c=>ink[c]&&reps(c)).sort((a,b)=>S.chars[b].last-S.chars[a].last).map(c=>'<button data-again="'+c+'"><strong>'+c+'</strong><small>'+reps(c)+'/50</small><small>'+stat(c).recall+' recalled</small></button>').join('')+'</div>'+
  '<h2>Recent practice</h2>'+last.map(x=>'<p class="spread"><b>'+safe(skillName[x.skill])+' · '+safe(x.topic)+'</b><span>'+(x.independent?'From memory':!x.first?'With help':x.guide?'Traced':'First try')+'</span></p>').join('')+
@@ -595,7 +601,7 @@ function log(){
    S.at=Date.now();persist(true);flush();log();const el=$('#result');el.parentNode.open=true;el.textContent='Updated '+imported+' character counts.';
  });
 }
-document.addEventListener('click',event=>{if(event.target.closest?.('[data-hw-open]'))open();else if(check&&event.target.closest?.('#hwLevel'))open(true);});
+document.addEventListener('click',event=>{if(event.target.closest?.('[data-hw-open]'))open();else if(check&&event.target.closest?.('#hwLevel'))open(true);else if(check&&event.target.closest?.('#hwTones'))open('tones');});
 window.addEventListener('storage',event=>{if(event.key===KEY&&event.newValue){
  const incoming=read(KEY,null);if(!incoming)return;
  if(dialog?.open){tick();pausedCheck=checkUI&&(view==='test'||view==='level')?view:'';pause=true;cancel();S=incoming;pauseView();}else S=incoming;repaint();

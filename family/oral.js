@@ -100,13 +100,14 @@ window.HuawenOral=function({root,page,speak,safe:h,save,state,day,annotated}){
   alive=true;document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',visibility);
   const history=recent(),keys=Object.keys(forms),next=keys[(keys.indexOf(history.at(-1)?.form)+1)%keys.length];
   render('口试 · Mandarin check',
+    (window.ToneCoach?'<button class="tcLaunch" data-do="tones"><b>声调 · Tone coach</b><span>Listen, record one sound and see your pitch.</span><strong>›</strong></button>':'')+
     '<p>Start with two warm-up questions, read a short passage, answer three questions in Mandarin and try three listening tasks. Allow about 8 minutes.</p>'+
     '<p>Speak to an adult or, with their permission, record each response. Clips stay here unless you download them. Optional speech recognition may use your browser’s online service.</p>'+
     '<label>Warm-up <select id="topic"><option value="0">Food</option><option value="1" selected>After school</option><option value="2">Friends</option></select></label>'+
     '<label>Question set <select id="form">'+keys.map(k=>'<option value="'+k+'" '+(k===next?'selected':'')+'>'+k+(history.some(a=>a.form===k)?' · seen before':'')+'</option>').join('')+'</select></label>'+
     actions(btn('startOral','Start →',true)+'<button data-do="level">Back to Level</button>')+
     (history.length?'<details><summary>Previous checks</summary>'+history.reverse().map(summary).join('')+'</details>':'')+
-    '<small>Choose a fresh set for a first attempt. A repeated set is practice. Only an adult can rate speech. This check gives no school grade.</small>');
+    '<small>Choose a fresh set for a first attempt. A repeated set is practice. An adult rates these longer spoken answers. This check gives no school grade.</small>');
   bind('startOral',()=>{
    warm=chats[Number($('#topic').value)]||chats[0];form=$('#form').value;bank=forms[form];started=Date.now();step=-2;saved=false;
    ratings=Array(4).fill(null);spoken=Array(6).fill(false);listen=Array(3).fill(null);
@@ -247,7 +248,7 @@ window.HuawenOral=function({root,page,speak,safe:h,save,state,day,annotated}){
    decode?.release?.();decode=null;
    render('Mandarin check complete',summary(r)+'<p>Only your results are saved. A dash means the task was skipped or unrated.</p>'+
     (clips.some(Boolean)?'<p>Download any clips you’d like to keep before leaving.</p>'+clips.map((c,i)=>c?player(i):'').join(''):'')+
-    actions('<button class="primary" data-do="level">Back to Level</button>'));
+    actions('<button class="primary" data-do="level">Back to Level</button>'+(window.ToneCoach?'<button data-do="tones" data-deck="'+(r.topic===1?2:0)+'">Go to tone practice</button>':'')));
   });
  }
  return {open,release,suspend:()=>visibility({type:'pagehide'}),get recording(){return !!session;}};

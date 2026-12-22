@@ -149,3 +149,55 @@ select{min-width:0;max-width:100%}.selectors select:last-child{flex:1}
 #oralCheck #skipOral{margin-top:12px}
 #oralCheck details[open]{margin-block:8px}
 @media(max-width:530px){.euna nav button{font-size:11px;padding:3px 1px;overflow-wrap:anywhere}.euna nav button[data-do="shelf"]{flex:1.5}}
+/* Tone coach */
+.tcLaunch{display:grid;grid-template-columns:1fr auto;gap:3px 12px;width:100%;color:#12584f;background:#e6f5ee;padding:16px 20px;text-align:left;border-color:#bcdfd1}
+.tcLaunch b{font-size:20px}.tcLaunch span{grid-column:1;font-size:15px;font-weight:500}.tcLaunch strong{grid-column:2;grid-row:1/3;font-size:28px;align-self:center}
+#tcHost{max-width:728px;margin:auto;color:var(--ink)}
+#tcHost .tcBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#tcHost h1{font-size:clamp(23px,3.6vw,30px)}
+#tcHost .tcCard{margin-top:15px;padding:clamp(16px,3.4vw,30px)}
+#tcHost select{font-size:15px;max-width:100%}
+#tcHost progress{margin:0;width:38%;height:8px}
+#tcHost .tcBar small{font-size:15px;font-weight:600}
+.tcPair{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:18px}
+.tcPrompt{display:flex;align-items:center;gap:18px;justify-content:center;flex-wrap:wrap}
+.tcPrompt strong{font-size:35px;font-weight:730;line-height:1.25;color:var(--accent)}
+.tcPrompt p{font-size:17px;max-width:135px;line-height:1.3}
+.tcGlyph{font:500 clamp(68px,7vw,89px)/1.24 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+.tcPlot{padding:6px 10px 10px;border-radius:17px;background:#f3f8f6;border:1px solid #deede7;min-width:0}
+.tcPlot svg{display:block;width:100%;max-height:142px}
+.tcPlot polyline{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke:var(--accent)}
+.tcPlot .tcMe{stroke:#8652b8;stroke-dasharray:5 7;stroke-width:4}
+.tcKeys{display:flex;justify-content:center;gap:16px;font-size:13px;font-weight:680;color:#115d55}
+.tcKeys span{display:flex;align-items:center;gap:5px}
+.tcKeys span::before{content:'';display:inline-block;width:18px;border-top:3px solid}
+.tcKeys span+span{color:#713c9d}.tcKeys span+span::before{border-top-style:dashed}
+#tcResult{background:var(--wash);border-radius:15px;padding:13px 17px;min-height:92px}
+#tcResult h2{font-size:21px;line-height:1.35;color:var(--accent)}
+#tcResult p{margin-top:3px;font-size:16px;line-height:1.4;color:#25454b}
+#tcResult.tcWin{background:#e0f5e9}#tcResult.tcTry{background:#fff1d8}#tcResult.tcTry h2{color:#774508}
+.tcActions{display:flex;gap:10px;flex-wrap:wrap}
+.tcActions button{flex:1 auto;min-height:51px}
+.tcActions #tcRecord{flex-grow:2}
+#tcRecord::before{content:'';display:inline-block;border-radius:50%;width:11px;height:11px;background:currentColor;margin-right:8px}
+#tcRecord.tcStop{background:#a3373d;border-color:#a3373d;box-shadow:0 3px 0 #752127}
+#tcRecord.tcStop::before{border-radius:2px}
+#tcStatus{margin-top:12px;font-size:15px;text-align:center}
+#tcMeter{display:block;height:8px;background:var(--wash);border-radius:9px;overflow:hidden}
+#tcMeter i{display:block;background:var(--accent);height:100%;border-radius:9px;transition:width .045s}
+#tcTotals{margin-top:17px;color:#425862;font-size:15px;line-height:1.6}
+.tcCounts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.tcCounts span{flex:auto;border:1px solid var(--line);border-radius:11px;padding:6px 10px;background:white;white-space:nowrap;text-align:center}
+.tcInfo{margin:16px 0;border-top:1px solid var(--line);padding-top:12px}.tcInfo p,.tcInfo small{display:block;margin-top:9px;font-size:14px;line-height:1.55}
+.tcBack{font-size:15px}.tcInfo a{color:var(--accent)}
+@media(max-width:580px){
+ #tcHost .tcPair{grid-template-columns:31% 1fr;gap:8px;margin-top:10px}
+ .tcPrompt{gap:3px;text-align:center;flex-direction:column}
+ .tcPrompt strong{font-size:25px}.tcGlyph{font-size:58px}.tcPrompt p{font-size:14px}
+ #tcHost select{font-size:14px;min-height:40px;padding:5px 8px}
+ .tcKeys{gap:7px;font-size:12px;flex-wrap:wrap}.tcKeys span::before{width:12px}
+ #tcHost .tcActions{gap:8px}#tcHost .tcActions button{font-size:15px;min-height:48px;flex:1 0 40%;padding:9px}
+ #tcResult{min-height:0;padding:12px}#tcResult p{font-size:15px}#tcResult h2{font-size:19px}
+ .tcCounts span{flex:1 0 40%}
+}
+#tcMeter{position:relative}
+#tcMeter::after{content:'';position:absolute;bottom:0;left:0;height:2px;width:calc(100% * var(--remaining,1));background:#57467f}

@@ -35,3 +35,7 @@ Run `node family/level-test.cjs` from the repository root for item checks, simul
 Open Chinese → Oral. Choose a topic and question set. The opening two turns allow optional Pinyin. Read the unseen passage and answer the remaining questions without help. The app scores the listening choices. A parent can rate each spoken response separately. These short home tasks use narrated situations, not official examination videos.
 
 On supported browsers, Record uses the microphone only after a tap and stops within 90 seconds. Recordings and transcripts are temporary. Download clips before leaving if you want a copy. Turn on **Transcribe Mandarin** only if comfortable with the browser speech service potentially sending voice to its provider. The switch starts off each time. Text may be inaccurate, especially with a child's voice, and is never used to grade pronunciation. No app upload of audio or transcripts. The local results and the review export contain only summary scores and participation information.
+
+## Tone coach
+
+The [tone coach](TONES.md) gives immediate, on-device feedback on one isolated Mandarin syllable at a time. It is separate from the adult-rated speaking check and does not change placement.
