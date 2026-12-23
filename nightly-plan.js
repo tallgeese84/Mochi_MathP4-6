@@ -118,6 +118,11 @@ function init(){
  const start=()=>{stop();foregroundTimer=setInterval(()=>{if(!document.hidden)refresh();},300000);};
  root.addEventListener('pagehide',()=>{stop();cancelRetry();});root.addEventListener('pageshow',()=>{start();refresh();});start();
 }
-root.MochiNightlyPlan={next,prelude,pending:hasPending,challenge,motivate,bind,boundary,lessonDone,refresh,adopt,adoptAtBoundary,label,report,paint,active:()=>!!currentPlan()};
+// A read-only, adopted identity; no queued/future plan or Maths/Science progress changes.
+function activeReceipt(){
+ const p=currentPlan();
+ return p?receipt(p,record.receivedAt,record.adoptedAt,record.startedAt):null;
+}
+root.MochiNightlyPlan={activeReceipt,next,prelude,pending:hasPending,challenge,motivate,bind,boundary,lessonDone,refresh,adopt,adoptAtBoundary,label,report,paint,active:()=>!!currentPlan()};
 if(root.MochiReady)init();else document.addEventListener('mochi:ready',init,{once:true});
 })(window);

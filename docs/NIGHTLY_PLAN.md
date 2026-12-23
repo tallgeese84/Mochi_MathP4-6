@@ -4,6 +4,33 @@ Daily Quests can consume a private, date-specific plan independently of an app
 release. This is a lesson queue, not a grading engine or a nightly code generator.
 The one-time relay setup is in `tools/NIGHTLY_PLAN_SETUP.md`.
 
+## Chinese focus (v7.27.0)
+
+The plan still contains precisely the two existing lesson queues. The optional plan family
+`nightly-YYYY-MM-DD-zh-<priority>` selects **one** type of Chinese activity from the tablet's
+own bank: `recall` (only when due), `write` (handwriting), `words`, `tone` (Pinyin choice),
+`sentence` (ordering/cloze) or `read`. No question, learner text, score or extra step is
+transmitted. The publication CLI accepts `chinesePriority` alongside `subjects`, never
+inside it. This is opt-in for a verified export with app version ≥7.27.0 and
+`chinese.adaptive.version === 1`. Otherwise use the original identifier. Same-day revisions
+always keep the original identifier and priority. A different priority waits until a new date.
+No change or redeployment of the read-only Google relay is required.
+
+Only an adopted, current, local plan can prioritise a new activity. A saved exercise,
+due character check and the existing 25-minute limit come first. No new work or credit
+is implied if a focus is unavailable. Compare the exact plan ID, revision and session date
+in `chinese.history[].nightlyPlan` with the plan. The matching first response, not a
+receipt, is evidence of use. A correction can update `correctedAt` without replacing that
+answer. The summaries in `chinese.adaptive` are not extra attempts. A Chinese response
+never starts or completes a Maths or Science step.
+
+Handwriting is checked after a blank-pad success, on a different local day at least
+24 hours later. Fifty writes is a lifetime milestone, not a promotion rule. Reading and
+word choice adapt separately. P4 has vocabulary but no separate passage bank; the app
+labels the actual P3/P5 passage level. Later independent choice plus different examples
+can change practice difficulty; it is not an exam score or proof of independent composition.
+Manual level selection, placement checks and adult review remain available.
+
 ## What changes
 
 The existing midnight assessment writes JSON to one owner-controlled private Google

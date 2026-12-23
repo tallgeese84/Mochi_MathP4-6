@@ -1,5 +1,5 @@
 /* Shared Chinese classroom. The host chooses a fixed course and owns its rewards.
-   Repetition totals are lifetime totals. Dates are only used for daily minutes. */
+   Lifetime handwriting totals and retained learning are separate. */
 (() => {
 'use strict';
 const script=document.currentScript, kid=script.dataset.student;
@@ -12,6 +12,9 @@ const cfg={
 if(!cfg)return;
 // Optional placement module supplied by the upper-primary host.
 const check=advanced&&window.MochiChineseLevel&&window.MochiLevelUI?window.MochiChineseLevel:null;
+const A=advanced&&window.MochiChineseAdaptive;
+const activePlan=()=>A?A.directive(window.MochiNightlyPlan?.activeReceipt?.()):null;
+let prompt=null;
 let checkUI,oralUI,toneUI,pausedCheck='';
 const name=kid[0].toUpperCase()+kid.slice(1), KEY='family.huawen.v1.'+kid, target=cfg.minutes*60000;
 const files=new URL('./',script.src),rev=script.src.split('?')[1]||'v=1', id=x=>document.getElementById(x);
@@ -32,7 +35,7 @@ const recent=()=>Object.fromEntries(Object.entries(S.days).sort(([a],[b])=>b.loc
 const report=()=>({v:1,student:name,goalMinutes:cfg.minutes,writesPerCharacter:50,day:day(),updatedAt:S.at,
   days:recent(),tonePractice:JSON.parse(JSON.stringify(S.tonePractice?.days||{})),oralHistory:(S.oralHistory||[]).slice(-12),...(check?{placement:check.report(S.levelRuns,S.levelDraft)}:{}),characters:JSON.parse(JSON.stringify(S.chars)),skills:JSON.parse(JSON.stringify(S.skills)),currentUnit:S.unit,focus:S.focus,
   draftLengths:Object.fromEntries(Object.entries(S.drafts).map(([k,t])=>[k.replaceAll('.','-'),[...t].length])),
-  history:S.history.slice(-100),completed:Object.values(S.chars).filter(x=>x.n>=50).length});
+  ...(A?{adaptive:A.summary(S,activePlan())}:{}),history:S.history.slice(-100),completed:Object.values(S.chars).filter(x=>x.n>=50).length});
 function persist(change=false){
  try{localStorage.setItem(KEY,JSON.stringify(S));storageFail=false;}catch{storageFail=true;}
  pending||=change;
@@ -76,6 +79,7 @@ function applyPlacement(){
  // always starts at the first unit. Completed characters remain credited.
  if(!S.placementKey||gradeOf(S.unit)!==p.grade){
    S.unit=p.unit;S.focus='';S.step=S.batch=S.cursor=S.round=0;
+   if(A){delete S.route;delete S.lanes;}
  }
  S.placementKey=p.key;
  S.at=Math.max(Date.now(),(Number(S.at)||0)+1);
@@ -101,6 +105,15 @@ function merge(a,b){
      }
      if(field==='chars'){
        const last=(a.chars?.[key]?.last||0)>=(b.chars?.[key]?.last||0)?a.chars?.[key]:b.chars?.[key];
+       if(A&&last?.last){
+         for(const field of ['clean','anchor','retainedAt','lapses']){
+           const value=Number(last[field]);
+           if(Number.isSafeInteger(value)&&value>=0)item[field]=value;
+         }
+         if(/^\d{4}-\d\d-\d\d$/.test(last.anchorDay))item.anchorDay=last.anchorDay;
+         // A newer legacy write cannot reconfirm a local delayed success.
+         if(!Number.isFinite(last.anchor)){item.anchor=item.retainedAt=0;item.anchorDay='';}
+       }
        if(last?.due){item.due=Number(last.due)||0;item.level=Math.min(5,Math.max(0,Number(last.level)||0));}
      }
      result[key]=item;
@@ -127,7 +140,7 @@ function accept(remote){
  const m=merge(cloud(),remote);
  if((m.at>S.at||(m.placementKey&&m.placementKey!==S.placementKey))&&!dialog?.open&&/^(?:[JH]|[1-6]\.)[0-9]{1,2}$/.test(m.unit)){
    if(!loaded||units.some(u=>u.id===m.unit)){
-     if(m.unit!==S.unit||m.focus!==S.focus){S.batch=S.step=S.cursor=S.round=0;}
+     if(m.unit!==S.unit||m.focus!==S.focus){S.batch=S.step=S.cursor=S.round=0;if(A){delete S.route;if(m.unit!==S.unit)delete S.lanes;}}
      S.unit=m.unit;S.focus=/^[㐀-鿿]$/.test(m.focus)?m.focus:'';
      if(m.placementKey)S.placementKey=m.placementKey;
    }
@@ -240,8 +253,13 @@ const on=(sel,fn)=>{const el=$(sel);if(el)el.onclick=fn;};
 const ct=(s,v)=>{const el=$(s);if(el)el.textContent=v;};
 const btn=(txt,act,cls='')=>'<button type="button" class="'+cls+'" data-do="'+act+'">'+txt+'</button>';
 function page(v,html,tab='today'){
- cancel();view=v;if(v==='oral')tab='oral';const main=$('main');main.innerHTML=html;main.scrollTop=0;
+ cancel();view=v;if(v==='oral')tab='oral';
+ if(!['work','question','essay'].includes(v)||tab!=='today')prompt=null;const main=$('main');main.innerHTML=html;main.scrollTop=0;
  if(v==='oral')main.classList.remove('no-pinyin');else pyMode();
+ if(prompt?.nightlyPlan){
+   const info=main.querySelector('.heading small');
+   if(info)info.prepend('Today’s focus · ');
+ }
  $('nav').innerHTML=pause?'':[['today','今日','Today'],['shelf','写字','Characters'],...(junior?[]:[['read','阅读','Stories']]),...(oralUI?[['oral','口试','Oral']]:[]),...(check?[['level','测评','Level']]:[]),['log','进步','Progress']].map(([k,z,e])=>btn('<b lang="zh-Hans">'+z+'</b>'+e,k,k===tab?'on':'')).join('');
  if(v==='test')$('nav').innerHTML='<button data-do="level" style="max-width:none;font-size:16px">Save &amp; take a break</button>';
  $('#saving').hidden=!storageFail;
@@ -283,9 +301,89 @@ function assign(){
  const sorted=pool.sort((a,b)=>(S.chars[a]?.last||0)-(S.chars[b]?.last||0));
  return sorted[0];
 }
+// Freeze the selected activity across pauses, reloads and incoming plan revisions.
+// Only a new activity at a safe boundary may take a nightly priority.
+function dueList(){
+ const eligible=new Set(units.filter(u=>gradeOf(u.id)<=gradeOf(row().id)).flatMap(u=>[...u.w]).filter(c=>ink[c]));
+ return A.due(S.chars,eligible,Date.now());
+}
+function adaptiveResume(){
+ const now=Date.now(),plan=activePlan(),today=day();
+ if(!S.route||S.route.unit!==S.unit){
+   const continued=!!(S.step||S.batch);
+   const u=continued?row():A.nextUnit(units,S.unit,S.chars);
+   if(u.id!==S.unit){S.unit=u.id;S.focus='';S.round=S.cursor=0;}
+   // Resume a pre-upgrade round at its existing step, including saved writing.
+   const chosen=continued&&ink[S.focus]?S.focus:A.focus(u,S.chars,now);
+   S.focus=chosen||u.w[0];
+   const order=continued?[...plans]:A.sequence(S.history,A.same(plan,S.lastChineseLink)?null:plan,!!dueList().length,!!chosen,S.round%3===0);
+   S.route={order,unit:S.unit,day:today};
+ }
+ const r=S.route;
+ if(r.item?.done)return advance();
+ if(!r.item){
+   if(!r.manual&&!S.batch){
+     const todo=r.order.slice(S.step);
+     // Check earlier material before any new example, even across a day boundary.
+     if(r.day!==today&&dueList().length&&!todo.includes('dictate'))todo.unshift('dictate');
+     r.day=today;
+     if(plan&&!A.same(S.lastChineseLink,plan)){
+       const index=todo.findIndex(s=>A.priority(s)===plan.focus);
+       if(index>0)todo.splice(todo[0]==='dictate'?1:0,0,todo.splice(index,1)[0]);
+     }
+     r.order.splice(S.step,r.order.length,...todo);
+   }
+   let skill=r.order[S.step],u=row(),c=S.focus;
+   if(!skill)return nextRound();
+   if(skill==='dictate'){
+     c=dueList()[0];if(!c)return advance();
+     if(!u.w.includes(c))u=units.find(t=>gradeOf(t.id)<=gradeOf(row().id)&&t.w.includes(c));
+   }else if(skill==='write'&&!r.manual&&!S.batch){
+     c=A.focus(u,S.chars,now);if(!c)return advance();
+     S.focus=c;
+   }else if(skill==='word'){
+     const level=A.band(S,'words');
+     const choices=units.filter(t=>gradeOf(t.id)===level);
+     const start=Math.max(0,choices.indexOf(u)),pool=[...choices.slice(start),...choices.slice(0,start)];
+     if(level<=2)skill='recognise';
+     c=A.select([...new Set(pool.flatMap(t=>[...t.r]))],S.history,skill,now,S.lanes?.words);
+     u=pool.find(t=>t.r.includes(c));
+   }else if(['cloze','read','essay'].includes(skill)){
+     const pool=units.filter(t=>stories[t.id]&&gradeOf(t.id)===A.band(S,'read'));
+     const keys=pool.map(t=>t.id);
+     const draft=keys.find(k=>S.drafts[k]&&!S.answered['draft'+k]);
+     const id=skill==='essay'?(draft||r.story||keys[S.round%keys.length]):A.select(keys,S.history,skill,now,S.lanes?.read);
+     u=units.find(t=>t.id===id);
+     if(!u)return advance();
+     if(skill==='read')r.story=u.id;
+     if(skill==='cloze'&&/^[12H]/.test(u.id))skill='order';
+     c=u.id;
+   }else if(skill==='tone'){
+     c=A.select([...u.w],S.history,skill,now);
+   }
+   const nightlyPlan=!r.manual&&plan?.focus===A.priority(skill)&&!A.same(S.lastChineseLink,plan)?plan:null;
+   const lane=S.lanes?.[A.priority(skill)==='words'?'words':'read'];
+   const probe=lane?.sample?.some(t=>t.item===skill+':'+c&&t.independent&&now-t.at>=86400000);
+   r.item={skill,unit:u.id,topic:c,grade:gradeOf(u.id),nightlyPlan,show:!probe&&A.showPinyin(S,skill)};
+   persist();
+ }
+ prompt=r.item;
+ const {topic:c,skill,unit}=prompt,u=units.find(t=>t.id===unit);
+ if(!u||!plans.includes(skill)&&!['order','recognise'].includes(skill))return advance();
+ if(skill==='essay')return essay(u,true);
+ if(['read','order','cloze'].includes(skill))return story(u,skill,true);
+ if(skill==='write'||skill==='dictate')return write(u,c,skill==='dictate');
+ question(u,c,skill);
+}
+function manualUnit(){
+ if(!A)return;
+ delete S.lanes;
+ S.route={order:['write','word','tone','cloze','read','essay'],unit:S.unit,day:day(),manual:true};
+}
 function resume(){
  pause=false;last=activeAt=performance.now();
  if(!extra&&completed()){finish();return;}
+ if(A)return adaptiveResume();
  if(!S.focus||!ink[S.focus]||(S.step===0&&reps(S.focus)>=50&&S.batch===0)){S.focus=assign();persist();}
  const u=row(),c=S.focus,mode=gradeOf(u.id)<=2&&S.step===2?'recognise':plans[S.step]||'write';
  if(['read','order','cloze','essay'].includes(mode)){
@@ -303,11 +401,18 @@ function resume(){
  else question(u,c,mode);
 }
 function nextRound(){
- S.step=0;S.batch=0;S.round++;S.focus='';S.focus=assign();persist(true);flush();
+ S.step=0;S.batch=0;S.round++;S.focus='';
+ if(A){delete S.route;prompt=null;}else S.focus=assign();
+ persist(true);flush();
  if(!extra&&completed()){finish();return;}
  resume();
 }
 function advance(){
+ if(A&&S.route){
+   delete S.route.item;prompt=null;S.batch=0;
+   if(++S.step>=S.route.order.length)return nextRound();
+   persist(true);flush();return resume();
+ }
  if(S.step===0&&S.batch<cfg.batch&&reps(S.focus)<50){persist();resume();return;}
  S.step++;if(S.step>=plans.length){nextRound();return;}persist(true);resume();
 }
@@ -315,10 +420,41 @@ function finish(){
  const d=today();page('done','<section class="card centre"><div class="seal">好</div><h1>Well done, '+name+'!</h1><p>'+d.writes+' characters written today · '+d.independent+' from memory</p>'+btn('Back to '+cfg.home,'close','primary')+' <button id="more">Practise more</button></section>');persist(true);flush();
  on('#more',()=>{extra=true;resume();});
 }
+function cue(field){
+ if(!A||!prompt)return;
+ prompt[field]=true;persist();
+}
+function correction(){
+ if(!A||!prompt?.firstAt)return;
+ const entry=S.history.findLast(x=>x.at===prompt.firstAt&&x.skill===prompt.skill&&x.topic===prompt.topic);
+ if(entry&&!entry.first&&!entry.correctedAt){
+   entry.correctedAt=Date.now();S.at=entry.correctedAt;persist(true);
+ }
+ prompt.done=true;persist(true);
+}
 function record(mode,topic,first,more={}){
  const d=tally(),x=S.skills[mode]??={tries:0,first:0};
  x.tries++;d.attempts++;if(first){x.first++;d.first++;}
- S.at=Date.now();S.history.push({at:S.at,day:day(),unit:S.unit,skill:mode,topic,first,...more});S.history=S.history.slice(-120);
+ S.at=Date.now();
+ const row={at:S.at,day:day(),unit:S.unit,skill:mode,topic,first,...more};
+ if(A){
+   const daily=!!prompt&&prompt.skill===mode&&prompt.topic===topic;
+   const key=daily?prompt.unit:topic;
+   const previous=S.history.findLast(x=>A.priority(x.skill)===A.priority(mode)&&x.topic===topic);
+   const supported=!!(more.guide||more.pinyin||more.helped||prompt?.revealed||prompt?.audio);
+   Object.assign(row,{daily,unit:key,grade:gradeOf(key),repeat:!!previous,
+     supported,independent:more.independent??(first&&!supported),audio:!!prompt?.audio,revealed:!!prompt?.revealed});
+   if(daily){
+     const p=prompt.nightlyPlan;
+     if(A.same(p,activePlan())&&p.focus===A.priority(mode)&&p.sessionDate===row.day){
+       row.nightlyPlan={planId:p.planId,revision:p.revision,sessionDate:p.sessionDate};
+       S.lastChineseLink={...row.nightlyPlan,focus:p.focus,at:S.at};
+     }
+     prompt.firstAt=S.at;
+     A.observe(S,row);
+   }
+ }
+ S.history.push(row);S.history=S.history.slice(-120);
  if(!first&&topic.length===1&&!S.queue.includes(topic))S.queue.push(topic);
  if(first)S.queue=S.queue.filter(c=>c!==topic);S.queue=S.queue.slice(-48);
  persist(true);
@@ -351,18 +487,23 @@ function annotated(text){
  }
  return '<span class="han" lang="zh-Hans">'+chars.map((c,i)=>syllables[i]&&c!=='□'?'<ruby>'+safe(c)+'<rt lang="zh-Latn">'+safe(syllables[i])+'</rt></ruby>':safe(c)).join('')+'</span>';
 }
-const showPy=()=>S.showPinyin!==false;
+const showPy=()=>A&&prompt?prompt.show:S.showPinyin!==false;
 function pyMode(){
  const main=$('main'),show=showPy();
  main.classList.toggle('no-pinyin',!show);
  const old=main.querySelector('#pyToggle');
  if(old)old.remove();
- if(!main.querySelector('ruby'))return;
+ if(!main.querySelector('ruby')&&!(A&&main.querySelector('.py')))return;
+ if(A&&prompt&&show&&!prompt.firstAt)cue('pinyin');
  const toggle=document.createElement('button');
  toggle.type='button';toggle.id='pyToggle';toggle.setAttribute('aria-pressed',String(show));
  toggle.textContent=show?'Hide Pinyin':'Show Pinyin';
  toggle.onclick=()=>{
-   S.showPinyin=!showPy();persist();
+   if(A&&prompt){
+     prompt.show=!showPy();
+     if(prompt.show&&!prompt.firstAt){cue('pinyin');cue('revealed');}
+   }else S.showPinyin=!showPy();
+   persist();
    main.classList.toggle('no-pinyin',!showPy());
    toggle.setAttribute('aria-pressed',String(showPy()));
    toggle.textContent=showPy()?'Hide Pinyin':'Show Pinyin';
@@ -382,7 +523,9 @@ function heading(u,title,hints=true){
 }
 function dots(n,max){return '<div class="dots" aria-label="'+n+' of '+max+'">'+Array.from({length:max},(_,i)=>'<i class="'+(i<n?'fill':i===n?'next':'')+'"></i>').join('')+'</div>';}
 function write(u,c,dictation=false){
- const a=info(u,c),d=stat(c),n=d.n,hidden=dictation||n>=35,soft=n>=15,outline=!hidden;
+ const a=info(u,c),d=stat(c),n=d.n,guide=A&&A.stage(d,dictation);
+ const hidden=A?guide==='memory':dictation||n>=35,soft=A?guide!=='trace':n>=15,outline=!hidden;
+ if(A&&hidden&&prompt&&prompt.show){prompt.show=false;persist();}
  const stage=dictation?'听写 · Dictation':hidden?'默写 · From memory':soft?'轻描 · Light trace':'描红 · Trace';
  const phrase=a[1],clue=phrase.replaceAll(c,'□'),say=()=>speak((['为','弹','觉','倒','脏','仔','尽','漂','假','差','似','晃','量','得','数','系','着','的','了','重','谁','便','称','长'].includes(c)?'':c+'。')+phrase);
  const model=hidden?'<div class="mystery">'+safe(clue)+'</div>':'<div id="model" aria-label="Stroke demonstration"></div>';
@@ -390,9 +533,9 @@ function write(u,c,dictation=false){
  const stamp=page('work',heading(u,title,!hidden)+'<div class="workspace"><section class="card source"><div class="example">'+model+'<div><div class="py">'+safe(a[0])+'</div><h2 lang="zh-Hans">'+(hidden?safe(clue):annotated(phrase))+'</h2><p>'+safe(a[2])+'</p></div></div>'+
    '<div class="actions">'+sound+'<button id="demo">'+(hidden?'Show me':'Watch')+'</button></div>'+note+
    (!hidden&&a[4]?'<p class="sample">'+annotated(a[4])+'</p>':'')+
-   (!hidden?tones():'')+'<div class="lifetime"><div class="spread"><b>'+stage+'</b><strong id="count">'+n+' / 50</strong></div><progress max="50" value="'+n+'"></progress><small>'+(!soft?'Trace to 15':!hidden?'Lighter guide to 35':'Write from memory to 50')+' · '+ink[c].strokes.length+' stroke'+(ink[c].strokes.length===1?'':'s')+'</small></div></section>'+
+   (!hidden?tones():'')+'<div class="lifetime"><div class="spread"><b>'+stage+'</b><strong id="count">'+n+' / 50</strong></div><progress max="50" value="'+n+'"></progress><small>'+(A?(hidden?'Try without a guide':soft?'Lighter guide':'Follow the model'):!soft?'Trace to 15':!hidden?'Lighter guide to 35':'Write from memory to 50')+' · '+ink[c].strokes.length+' stroke'+(ink[c].strokes.length===1?'':'s')+'</small></div></section>'+
    '<section class="card padcard"><div class="spread"><b>'+(dictation?'No guide':junior?'Your turn':'This round')+'</b>'+(dictation?'':dots(S.batch,cfg.batch))+'<button id="redo" aria-label="Start this character again">↺ Retry</button></div><div id="pad" lang="zh-Hans"></div><div id="hint" role="status">'+(hidden?'Write without a guide.':'Start on the highlighted stroke.')+'</div></section></div>');
- let helped=false,misses=0,finished=false,playing=false;
+ let helped=!!prompt?.revealed,misses=prompt?.misses||0,finished=false,playing=false;
  const loadedData=(ch,done)=>done(ink[ch]);
  const modelEl=$('#model');let demo;
  function sample(){
@@ -412,27 +555,37 @@ function write(u,c,dictation=false){
      charDataLoader:loadedData});
    const total=ink[c].strokes.length;
    w.quiz({showHintAfterMisses:hidden?3:2,highlightOnComplete:false,leniency:junior?1.25:advanced?.88:1,
-      onMistake(x){if(stamp!==token||W!==w)return;misses++;helped=true;ct('#hint','Try stroke '+(x.strokeNum+1)+' again.');},
+      onMistake(x){if(stamp!==token||W!==w)return;misses++;helped=true;if(prompt){prompt.misses=misses;cue('revealed');}ct('#hint','Try stroke '+(x.strokeNum+1)+' again.');},
       onCorrectStroke(x){if(stamp!==token||W!==w)return;ct('#hint','✓ Stroke '+(x.strokeNum+1)+' / '+total);
         if(junior&&!hidden&&x.strokeNum+1<total)w.highlightStroke(x.strokeNum+1);},
       onComplete(){
         if(stamp!==token||W!==w||playing||finished||pause||!dialog.open)return;
-        finished=true;tick();const independent=hidden&&!helped&&!misses;
+        finished=true;tick();
+        const assist=!!(helped||misses||prompt?.revealed||prompt?.pinyin);
+        const evidence=A?A.writing(d,{at:Date.now(),day:day(),hidden,helped:!!(helped||misses||prompt?.revealed||(hidden&&prompt?.pinyin)),dictation}):null;
+        const independent=hidden&&!assist;
         const t=tally();t.writes++;if(independent)t.independent++;
-        d.n=Math.min(50,d.n+1);d.last=Date.now();d.miss+=misses;if(independent)d.recall++;
+        d.n=Math.min(50,d.n+1);if(!A)d.last=Date.now();d.miss+=misses;if(independent)d.recall++;
         if(!dictation)S.batch++;
-        if(dictation||d.n===50){
+        if(!A&&(dictation||d.n===50)){
           const days=[1,3,7,14,28];
           d.level=independent?Math.min(days.length,(d.level||0)+1):0;
           d.due=d.last+(independent?days[d.level-1]*86400000:10*60000);
-        }else if(misses>0||!d.due)d.due=d.last+(misses?10*60000:86400000);
+        }else if(!A&&(misses>0||!d.due))d.due=d.last+(misses?10*60000:86400000);
         const bonus=t.writes%5===0||n===49?reward():'';
-        record(dictation?'dictate':'write',c,!helped&&!misses,{unit:u.id,independent,guide:!hidden,misses});
+        record(dictation?'dictate':'write',c,!helped&&!misses,{unit:u.id,independent,guide:!hidden,misses,
+          ...(A?{...evidence,stage:guide,pinyin:!!prompt?.pinyin,helped:assist}:{})});
         ct('#count',d.n+' / 50');$('progress').value=d.n;
         ct('#hint',(n===49?'★ 50 complete!':junior?'Great! '+c:'✓ '+c+'  '+a[0])+bonus);$('#hint').className='good';
         $('#redo').disabled=true;$('#demo').disabled=true;
         if(!dictation){$('.dots')?.querySelector('.next')?.classList.add('fill');}
-        if(n===49||dictation||S.batch>=cfg.batch){
+        if(A){
+          // No repeated copying while waiting for a delayed check. A failed recall
+          // may receive support in the normal writing slot, never extra minutes.
+          delete S.route.item;prompt=null;
+          if(independent||dictation||S.batch>=cfg.batch||n===49){S.step++;S.batch=0;}
+          persist(true);flush();
+        }else if(n===49||dictation||S.batch>=cfg.batch){
           // Commit the next prompt now, even if the child exits during feedback.
           S.step++;persist(true);flush();
           if(n===49&&!dictation){$('#hint').innerHTML='★ 50 complete! '+safe(c+bonus)+' <button id="go" class="primary">Next →</button>';on('#go',resume);return;}
@@ -443,9 +596,9 @@ function write(u,c,dictation=false){
    if(!hidden){w.highlightStroke(0);ct('#hint','Begin with stroke 1 of '+total+'.');}
  }
  on('#listen',say);
- on('#redo',()=>{if(finished)return;helped=true;again();});
+ on('#redo',()=>{if(finished)return;helped=true;cue('revealed');again();});
  on('#demo',()=>{
-   if(finished)return;helped=true;speak(phrase);
+   if(finished)return;helped=true;cue('revealed');speak(phrase);
    if(demo){demo.animateCharacter();return;}
    if(!W||playing)return;playing=true;W.cancelQuiz();ct('#hint','Watch once. Then try it yourself.');
    const current=W;W.animateCharacter({onComplete:()=>{if(stamp===token&&current===W&&playing)later=setTimeout(()=>{if(stamp===token){ct('#hint','Your turn.');again();}},550);}});
@@ -456,7 +609,7 @@ function write(u,c,dictation=false){
 function pickQuiz(u,c,mode){
  const pending=S.queue.find(v=>v!==c&&u.r.includes(v)&&lex[v]&&v.length===1);
  const pool=[...u.r],i=S.cursor%pool.length;
- const chosen=mode==='tone'?c:pending||pool[i];
+ const chosen=A||mode==='tone'?c:pending||pool[i];
  const values=x=>info(u,x),a=values(chosen);
  const askTone=mode==='tone',word=mode==='word';
  const key=x=>askTone?values(x)[0]:word?values(x)[1]:x;
@@ -470,22 +623,24 @@ function pickQuiz(u,c,mode){
  }
  const q=askTone?'Which pinyin fits?':word?'Which word matches?':junior?'Find the character':'Choose the missing character';
  const prompt=askTone?chosen:word?a[2]:a[1].replaceAll(chosen,'□');
- const clue=askTone?a[1]+' · '+a[2]:word?'听一听 · Listen if you need a clue':a[0]+' · '+(junior?a[3]||a[2]:a[2]);
+ const clue=askTone?a[1]+' · '+a[2]:word?'听一听 · Listen if you need a clue':A?a[2]:a[0]+' · '+(junior?a[3]||a[2]:a[2]);
  return {chosen,q,prompt,clue,answer:expected,choices:rand([expected,...[...new Set(other)].filter(x=>x!==expected).slice(0,junior?1:advanced?3:2)]),explain:chosen+'  '+a[0]+' · '+a[1]+' · '+a[2],audio:a[1]};
 }
 function question(u,c,mode){
  const q=pickQuiz(u,c,mode);
- const html=heading(u,q.q,false)+'<section class="card centre"><h2 class="big">'+safe(q.prompt)+'</h2><p class="meaning">'+safe(q.clue)+'</p>'+sound+note;
+ const help=A&&mode==='recognise'?'<span class="py">'+safe(info(u,c)[0])+' · </span>':'';
+ const html=heading(u,q.q,false)+'<section class="card centre"><h2 class="big">'+safe(q.prompt)+'</h2><p class="meaning">'+help+safe(q.clue)+'</p>'+sound+note;
  choice(html,q,mode,q.chosen,()=>{if(mode!=='tone')S.cursor++;advance();},'today');
- on('#listen',()=>speak(q.audio));if(junior)speak(q.chosen+'。'+q.audio);
+ on('#listen',()=>{cue('audio');speak(q.audio);});if(junior)speak(q.chosen+'。'+q.audio);
 }
 function choice(html,q,mode,subject,next,tab){
  const a=q.choices;
  page('question',html+'<div class="choices '+(mode==='read'?'long':'')+'">'+a.map((x,i)=>'<button data-option="'+i+'">'+(['read','cloze','word'].includes(mode)?annotated(x):safe(x))+'</button>').join('')+'</div><div id="reply" role="status"></div></section>',tab);
- let tried=false,locked=false;
+ let tried=!!prompt?.firstAt,locked=false;
  root.querySelectorAll('[data-option]').forEach((b,i)=>b.onclick=()=>{
    if(locked)return;const ok=a[i]===q.answer;
-   if(!tried)record(mode,subject,ok,{selected:a[i],answer:q.answer,pinyin:showPy()&&['read','cloze','word'].includes(mode)});
+   if(!tried)record(mode,subject,ok,{selected:a[i],answer:q.answer,pinyin:!!prompt?.pinyin||showPy()&&['read','cloze','word'].includes(mode)});
+   if(ok)correction();
    if(!ok){tried=true;b.disabled=true;b.classList.add('miss');ct('#reply',junior?'Listen and try again.':'Try again. Look for a clue in the words.');if(q.audio)speak(q.audio);return;}
    locked=true;b.classList.add('right');
    $('#reply').innerHTML='<p>'+(tried?'Now you have it. ':'✓ ')+annotated(q.explain)+'</p><button class="primary" id="go">Next →</button>';
@@ -514,7 +669,7 @@ function story(u,mode,daily){
  if(mode==='order'){
   const tokens=extraTask.split('/'),order=rand(tokens);if(order.join('')===tokens.join(''))order.push(order.shift());
   page('question',top+'<section class="card"><p>Tap the words in order. Tap a word again to put it back.</p><div id="sentence"></div><div class="choices" id="pieces"></div><div id="reply" role="status"></div><button id="check" class="primary">Check</button></section>',tab);
-  let built=[],missed=false;
+  let built=[],missed=!!prompt?.firstAt;
   function paint(){
     $('#sentence').innerHTML=built.map((x,i)=>'<button data-back="'+i+'">'+annotated(order[x])+'</button>').join('');
     $('#pieces').innerHTML=order.map((x,i)=>built.includes(i)?'':'<button data-pick="'+i+'">'+annotated(x)+'</button>').join('');
@@ -524,7 +679,7 @@ function story(u,mode,daily){
   }
   paint();pyMode();on('#check',()=>{
     const text=built.map(i=>order[i]).join(''),answer=tokens.join(''),ok=text===answer;
-    if(!missed)record('order',u.id,ok);
+    if(!missed)record('order',u.id,ok,A?{pinyin:!!prompt?.pinyin||showPy()}:{});if(ok)correction();
     if(!ok){missed=true;ct('#reply','Try this order · '+answer);speak(answer);built=[];paint();return;}
     speak(answer);ct('#reply','✓ '+answer);$('#sentence').textContent=answer;ct('#check','Next →');on('#check',next);
   });return;
@@ -532,7 +687,7 @@ function story(u,mode,daily){
  const [sentence,correct,bad,worse]=extraTask.split('/'),gap=mode==='cloze';
  const html=top+'<section class="card"><p class="passage">'+annotated(gap?sentence:passage)+'</p>'+sound+note+'<h2>'+annotated(gap?'哪个词语最恰当？':q)+'</h2>';
  choice(html,{choices:rand(gap?[correct,bad,worse]:[yes,b,c]),answer:gap?correct:yes,explain:gap?sentence.replace('□',correct):why},mode,u.id,next,tab);
- on('#listen',()=>speak(gap?sentence.replace('□','空格'):passage));
+ on('#listen',()=>{cue('audio');speak(gap?sentence.replace('□','空格'):passage);});
 }
 function essay(u,daily){
  const [passage,,,,,, ,prompt]=stories[u.id],high=/^[56]/.test(u.id);
@@ -564,7 +719,7 @@ function shelf(chosen){
  $('#set').onchange=e=>shelf(e.target.value);
  function choose(c){
    S.unit=u.id;S.focus=c;S.step=0;S.batch=0;S.cursor=0;S.round=0;S.at=Math.max(Date.now(),S.at+1);extra=completed();persist(true);
-   if(c&&reps(c)>=50){write(u,c);return;}resume();
+   manualUnit();if(!A&&c&&reps(c)>=50){write(u,c);return;}resume();
  }
  on('#here',()=>choose([...u.w].find(c=>reps(c)<50)||u.w[0]));
  root.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{
@@ -585,14 +740,14 @@ function log(){
  '<p>'+all.filter(x=>x.n>=50).length+' of '+pool.size+' characters at 50. Earn one '+cfg.prize+' every five writes or when a character reaches 50, up to ten a day.</p>'+
  (toneUI?'<div class="spread"><h2>声调 · Tone coach</h2>'+btn('Practise tones','tones','light')+'</div>'+
    (S.tonePractice?.days?.[day()]?'<p>Today · '+S.tonePractice.days[day()].matches+' of '+S.tonePractice.days[day()].tries+' clear tries matched.</p>':''):'')+
- '<h2>Writing stages</h2><p>1–15 · Trace &nbsp; 16–35 · Faint guide &nbsp; 36–50 · Memory</p><p>Every complete character counts. A memory success needs a first try with no help.</p>'+
+ (A?'<h2>My next steps · 华文</h2><p>Reading P'+A.band(S,'read')+' · Words P'+A.band(S,'words')+' · '+all.filter(A.retained).length+' characters remembered on a later day</p><p>Goal: P6 Chinese B · September 2027. Practice levels are not exam grades.</p><p>Trace, try a light guide, then write from memory. Try again on another day before moving on. You can always ask for a hint.</p>':'<h2>Writing stages</h2><p>1–15 · Trace &nbsp; 16–35 · Faint guide &nbsp; 36–50 · Memory</p><p>Every complete character counts. A memory success needs a first try with no help.</p>')+
  '<div class="tiles">'+Object.keys(S.chars).filter(c=>ink[c]&&reps(c)).sort((a,b)=>S.chars[b].last-S.chars[a].last).map(c=>'<button data-again="'+c+'"><strong>'+c+'</strong><small>'+reps(c)+'/50</small><small>'+stat(c).recall+' recalled</small></button>').join('')+'</div>'+
- '<h2>Recent practice</h2>'+last.map(x=>'<p class="spread"><b>'+safe(skillName[x.skill])+' · '+safe(x.topic)+'</b><span>'+(x.independent?'From memory':!x.first?'With help':x.guide?'Traced':'First try')+'</span></p>').join('')+
+ '<h2>Recent practice</h2>'+last.map(x=>'<p class="spread"><b>'+safe(skillName[x.skill])+' · '+safe(x.topic)+'</b><span>'+(x.retained?'Remembered later':x.independent?(x.skill==='write'||x.skill==='dictate'?'From memory':'Unaided choice'):x.guide?'Traced':x.supported||!x.first?'With help':'First try')+'</span></p>').join('')+
  '<details><summary>Daily practice log</summary>'+Object.entries(recent()).map(([k,t])=>'<p>'+safe(k)+' · '+timer(t.ms)+' · '+t.writes+' writes · '+t.independent+' recalled</p>').join('')+'</details>'+
  (profile.length===1?'<details><summary>Bring in my earlier 华文馆 writing</summary><p>Keep the higher count for each matching character. The old profile stays unchanged.</p>'+(profile[0].pin?'<input id="pin" type="password" inputmode="numeric" placeholder="华文馆 PIN" maxlength="4" autocomplete="off">':'')+'<button id="bring">Import my counts</button><p id="result"></p></details>':'')+
  '</section>','log');
  root.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{
-   const c=b.dataset.again;S.focus=c;S.unit=units.find(u=>u.w.includes(c)).id;S.step=S.batch=S.round=S.cursor=0;S.at=Math.max(Date.now(),S.at+1);persist(true);extra=completed();write(row(),c);
+   const c=b.dataset.again;S.focus=c;S.unit=units.find(u=>u.w.includes(c)).id;S.step=S.batch=S.round=S.cursor=0;S.at=Math.max(Date.now(),S.at+1);manualUnit();persist(true);extra=completed();if(A)resume();else write(row(),c);
  });
  on('#bring',()=>{
    const p=profile[0];if(p.pin&&$('#pin').value!==p.pin){ct('#result','Check your earlier PIN.');return;}

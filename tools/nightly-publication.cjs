@@ -19,7 +19,15 @@ function windowFor(now=Date.now(),student,timeZone){
  const sessionDate=hour>=20?addDay(localDate,1):localDate;
  return {timeZone:zone,localDate,sessionDate,reviewedDate:addDay(sessionDate,-1),generatedAt:new Date(now).toISOString()};
 }
-function prepare({student,timeZone,sourceExportedAt,subjects,existing=null,validate,now=Date.now()}){
+// A plan family is chosen once, on creation. Existing IDs never change on revision.
+// The legacy relay accepts these IDs unchanged; no new subject, answer or free text.
+const chineseFocus=['recall','write','words','tone','sentence','read'];
+function chineseRoute(source,focus){
+ const v=/^(\d+)\.(\d+)\.(\d+)$/.exec(source?.source?.appVersion);
+ if(!v||+v[1]<7||(+v[1]===7&&+v[2]<27)||source.chinese?.student!=='Euna'||source.chinese?.adaptive?.version!==1)return null;
+ return chineseFocus.includes(focus)?focus:null;
+}
+function prepare({student,timeZone,sourceExportedAt,subjects,existing=null,validate,now=Date.now(),chinesePriority=null,sourceData}){
  if(!PREFIX[student]||typeof validate!=='function')throw Error('Student and app validator required');
  const w=windowFor(now,student,timeZone),source=Date.parse(sourceExportedAt);
  if(!Number.isFinite(source)||source>now||now-source>3*DAY)throw Error('Source is not current enough for publication');
@@ -29,7 +37,9 @@ function prepare({student,timeZone,sourceExportedAt,subjects,existing=null,valid
  if(existing&&existing.sessionDate>w.sessionDate)throw Error('A later plan is already published');
  if(existing&&Date.parse(existing.sourceExportedAt)>source)throw Error('Source regression refused');
  const sameDay=existing?.sessionDate===w.sessionDate;
- const p={schema:1,id:sameDay?existing.id:PREFIX[student]+w.sessionDate,revision:sameDay?existing.revision+1:1,student,timeZone:w.timeZone,reviewedDate,sessionDate:w.sessionDate,generatedAt:w.generatedAt,sourceExportedAt:new Date(source).toISOString(),subjects:copy(subjects)};
+ const route=student==='Euna'&&chineseRoute(sourceData,chinesePriority);
+ const newId=PREFIX[student]+w.sessionDate+(route?'-zh-'+route:'');
+ const p={schema:1,id:sameDay?existing.id:newId,revision:sameDay?existing.revision+1:1,student,timeZone:w.timeZone,reviewedDate,sessionDate:w.sessionDate,generatedAt:w.generatedAt,sourceExportedAt:new Date(source).toISOString(),subjects:copy(subjects)};
  if(sameDay&&existing.timeZone===w.timeZone&&existing.reviewedDate===reviewedDate&&existing.sourceExportedAt===p.sourceExportedAt&&canonical(existing.subjects)===canonical(p.subjects)){
   validate(existing,now);return {plan:copy(existing),unchanged:true,window:w};
  }
@@ -110,7 +120,7 @@ if(require.main===module){
   const now=Date.now(),{verify}=require('./verify-learning-source.cjs');
   const checked=verify(fs.readFileSync(input.sourcePath),read(input.beforePath),read(input.afterPath),{student:input.student,fileId:input.sourceFileId,parentId:input.parentId},now);
   const doc=inspectDocument(read(input.documentPath),input.documentId,input.student),validate=appValidator(input.student,checked.proof.timeZone);
-  const prepared=prepare({student:input.student,timeZone:checked.proof.timeZone,sourceExportedAt:checked.proof.sourceExportedAt,subjects:input.subjects,existing:doc.plan,validate,now});
+  const prepared=prepare({student:input.student,timeZone:checked.proof.timeZone,sourceExportedAt:checked.proof.sourceExportedAt,subjects:input.subjects,existing:doc.plan,validate,now,sourceData:checked.source,chinesePriority:input.chinesePriority});
   output={...prepared,request:replacement(doc,prepared.plan,validate,now),sourceProof:checked.proof};
  }else{const prepared=read(input.preparedPath);output=verifyReadback(read(input.documentPath),input.documentId,prepared.plan);}
  fs.writeFileSync(outputPath,JSON.stringify(output,null,2));
