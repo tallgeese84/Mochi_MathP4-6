@@ -4,12 +4,21 @@
 const C=root.MochiCourse||(typeof require==='function'?require('./course-core.js'):null);
 const Teaching=root.MochiTeaching||(typeof require==='function'?require('./teaching-core.js'):null);
 const DAY=86400000,MATHS_EXTENSION_MS=5*60000,IDLE_PAUSE_MS=10*60*1000,MAX_TICK_GAP_MS=30000,CLOCK_SKEW_MS=2000,subjects=['maths','science'],days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-const defaults=[[25,20],[20,25],[25,20],[20,25],[15,15],[30,30],[10,10]];
+const previousDefaults=[[25,20],[20,25],[25,20],[20,25],[15,15],[30,30],[10,10]];
+const defaults=previousDefaults.map(([maths,science])=>[maths+10,science+10]);
+// Upgrade only the unedited original timetable. A saved custom week always wins.
+function upgradeWeek(p){
+ const s=p.schedule;
+ if(s?.updatedAt===0&&s.week?.length===7&&s.week.every((d,i)=>d?.maths===previousDefaults[i][0]&&d.science===previousDefaults[i][1])){
+  p.schedule=fresh().schedule;
+ }
+ return p;
+}
 const fresh=()=>({version:1,schedule:{updatedAt:0,week:defaults.map(([maths,science])=>({maths,science}))},sessions:[],days:{},milestones:{},mathsExtensions:{},balance:{enabled:true,updatedAt:0},shifts:{}});
 // v7.10 study-time balance: on a day when Science practice is going very well and Maths is not, a few
 // minutes move from Science to Maths. The day's total never changes, and a grown-up can turn it off.
 const SHIFT_MINUTES=5,SCIENCE_FLOOR=10;
-const init=s=>s.planner||(s.planner=fresh());
+const init=s=>upgradeWeek(s.planner||(s.planner=fresh()));
 const stamp=n=>Number.isFinite(n)&&n>0&&n<8640000000000000?n:0;
 const answered=a=>stamp(a.answeredAt)||stamp(a.responses?.[0]?.at)||stamp(a.at);
 const text=(x,n=120)=>typeof x==='string'?x.slice(0,n):'';
@@ -25,6 +34,7 @@ function validDay(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.pa
 function validate(raw){
  const p=fresh();if(!raw)return p;if(raw.version!==1)throw Error('Unsupported learning plan version.');
  if(raw.schedule?.week){if(!Array.isArray(raw.schedule.week)||raw.schedule.week.length!==7||raw.schedule.week.some(d=>subjects.some(s=>!Number.isInteger(d?.[s])||d[s]<0||d[s]>90)))throw Error('Plan minutes must be whole numbers from 0 to 90.');p.schedule={updatedAt:stamp(raw.schedule.updatedAt),week:raw.schedule.week.map(d=>({maths:d.maths,science:d.science}))};}
+ upgradeWeek(p);
  const sessions=new Map();
  for(const v of (Array.isArray(raw.sessions)?raw.sessions:[]).slice(-3000)){
   if(!text(v?.id)||!subjects.includes(v.subject)||!validDay(v.day)||!stamp(v.start)||!stamp(v.end)||v.end<v.start||v.end-v.start>6*3600000)continue;

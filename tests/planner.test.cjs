@@ -8,8 +8,8 @@ function taught(s,id){const l=C.lesson(s.course,id);l.visited=C.unit(id).pages.m
 function answer(s,id,qid,correct=true,at=now){const q=C.question(qid);return C.record(s.course,{id,at,question:qid,responses:[correct?q.answer:(q.answer+1)%q.choices.length]});}
 
 test('editable week uses local Monday–Sunday, rest days and bounded valid minutes',()=>{
- const p=P.fresh();assert.equal(P.weekday(now),0);assert.equal(P.minutes(p,'maths',now),25);assert.equal(P.minutes(p,'science',now+6*DAY),10);
- assert.equal(p.schedule.week.reduce((n,d)=>n+d.maths+d.science,0),290);
+ const p=P.fresh();assert.equal(P.weekday(now),0);assert.equal(P.minutes(p,'maths',now),35);assert.equal(P.minutes(p,'science',now+6*DAY),20);
+ assert.equal(p.schedule.week.reduce((n,d)=>n+d.maths+d.science,0),430);
  p.schedule.week[0].science=0;assert.equal(P.validate(p).schedule.week[0].science,0);
  p.schedule.week[0].science=91;assert.throws(()=>P.validate(p),/0 to 90/);
  p.schedule.week[0].science=1.5;assert.throws(()=>P.validate(p));assert.throws(()=>P.validate({version:99}));
@@ -180,4 +180,17 @@ test('optional Maths pauses in the background and at midnight without spending u
  c.start('maths',p,'resume',late+3000,3000,'maths-extension');c.tick(p,late+4000,4000);
  const midnight=c.tick(p,late+61000,61000);assert.equal(midnight.running,false);assert.match(midnight.reason,/new day/);
  assert.equal(P.elapsed(p,date,'maths-extension').maths,2000);assert.equal(P.mathsExtension(p,late+61000).available,false,'tomorrow requires its own Maths goal first');
+});
+
+test('old tablet and cloud schedules gain ten minutes once, keeping elapsed time and parent edits',()=>{
+ const old=P.fresh();
+ old.schedule.week=[[25,20],[20,25],[25,20],[20,25],[15,15],[30,30],[10,10]].map(([maths,science])=>({maths,science}));
+ old.sessions.push({id:'worked',day:P.localDay(now),subject:'maths',start:now-1200000,end:now});
+ const state={planner:structuredClone(old)};
+ const updated=P.init(state);
+ assert.equal(P.minutes(updated,'maths',now)*60000-P.elapsed(updated,P.localDay(now)).maths,15*60000);
+ assert.deepEqual(P.merge(old,P.init(state)),updated);
+ assert.deepEqual(P.validate(old).schedule.week,old.schedule.week.map(d=>({maths:d.maths+10,science:d.science+10})));
+ const custom=structuredClone(old);custom.schedule.updatedAt=now;
+ assert.deepEqual(P.merge(updated,custom).schedule,custom.schedule);
 });

@@ -103,7 +103,7 @@ test('an open or waking tablet replaces Sunday’s closed quests with Singapore 
    assert.match($('todayDate').textContent,/Monday/);assert.equal($('todayProgress').textContent,'0/3 study blocks closed');
    assert.equal(chinese.remaining(),chinese.target);
    const tiles=Array.from($('todayQuestStrip').querySelectorAll('.day-info'),el=>el.textContent.trim());
-   assert.deepEqual(tiles,['Maths25 min left','Science20 min left','Chinese25 min left']);
+   assert.deepEqual(tiles,['Maths35 min left','Science30 min left','Chinese35 min left']);
    assert.doesNotMatch($('todayStart').textContent,/Visit Mochi/);
   }
   assert.equal(JSON.stringify(s.learningGoals),original);$('todayStart').click();$('lgAgree').click();

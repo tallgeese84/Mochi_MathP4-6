@@ -47,7 +47,7 @@ test('zone changes without reload: weekday and goals roll over, records do not m
   const initial=structuredClone(s.learningGoals);
   process.env.TZ='America/Los_Angeles';
   assert.equal(planner.TIME_ZONE,'America/Los_Angeles');assert.equal(planner.weekday(now),4);
-  assert.equal(planner.minutes(planner.fresh(),'maths',now),15);
+  assert.equal(planner.minutes(planner.fresh(),'maths',now),25);
   assert.equal(G.status(s,now+2).goals.length,0);assert.deepEqual(G.validate(initial),initial);
   process.env.TZ='Pacific/Kiritimati';
   assert.equal(planner.localDay(now),'2026-12-05');assert.deepEqual(G.validate(initial),initial);

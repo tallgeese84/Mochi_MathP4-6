@@ -7,7 +7,7 @@ const junior=kid==='jonah', advanced=kid==='euna';
 const cfg={
   jonah:{books:['early'],minutes:10,batch:3,title:'First characters',home:'Shark Academy',prize:'star'},
   hana:{books:['p3','base'],minutes:20,batch:5,title:'Primary 3',home:'Hana’s studio',prize:'star'},
-  euna:{books:['base','p3','bridge','p5','p6'],minutes:25,batch:6,title:'P1–P6',home:'Mochi',prize:'coin'}
+  euna:{books:['base','p3','bridge','p5','p6'],minutes:35,batch:6,title:'P1–P6',home:'Mochi',prize:'coin'}
 }[kid];
 if(!cfg)return;
 // Optional placement module supplied by the upper-primary host.

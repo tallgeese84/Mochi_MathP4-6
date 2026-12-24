@@ -229,7 +229,7 @@ const w=dom.window,delay=ms=>new Promise(r=>setTimeout(r,ms));
  assert.deepEqual([...w.document.querySelectorAll('[data-app-version]')].map(n=>n.textContent),['v'+version,'v'+version]);
  const oldScience=w.eval('SCI.recordId');w.confirm=()=>true;click('resetBtn');
  assert.equal(w.eval('S.science.attempts.length'),0);assert.notEqual(w.eval('SCI.recordId'),oldScience,'explicit reset clears the in-memory Science attempt too');
- assert.equal(w.eval('Object.keys(S.planner.milestones).length'),0);assert.equal(w.eval('S.planner.schedule.week[0].maths'),25);
+ assert.equal(w.eval('Object.keys(S.planner.milestones).length'),0);assert.equal(w.eval('S.planner.schedule.week[0].maths'),35);
  assert.equal(w.eval('S.planner.sessions.length'),0,'a running or paused clock cannot restore reset timing records');
  // Teaching-first integration: the real rendered controls must be gated, then usable.
  const seedMisses=(skill,generator)=>w.eval(`S.learning=MochiLearning.fresh();MochiLearning.start(learning(),'daily');learning().session.focusSkill='${skill}';for(let i=0;i<2;i++)MochiLearning.record(learning(),{id:'synthetic-'+i,at:Date.now()-1000+i,skill:'${skill}',generator:'${generator}',firstCorrect:false,correct:false,kind:'daily',tries:1});renderQuestion();studioShow('maths');`);
