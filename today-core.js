@@ -35,7 +35,8 @@ function task(state,subject,now=Date.now()){
  if(saved&&E.unit(saved.unit))return {subject,kind:'deferred',unit:saved.unit,title:E.unit(saved.unit).title,resume:true,touched:saved.deferredAt||saved.updatedAt,detail:'Your saved working is still here. Resume when you are ready.',deferredId:saved.id};
  const r=E.recommend({...s,[key[subject]]:{...d,draft:null}},now);
  // Preserve overdue recall and repairs ahead of elective HCIS topic practice.
- const h=subject==='maths'&&['learn','practice'].includes(r.kind)?E.hcisRecommendation?.(d,now):null;
+ const priority=!!(r.repair||r.geometryBridge||r.circleBridge);
+ const h=subject==='maths'&&!priority&&['learn','practice'].includes(r.kind)?E.hcisRecommendation?.(d,now):null;
  if(h)return {subject,kind:h.kind==='learn'?'lesson':'practice',unit:h.unit,phase:h.phase,title:E.unit(h.unit).title,resume:false,touched:0,detail:h.reason,hcis:true};
  if(r.kind==='mixed-set')return {subject,kind:'mixed',title:'Mixed practice',resume:!!(d.mixed&&!d.mixed.completedAt),touched:d.mixed&&!d.mixed.completedAt?d.mixed.at:0,detail:r.due?'Revise topics you have learnt. Decide which method to use for each question.':'Questions from different topics. Decide which method to use for each one.'};
  if(r.kind==='reflect')return {subject,kind:'reflect',unit:r.unit,title:'Review your reasoning',resume:false,touched:0,detail:r.reason};
@@ -46,7 +47,7 @@ function task(state,subject,now=Date.now()){
   const u=E.D.units.map(u=>E.evidence(d,u.id,now)).sort((a,b)=>a.last-b.last)[0];
   return {subject,kind:'practice',unit:u.id,title:u.title,resume:false,touched:0,detail:'Apply a familiar method to a fresh practice question.'};
  }
- return {subject,kind:r.kind==='learn'?'lesson':r.kind==='recall'?'recall':'practice',unit:r.unit,...(r.phase?{phase:r.phase}:{}),title:E.unit(r.unit).title,resume:false,touched:0,detail:r.kind==='learn'?'Learn a new topic, study the worked example, then try a question.':r.kind==='recall'?'Revise this topic without looking at the lesson.':'Try the next question.'};
+ return {subject,...(priority?{priority:true}:{}),kind:r.kind==='learn'?'lesson':r.kind==='recall'?'recall':'practice',unit:r.unit,...(r.phase?{phase:r.phase}:{}),title:E.unit(r.unit).title,resume:false,touched:0,detail:r.kind==='learn'?'Learn a new topic, study the worked example, then try a question.':r.kind==='recall'?'Revise this topic without looking at the lesson.':'Try the next question.'};
 }
 // v7.10 study-time balance. Unaided first-answer success over the previous seven days, on distinct
 // practice questions (guided, scaffolded and unreviewed written answers excluded).
@@ -73,7 +74,9 @@ function model(state,now=Date.now()){
   const minutes=P.minutes(p,subject,now),spent=Math.max(0,time[subject]||0),timeDone=minutes>0&&spent>=minutes*60000,goal=goals.find(g=>g.category===subject),closed=!!goal?.finish;
   const needsFinish=!!goal&&!closed&&timeDone,next=task(state,subject,now);
   const route=needsFinish&&next.kind!=='paper'?{subject,kind:'finish',unit:goal.unit,title:'Finish your '+names[subject]+' goal',detail:'Explain and check what you learnt, or save a clear next step. Your question stays saved.',resume:true,touched:goal.startedAt}:next;
-  return {subject,name:names[subject],minutes,spent,remaining:Math.max(0,minutes*60000-spent),rest:minutes===0,timeDone,goal:goal||null,needsFinish,done:goal?closed:timeDone,task:route};
+  const block={subject,name:names[subject],minutes,spent,remaining:Math.max(0,minutes*60000-spent),rest:minutes===0,timeDone,goal:goal||null,needsFinish,done:goal?closed:timeDone,task:route};
+  if(subject==='maths'&&root.MochiOlympiad)block.task=root.MochiOlympiad.task(state,block,now)||route;
+  return block;
  });
  const papers=blocks.filter(b=>b.task.kind==='paper').sort((a,b)=>(a.task.deadline||Infinity)-(b.task.deadline||Infinity)||a.task.touched-b.task.touched);
  const available=blocks.filter(b=>!b.rest&&!b.done);

@@ -20,7 +20,8 @@ function independent(key,n){
  });
 }
 function register(stateKey,N,title,heading,edition,pack){
-const junior=stateKey==='smo';
+const junior=stateKey==='smo',daily=stateKey==='olympiad',D=root.MochiOlympiad;
+let dailyItem,onExit,resumeMaths=false,dailyDate='',dailyId;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,cls='',attrs='')=>`<button type="button" data-nm="${action}" class="${cls}" ${attrs}>${label}</button>`;
 const date=stamp=>new Date(stamp).toLocaleString('en-SG',{timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
@@ -29,18 +30,19 @@ const bytes=base64=>Uint8Array.from(atob(base64.replace(/-/g,'+').replace(/_/g,'
 let dialog,bank,runId='',page='home',index=0,timer,pendingSave,notice='',opening=0;
 const $=sel=>dialog.querySelector(sel);
 const runs=()=>S[stateKey]?.runs||[];
-const find=id=>runs().find(s=>s.id===id);
+const find=id=>runs().find(s=>daily?s.n===id:s.id===id);
 const current=()=>find(runId);
 const tutor=root.MochiNMOSTutor;
-const guide=i=>junior?bank[i].guide:root.MochiNMOSGuide[i];
+const guide=i=>daily?dailyItem.guide:junior?bank[i].guide:root.MochiNMOSGuide[i];
 function item(s,i){
+ if(daily)return dailyItem;
  const form=N.form(s),q=bank[i];
  if(!form)return q;
  const variant=junior?q.variants[form-1]:root.MochiNMOSPractice[form-1][i];
  return {...variant,topic:q.topic};
 }
 const formLabel=s=>N.form(s)?'Similar '+('ABC'[N.form(s)-1]):'Original';
-const active=()=>runs().find(s=>N.timed(s)&&!s.submittedAt);
+const active=()=>!daily&&runs().find(s=>N.timed(s)&&!s.submittedAt);
 function persist(){clearTimeout(pendingSave);pendingSave=null;save(S);}
 function flush(){if(pendingSave)persist();}
 function readLink(){
@@ -48,7 +50,7 @@ function readLink(){
  if(code!==null)try{root.history.replaceState(root.history.state,'',location.pathname+location.search);}catch{}
  return code;
 }
-let incoming=readLink();
+let incoming=daily?null:readLink();
 // Only a fixed, authenticated package is rendered. Keys stay on this browser,
 // outside S; neither the book text nor its solutions are part of a backup.
 async function unlock(input){
@@ -96,7 +98,7 @@ function suggest(i){
  goTo(find(forms[f])||createRun(false,f),i);
 }
 function expire(){
- if(!bank)return false;
+ if(daily||!bank)return false;
  let changed=false;
  for(const s of runs()){
   if(!N.timed(s)||s.submittedAt||Date.now()<N.deadline(s))continue;
@@ -109,6 +111,7 @@ function expire(){
  return changed;
 }
 function tick(){
+ if(daily){dailyClock();return;}
  if(expire()&&dialog.open)render();
  const s=active(),el=$('#nmClock');
  if(s&&el){const left=N.deadline(s)-Date.now();el.textContent=clock(left);el.classList.toggle('nm-low',left<=300000);}
@@ -120,7 +123,8 @@ function frame(label,body){
  const s=bank&&active();
  dialog.innerHTML=`<div class="nm-bar"><strong>${label}</strong>
  ${s?`<span id="nmClock" role="timer" aria-label="Time left">${clock(N.deadline(s)-Date.now())}</span>`:''}
- ${button('close',s?'Exit · clock runs':'Close','nm-close')}</div>
+ ${daily&&dailyItem?button('clock','Maths time','','id="odClock"'):''}
+ ${button('close',s?'Exit · clock runs':daily?'Save & exit':'Close','nm-close')}</div>
  <div class="nm-body" tabindex="-1">${notice?`<p role="status">${notice}</p>`:''}${body}</div>`;
  dialog.scrollTop=0;$('.nm-body').focus({preventScroll:true});
 }
@@ -233,9 +237,7 @@ function question(s){
  const solution=!!s.submittedAt||!!row.correct||!!row.revealed;
  const missed=!solution&&row.correct===false;
  const next=index<N.COUNT-1?button('q:'+n,'Next →',exam||solution?'nm-primary':''):button(exam?'finish':s.submittedAt?'results':'home',exam?'Check paper':s.submittedAt?'Results':'Paper menu','nm-primary');
- return `<div class="nm-row"><h2>Question ${n} <span>of ${N.COUNT}</span></h2><span class="nm-pill">${m} mark${m===1?'':'s'}</span></div>
- <div class="nm-track"><span style="width:${n/N.COUNT*100}%"></span></div>
- <div class="nm-prompt">${q.prompt}${q.figure}</div>
+ const body=` <div class="nm-prompt">${q.prompt}${q.figure}</div>
  ${solution?`<section class="nm-feedback ${row.correct?'good':'bad'}"><h3>${row.correct?'Correct':row.revealed?'Worked solution':row.answer?'Not quite':'Left blank'} · ${esc(q.topic)}</h3>
  <p>Your answer: <strong>${answerText(q,row.answer)}</strong>${row.correct?'':' · Answer: <strong>'+answerText(q,q.answer)+'</strong>'}</p>
  ${row.working?`<details><summary>Your working</summary><p class="nm-work">${esc(row.working)}</p></details>`:''}
@@ -247,8 +249,17 @@ function question(s){
  <div id="nmError" role="alert"></div>
  <details><summary>My working (optional)</summary><textarea id="nmWorking" aria-label="My working" rows="3" maxlength="1200" placeholder="Write a step or note here…">${esc(row.working)}</textarea></details>`}
  ${exam?'':tutor.panel(s,index,button,esc,N,guide(index))}
- ${!exam&&!solution&&(missed||row.guide)?button('reveal','Show solution','nm-reveal'):''}
+ ${!exam&&!solution&&(missed||row.guide&&!daily)?button('reveal','Show solution','nm-reveal'):''}
  ${!N.timed(s)&&row.guide?'<small>Guided practice · Try a new version on your own when you’re ready.</small>':''}
+`;
+ if(daily)return `<p class="nm-eyebrow">Maths · Olympiad practice · ${D.slot(s.n)} of 10</p>
+ <div class="nm-track"><span style="width:${(D.slot(s.n)-1+Number(!!s.checkedAt))*10}%"></span></div>
+ ${body}
+ <div class="nm-actions">${button('dailyNext',s.checkedAt?'Continue Maths':'Save for later · continue Maths',s.checkedAt?'nm-primary':'')}</div>
+ <small>${s.checkedAt?'One question counted. Trying again won’t count twice.':'One question today. You can save this one for another day.'} Every ten: 6 NMOS, 3 AMC 8, 1 SMO Junior.</small>`;
+ return `<div class="nm-row"><h2>Question ${n} <span>of ${N.COUNT}</span></h2><span class="nm-pill">${m} mark${m===1?'':'s'}</span></div>
+ <div class="nm-track"><span style="width:${n/N.COUNT*100}%"></span></div>
+ ${body}
  <div class="nm-actions">${button('q:'+(index-1),'← Back','',''+(index?'':'disabled'))}
  ${s.submittedAt?button('results','Results'):button('flag',row.flag?'⚑ Flagged':'⚐ Flag',row.flag?'flag':'','aria-pressed="'+!!row.flag+'"')}${next}</div>
  ${related(s)}
@@ -258,6 +269,10 @@ function question(s){
 }
 function render(){
  const s=current();watch();
+ if(daily){
+  if(!s||dailyId!==s.id||s.index!==index||runs().at(-1)!==s){dialog.close();return;}
+  frame(D.names[s.source]+' practice',question(s));dailyClock();return;
+ }
  if(page==='home'||(!s&&page!=='rules'))frame(title,home());
  else if(page==='rules')frame(title,rules());
  else if(page==='finish'||page==='results')frame(title,overview(s));
@@ -281,6 +296,12 @@ function click(event){
  const b=event.target.closest('[data-nm]');if(!b)return;
  const [action,param]=b.dataset.nm.split(':');
  if(action==='close'){dialog.close();return;}
+ if(daily){
+  const s=current();
+  if(root.MochiPlanner.localDay()!==dailyDate||!s){dialog.close();return;}
+  if(action==='dailyNext'){D.park(s);persist();resumeMaths=true;dialog.close();return;}
+  if(action==='clock'){dailyClock(true);return;}
+ }
  if(!bank)return;
  flush();
  if(expire()){render();return;}
@@ -325,12 +346,12 @@ function click(event){
     persist();
     for(const opt of dialog.querySelectorAll('.nm-options button'))opt.setAttribute('aria-pressed',String(opt.dataset.nm==='choose:'+value));
     $('#nmError').textContent='';
-    $('.nm-jump').innerHTML='<summary>All '+N.COUNT+' questions</summary>'+grid(s);
+    if(!daily)$('.nm-jump').innerHTML='<summary>All '+N.COUNT+' questions</summary>'+grid(s);
    }
    return;
   }
   case 'check':
-   if(!N.check(s,index,item(s,index))){
+   if(!(daily?D.check(s,dailyItem):N.check(s,index,item(s,index)))){
     const choices=item(s,index).choices;
     $('#nmError').textContent=choices?'Choose an option first.':'Enter a whole number first.';
     $(choices?'#nmAnswer button':'#nmAnswer').focus();return;
@@ -361,19 +382,52 @@ function input(event){
  }
  if(N.edit(s,index,{[isAnswer?'answer':'working']:field.value})){
   clearTimeout(pendingSave);pendingSave=setTimeout(persist,350);
-  if(isAnswer)$('.nm-jump').innerHTML='<summary>All '+N.COUNT+' questions</summary>'+grid(s);
+  if(isAnswer&&!daily)$('.nm-jump').innerHTML='<summary>All '+N.COUNT+' questions</summary>'+grid(s);
  }
+}
+// Share the ordinary Maths clock. A challenge is never a timed paper or a bonus block.
+function dailyClock(toggle=false){
+ const P=root.MochiPlanner,ui=root.MochiPlanUI,b=$('#odClock');
+ if(!dialog.open)return;
+ if(P.localDay()!==dailyDate){dialog.close();return;}
+ if(!b)return;
+ const left=P.minutes(S.planner,'maths')*60000-P.elapsed(S.planner).maths;
+ if(toggle&&left>0){if(ui.running()==='maths')ui.pause();else ui.start('maths');}
+ b.disabled=left<=0;
+ b.textContent=b.disabled?'Maths time complete':(ui.running()==='maths'?'Pause':'Resume')+' · '+clock(left);
+}
+async function openDaily(n,callback){
+ if(visible?.open||n!==D.next(S.olympiad))return;
+ const s=D.begin(S),epoch=++opening;
+ dailyDate=root.MochiPlanner.localDay();onExit=callback;resumeMaths=false;
+ visible=dialog;document.body.append(dialog);dialog.showModal();
+ frame(title,'<p role="status">Opening your question…</p>');
+ const q=await D.material(s,papers.smo.variant);
+ if(!dialog.open||opening!==epoch)return;
+ if(root.MochiPlanner.localDay()!==dailyDate||!D.add(S,s)){dialog.close();return;}
+ runId=n;index=s.index;dailyId=s.id;
+ if(!q){
+  frame(title,'<p>Open the private family paper link on this tablet to resume your saved question. Your working is safe.</p>'+button('dailyNext','Continue Maths','nm-primary'));
+  return;
+ }
+ dailyItem=q;bank=true;page='question';persist();render();
+ root.MochiPlanUI.start('maths');dailyClock();timer=setInterval(dailyClock,1000);
 }
 function init(){
  dialog=document.createElement('dialog');dialog.id='nmPaper';
  dialog.setAttribute('aria-label',title);dialog.classList.toggle('nm-junior',junior);
- document.addEventListener('click',e=>{if(e.target.closest?.('[data-open-'+stateKey+']'))open();});
- dialog.addEventListener('submit',e=>{e.preventDefault();open($('#nmCode').value);});
+ if(!daily)document.addEventListener('click',e=>{if(e.target.closest?.('[data-open-'+stateKey+']'))open();});
+ if(!daily)dialog.addEventListener('submit',e=>{e.preventDefault();open($('#nmCode').value);});
  dialog.addEventListener('input',input);
  dialog.addEventListener('click',click);
  dialog.addEventListener('close',()=>{tutor.stop();flush();opening++;if(!dialog.open){dialog.replaceChildren();dialog.remove();if(visible===dialog)visible=null;}});
  document.addEventListener('mochi:cloud-merged',()=>{
   if(!bank)return;
+  if(daily){
+   const s=current(),e=s?.entries[index];
+   if(dialog.open&&(!s||s.id!==dailyId||s.index!==index||s!==runs().at(-1)||!$('#nmAnswer')||e?.correct!==undefined))render();
+   return;
+  }
   expire();watch();
   if(!dialog.open)return;
   const s=current();
@@ -385,6 +439,14 @@ function init(){
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden)flush();else if(bank)tick();
  });
+ if(daily){
+  dialog.addEventListener('close',()=>{
+   clearInterval(timer);timer=null;root.MochiPlanUI?.pause();
+   bank=dailyItem=null;runId='';const done=onExit;onExit=null;
+   if(!visible)done?.(resumeMaths);
+  });
+  return;
+ }
  root.addEventListener('hashchange',()=>{const code=readLink();if(code!==null)open(code);});
  if(incoming!==null){open(incoming);incoming=null;}
  else if(active()){
@@ -392,9 +454,18 @@ function init(){
   if(code)unlock(code).then(()=>{expire();watch();}).catch(()=>{});
  }
 }
-papers[stateKey]={open,active};
+if(daily)root.MochiOlympiadUI={open:openDaily,visible:()=>!!dialog?.open&&!!dailyItem};
+else papers[stateKey]={open,active,async variant(i,form){
+ if(!bank)try{
+  const code=localStorage.getItem(storageKey);
+  if(!code)return null;
+  await unlock(code);
+ }catch{return null;}
+ const q=bank[i];return {...q.variants[form-1],topic:q.topic,guide:q.guide};
+}};
 if(root.MochiReady)init();else document.addEventListener('mochi:ready',init,{once:true});
 }
 register('nmos',root.MochiNMOS,'NMOS 2024','National Mathematical Olympiad of Singapore','16 July 2024 · Mathematics',root.MochiNMOSPack);
 register('smo',root.MochiSMO,'SMO Junior 2026','Singapore Mathematical Olympiad','3 June 2026 · Junior · Round 1',root.MochiSMOPack);
+if(root.MochiOlympiad)register('olympiad',root.MochiNMOS,'Daily Maths');
 })(window);

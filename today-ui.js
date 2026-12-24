@@ -71,7 +71,27 @@ function launchSubject(subject){
 }
 function launchMathsExtension(){if(root.MochiLearningGoalsUI?.active('maths')){root.MochiLearningGoalsUI.finish('maths');return;}root.MochiNightlyPlan?.adopt();const t=Q?.mathsExtensionTask(S);if(!t)return;extensionDay=P.localDay();runTask(t);}
 function extendCurrent(){extensionDay=P.localDay();guided=true;document.body.classList.add('today-guided');root.MochiPlanUI?.startMathsExtension();paint();}
+function routeOlympiad(){
+ if(!guided||nightlyLaunching||extensionDay)return false;
+ const t=T.model(S).blocks.find(b=>b.subject==='maths')?.task;
+ if(t?.kind!=='olympiad')return false;
+ runTask(t);return true;
+}
+function afterOlympiad(resume){
+ open();
+ if(!resume||root.MochiLearningGoalsUI?.boundary('maths'))return;
+ root.MochiNightlyPlan?.adopt();
+ const b=T.model(S).blocks.find(b=>b.subject==='maths');
+ if(b&&!b.done&&!b.rest&&b.task.kind!=='olympiad')runTask(b.task);
+}
 function runTask(t){
+ if(t?.kind==='olympiad'){
+  settlePlan('maths');open();
+  const b=T.model(S).blocks.find(b=>b.subject==='maths');
+  if(b?.task.kind==='olympiad')root.MochiOlympiadUI.open(b.task.n,afterOlympiad);
+  else if(b&&!b.done&&!b.rest)runTask(b.task);
+  return;
+ }
  if(t?.kind==='finish'){root.MochiLearningGoalsUI?.finish(t.subject);return;}
  if(t&&!extensionDay&&root.MochiLearningGoalsUI?.beforeTask(t,()=>runTask(t)))return;
  if(!t){leave();studioShow('room');return;}
@@ -275,12 +295,19 @@ function renderPlan(m,hw){
  if(page!=='progress')return;
  const time=blocks.map(b=>'<div class="'+b.subject+'"><span>'+b.name+'</span><strong>'+Math.floor(b.spent/60000)+' min</strong></div>').join('');
  if($('dayTime').innerHTML!==time)$('dayTime').innerHTML=time;
+ const od=$('olympiadProgress'),D=root.MochiOlympiad;
+ if(od&&D){
+  const m=D.summary(S.olympiad),c=m.bySource;
+  od.hidden=false;
+  od.textContent='Olympiad practice · '+m.checked+' checked (NMOS: '+c.nmos+', AMC 8: '+c.amc+', SMO Junior: '+c.smo+'). Next: '+D.names[m.next]+' · '+m.position+' of 10.';
+ }
 }
 function renderNext(m,hw){
  const t=m.next,paper=t?.kind==='paper',cn=chineseNext(m);
  let label=t?.resume?'Continue':'Up next',subject=t?names[t.subject]:'',title=t?.title,detail=t?.detail;
  let start=t?.kind==='finish'?'Finish '+subject+' goal':(t?.resume?'Continue ':'Start ')+subject+(paper?' paper':'');
  if(paper)label='Saved paper';
+ else if(t?.kind==='olympiad')label='Olympiad practice';
  else if(t?.nightly&&t.microcycle){
   label=t.scaffold==='example'?'Worked example':t.scaffold==='steps'?'Finish the steps':t.modelled?'On your own':t.phase==='guided'?'Learn the idea':t.phase==='transfer'?'Challenge':'Practice';
  }else if(t?.kind==='lesson')detail=t.resume?'Continue from your last step.':'Learn the idea, then try it yourself.';
@@ -391,7 +418,7 @@ function init(){
  $('todayParent').onclick=()=>{closeMenu();$('adultBtn').click();};
  $('todayWeekly').onclick=()=>{closeMenu();focusOpen('sessionPanel',$('todayMore'));$('mochiFocusHome').open=true;$('mochiFocusHome').scrollIntoView({block:'nearest'});};
  const bind=()=>{$('studioHome').onclick=e=>{e.preventDefault();open();};};bind();
- root.MochiTodayUI={open,leave,launch,launchSubject,extendCurrent,atBoundary,routeNightly,paint,section:()=>page,visible:()=>!home.hidden,refresh:()=>{bind();lastHome='';open();}};
+ root.MochiTodayUI={open,leave,launch,launchSubject,extendCurrent,atBoundary,routeNightly,routeOlympiad,paint,section:()=>page,visible:()=>!home.hidden,refresh:()=>{bind();lastHome='';open();}};
  document.body.classList.add('today-enabled');
  document.addEventListener('mochi:activity',paint);
  document.addEventListener('mochi:nightly-plan',()=>{lastHome='';paint();});

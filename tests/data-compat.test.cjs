@@ -22,13 +22,15 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 // checks older states, merge, expiry, grading and private review boundaries.
 // v7.30 adds the separate, optional SMO state and review. tests/nmos.test.cjs
 // also checks isolation between the two papers when restoring and syncing.
+// v7.31 adds the optional daily Olympiad sequence. olympiad-daily.test.cjs
+// checks missing-key, two-device and private review compatibility.
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const FROZEN={
- 'cloud-sync.js':'348594e5e8aadb0398d6d82ac0fd26df668087d0f02cad8e104902eaa5cc93dd',
+ 'cloud-sync.js':'be0ae27bdfedbbc1a752c02c89b2e4e9064f98f002a71dca7f844584ce6d0fc8',
  'cloud-backup.js':'a8237588bb7c0e9e0df0196d146b0c78e7fd471a7d00f399775be9c80c7532a8',
  'drive-mirror.js':'f4247f1bd82300fb7ade2f21e515a860ac4e76addec95e74020bf9daa98f122e',
- 'learning-review.js':'ec22fbce69bb4102e3eed5119aa423264781fb2a1d7b379be6e699d8ecf58c85',
+ 'learning-review.js':'bbd8354e9e6762c55b659081afb3dcafec965421e078489f55b8bf8f909bdf56',
  'network.js':'9295381b7ad29d88db6c310a9b95565240ab49815711a99e2e3a62a33ca794e3',
  'tools/family-relay-tests/euna-only-v7.7.0.gs':'28722d9d45aaec8e3853f8af09efefbbe5d5062746306391089fa2164b4d967e'
 };

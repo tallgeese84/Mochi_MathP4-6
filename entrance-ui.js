@@ -38,12 +38,12 @@ function open(kind='home',id,practicePhase){
  $('epTitle')?.focus({preventScroll:true});
 }
 function repeatNotice(reason){open('home');message=reason;render();}
-function nextRecommended(){if(view.kind==='home'&&root.MochiTodayUI?.launchSubject?.('maths'))return;if(root.MochiTodayUI?.atBoundary('maths'))return;if(root.MochiTodayUI?.routeNightly('maths'))return;const r=E.recommend(S);if(r.kind==='reflect'){repeatNotice(r.reason);return;}if(r.kind==='paper'){open('paper',r.paper);return;}if(r.kind==='resume'){if(data().draft.phase==='mixed'){mixed();return;}open('practice',data().draft.unit);return;}if(r.kind==='mixed-set'){mixed();return;}if(r.kind==='redo'){redo(r.attempt);return;}if(r.kind==='mixed'){if(root.MochiTodayUI)beginPractice(root.MochiToday.task(S,'maths').unit);else open('papers');return;}if(r.kind==='learn'){open('lesson',r.unit);return;}beginPractice(r.unit,r.kind==='recall'?'recall':undefined);}
+function nextRecommended(){if(view.kind==='home'&&root.MochiTodayUI?.launchSubject?.('maths'))return;if(root.MochiTodayUI?.atBoundary('maths'))return;if(root.MochiTodayUI?.routeNightly('maths')||root.MochiTodayUI?.routeOlympiad?.())return;const r=E.recommend(S);if(r.kind==='reflect'){repeatNotice(r.reason);return;}if(r.kind==='paper'){open('paper',r.paper);return;}if(r.kind==='resume'){if(data().draft.phase==='mixed'){mixed();return;}open('practice',data().draft.unit);return;}if(r.kind==='mixed-set'){mixed();return;}if(r.kind==='redo'){redo(r.attempt);return;}if(r.kind==='mixed'){if(root.MochiTodayUI)beginPractice(root.MochiToday.task(S,'maths').unit);else open('papers');return;}if(r.kind==='learn'){open('lesson',r.unit);return;}beginPractice(r.unit,r.kind==='recall'?'recall':undefined);}
 /* A short mixed set: no topic title, no method hint, so she decides which method fits. */
 function mixed(){
  if(root.MochiTodayUI?.atBoundary('maths'))return;
  // Do not start a second mixed set when the finished one was the prelude.
- if(!data().draft&&!E.mixedNext(data())&&root.MochiTodayUI?.routeNightly('maths'))return;
+ if(!data().draft&&!E.mixedNext(data())&&(root.MochiTodayUI?.routeNightly('maths')||root.MochiTodayUI?.routeOlympiad?.()))return;
  capture(true);const d=data();
  if(d.draft&&d.draft.phase!=='mixed'){const old=d.attempts.find(a=>a.id===d.draft.id);if(!old?.correct&&!confirm('A question and its working are saved. Start the mixed set instead? The recorded answers will remain, but this unsent draft will be replaced.')){open('practice',d.draft.unit);return;}E.finishPractice(d);}
  if(d.draft&&d.attempts.find(a=>a.id===d.draft.id&&(a.correct||a.responses.length>=2))||d.draft?.revealed)E.finishPractice(d);

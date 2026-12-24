@@ -6,6 +6,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const label=s=>s==='maths'?'Maths':'Science',data=()=>P.init(S),uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 let message='Start a subject when you are ready. Take a break between subjects.',lastSave=0,renderTimer=null;
 function visibleSubject(){
+ if(root.MochiOlympiadUI?.visible())return 'maths';
  if($('ov').classList.contains('show')||!$('sessionPanel').hidden)return null;
  if(root.MochiEntranceUI?.visible())return 'maths';
  if(root.MochiSciencePathUI?.visible())return 'science';
