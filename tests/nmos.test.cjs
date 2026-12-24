@@ -59,3 +59,55 @@ test('older backups merge in either direction and reviews omit the book and unlo
   assert.doesNotMatch(JSON.stringify(review),/private code|private solution/);
  }
 });
+
+const lessons=require('../nmos-guide.js'),forms=require('../nmos-practice.js');
+test('all original methods have three distinct practice versions with whole, markable answers',()=>{
+ assert.equal(lessons.length,35);
+ assert.equal(new Set(forms.flat().map(q=>q.prompt+q.figure)).size,105);
+ for(let i=0;i<35;i++){
+  const g=lessons[i];assert(g.hint&&g.example&&g.why&&g.right!==g.trap);
+  for(const list of forms){
+   const q=list[i];
+   assert(Number.isSafeInteger(q.answer)&&q.answer>=0&&q.solution.length>50,'Q'+(i+1));
+   assert.doesNotMatch(q.prompt+q.figure+q.solution,/NaN|undefined|Infinity|<script/i);
+   if([2,8,13,15,17,18,21,23,28,30,31].includes(i+1))assert.match(q.figure,/aria-label=/);
+  }
+ }
+});
+
+test('a first try after a hint or reveal is helped; independent new work survives export and merge',()=>{
+ const s=N.start(false,start),extra=N.start(false,start,2),exam=N.start(true,start);
+ for(const op of ['hint','right','ask','reveal'])assert(!N.support(exam,0,op));
+ assert.deepEqual(exam.entries,{});
+ N.edit(s,0,{answer:1});N.support(s,0,'hint');N.support(s,0,'trap');N.support(s,0,'example');
+ N.check(s,0,bank[0]);N.support(s,1,'hint');N.support(s,1,'reveal');
+ assert(!N.check(s,1,bank[1]));
+ N.retry(s,1);N.edit(s,1,{answer:2});N.check(s,1,bank[1]);
+ N.edit(extra,0,{answer:forms[1][0].answer});N.check(extra,0,forms[1][0]);N.support(extra,0,'hint');
+ const merged=N.merge({runs:[s,exam]},JSON.parse(JSON.stringify({runs:[extra]})));
+ const reports=merged.runs.map(N.report);
+ const p=reports.find(r=>r.mode==='practice'),x=reports.find(r=>r.mode==='similar');
+ assert.equal(p.firstUnaided,0);assert.equal(p.firstCorrect,2);
+ assert.deepEqual(p.methodRevisit,[1]);assert.deepEqual(p.helpBeforeFirstCheck,[1,2]);
+ assert.equal(x.form,2);assert.equal(x.firstUnaided,1);assert.equal(x.marks,null);
+ assert.deepEqual(merged.runs.find(r=>r.id===exam.id).entries,{});
+});
+
+test('integer price puzzles have only one possible answer, and factor-pair minima hold',()=>{
+ for(const list of forms){
+  const [count,dollars,cents,extra]=list[32].prompt.match(/\d+/g).map(Number);
+  const candidates=[];
+  for(let n=Math.floor(count/2)+1;n<count;n++){
+   const cheap=(dollars*100+cents-extra*n)/count;
+   if(Number.isInteger(cheap))candidates.push(n*(cheap+extra));
+  }
+  assert.deepEqual(candidates,[list[32].answer]);
+  const [k,,m]=Array.from(list[31].prompt.matchAll(/aria-label="(\d+) over ([xy\d]+)"/g),x=>x.slice(1));
+  const target=list[31].answer;
+  let best=Infinity;
+  for(let x=1;x*x<=target;x++)for(let y=x;x*y<=target;y++){
+   if((x+Number(k[0]))*(y+Number(k[0]))*Number(m[1])===x*y*(Number(m[1])+1))best=Math.min(best,x*y);
+  }
+  assert.equal(best,target);
+ }
+});

@@ -92,3 +92,19 @@ body:has(#nmPaper[open]){overflow:hidden}
  #nmPaper .nm-stats{gap:6px}
  #nmPaper .nm-stats span{padding:4px 6px;font-size:13px}
 }
+#nmPaper .nm-guide{margin:16px 0;padding:18px;background:#f5f2ff;border-radius:18px;scroll-margin-top:80px}
+#nmPaper .nm-guide h3{color:#573894;font-size:18px}
+#nmPaper .nm-guide .nm-choice{display:block;margin-top:8px;width:100%;text-align:left;font-weight:600}
+#nmPaper .nm-guide details{border-top:1px solid #d9d0ee;padding-top:4px}
+#nmPaper .nm-guide textarea{background:white}
+#nmPaper #nmReply{overflow-wrap:anywhere;white-space:pre-line;margin-top:6px}
+#nmPaper #nmChat button{margin-top:10px}
+#nmPaper .nm-help,#nmPaper .nm-similar{margin:8px 6px 8px 0;background:#f2ecff;color:#573894}
+#nmPaper .nm-help{display:block;width:100%}
+#nmPaper .nm-reveal{margin-bottom:10px}
+#nmPaper .nm-related{margin-top:18px;padding-top:6px;border-top:1px solid var(--line)}
+#nmPaper .nm-related details{margin-top:2px}
+#nmPaper .nm-related details button{margin-right:6px}
+#nmPaper .nm-option>button{margin:4px 6px 4px 0}
+#nmPaper .nm-guide strong{display:block}
+#nmPaper .nm-feedback{scroll-margin-top:70px}

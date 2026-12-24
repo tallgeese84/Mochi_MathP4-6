@@ -12,6 +12,9 @@ const $=sel=>dialog.querySelector(sel);
 const runs=()=>S.nmos?.runs||[];
 const find=id=>runs().find(s=>s.id===id);
 const current=()=>find(runId);
+const tutor=root.MochiNMOSTutor;
+const item=(s,i)=>N.form(s)?{...root.MochiNMOSPractice[N.form(s)-1][i],topic:bank[i].topic}:bank[i];
+const formLabel=s=>N.form(s)?'Similar '+('ABC'[N.form(s)-1]):'Original';
 const active=()=>runs().find(s=>N.timed(s)&&!s.submittedAt);
 function persist(){clearTimeout(pendingSave);pendingSave=null;save(S);}
 function flush(){if(pendingSave)persist();}
@@ -74,6 +77,7 @@ function tick(){
 }
 function watch(){if(bank&&active()&&!timer)timer=setInterval(tick,500);}
 function frame(label,body){
+ tutor.stop();
  const s=bank&&active();
  dialog.innerHTML=`<div class="nm-bar"><strong>${label}</strong>
  ${s?`<span id="nmClock" role="timer" aria-label="Time left">${clock(N.deadline(s)-Date.now())}</span>`:''}
@@ -83,6 +87,8 @@ function frame(label,body){
 }
 function home(){
  const p=find('practice'),a=active(),past=runs().filter(s=>s.submittedAt),last=past[0];
+ const extra=runs().filter(N.form).sort((x,y)=>y.updatedAt-x.updatedAt);
+ const stats=extra.map(N.report);
  const prev=last?N.report(last):null;
  return `<section class="nm-intro">
  <p class="nm-eyebrow">16 July 2024 · Mathematics</p>
@@ -91,8 +97,10 @@ function home(){
  </section>
  ${a?`<section class="nm-option"><h3>Timed paper in progress</h3><p>${N.report(a).attempted} of 35 answered. The clock keeps running if you leave.</p>${button('resume','Resume paper','nm-primary')}</section>`:`
  <section class="nm-option"><h3>Practise at your own pace</h3>
- <p>${p?N.report(p).checked+' of 35 checked · '+N.report(p).firstCorrect+' right first time.':'Choose any question. Check your answer and see the worked solution.'}</p>
- ${button('practice',p?'Continue practice':'Practise questions','nm-primary')}</section>
+ <p>${p?N.report(p).checked+' of 35 checked · '+N.report(p).firstUnaided+' right first try without hints.':'Ask Mochi for a first step, then try a similar problem on your own.'}</p>
+ ${button('practice',p?'Continue practice':'Practise questions','nm-primary')}
+ ${extra.length?`<p>Similar problems: ${stats.reduce((n,x)=>n+x.checked,0)} checked · ${stats.reduce((n,x)=>n+x.firstUnaided,0)} right first try without hints.</p>
+ ${button('continueExtra','Resume Q'+(extra[0].index+1)+' · '+formLabel(extra[0]))}`:''}</section>
  <section class="nm-option"><h3>Try the full paper</h3><p>One 90-minute sitting. See the answers only after you submit.</p>
  ${button('rules',last?'Take the paper again':'Timed paper')}</section>
  ${prev?`<section class="nm-option"><h3>Latest result · ${prev.marks}/80</h3><p>${prev.correct} correct · ${prev.wrong.length} incorrect · ${prev.blank.length} blank</p>${button('past:'+last.id,'Review answers')}
@@ -109,6 +117,7 @@ function grid(s){
  const reviewing=!!s.submittedAt,exam=N.timed(s)&&!reviewing;
  const status=i=>{
   const e=s.entries[i]||{};
+  if(e.revealed&&e.correct===undefined)return ['bad','solution seen','?'];
   if(!exam&&e.correct!==undefined)return e.correct?['good','correct','✓']:e.answer?['bad','incorrect','×']:['','blank','–'];
   return e.answer?['filled','answered','•']:['','blank',''];
  };
@@ -134,25 +143,45 @@ function overview(s){
  button('q:'+(first-1),r.flags.length?'Check flagged':r.blank.length?'Go to first blank':'Check answers')+button('submit','Submit paper','nm-primary')}
  </div>`;
 }
+function related(s){
+ if(active())return '';
+ const form=N.form(s);
+ const options=[1,2,3].filter(f=>f!==form);
+ const fresh=options.find(f=>!find(N.extraIds[f-1])?.entries[index]);
+ const variantButtons=[0,1,2,3].map(f=>{
+  const e=find(N.extraIds[f-1]||'practice')?.entries[index];
+  return button('variant:'+f,(f?'Similar '+('ABC'[f-1]):'Original')+(e?.correct?' ✓':''),'',f===form?'disabled':'');
+ }).join('');
+ return `<div class="nm-related">${fresh?button('variant:'+fresh,'Try a similar question','nm-similar'):''}
+ ${form?button('variant:0','Back to original'):''}
+ <details><summary>All versions of Q${index+1}</summary>${variantButtons}</details></div>`;
+}
 function question(s){
- const q=bank[index],row=s.entries[index]||{},n=index+1,m=N.marks(index),exam=N.timed(s)&&!s.submittedAt;
- const marked=!!s.submittedAt||!exam&&row.correct!==undefined;
- const next=index<N.COUNT-1?button('q:'+n,'Next →',exam||marked?'nm-primary':''):button(exam?'finish':s.submittedAt?'results':'home',exam?'Check paper':s.submittedAt?'Results':'Paper menu','nm-primary');
+ const q=item(s,index),row=s.entries[index]||{},n=index+1,m=N.marks(index),exam=N.timed(s)&&!s.submittedAt;
+ const solution=!!s.submittedAt||!!row.correct||!!row.revealed;
+ const missed=!solution&&row.correct===false;
+ const next=index<N.COUNT-1?button('q:'+n,'Next →',exam||solution?'nm-primary':''):button(exam?'finish':s.submittedAt?'results':'home',exam?'Check paper':s.submittedAt?'Results':'Paper menu','nm-primary');
  return `<div class="nm-row"><h2>Question ${n} <span>of 35</span></h2><span class="nm-pill">${m} mark${m===1?'':'s'}</span></div>
  <div class="nm-track"><span style="width:${n/N.COUNT*100}%"></span></div>
  <div class="nm-prompt">${q.prompt}${q.figure}</div>
- ${marked?`<section class="nm-feedback ${row.correct?'good':'bad'}"><h3>${row.correct?'Correct':row.answer?'Not quite':'Left blank'} · ${esc(q.topic)}</h3>
+ ${solution?`<section class="nm-feedback ${row.correct?'good':'bad'}"><h3>${row.correct?'Correct':row.revealed?'Worked solution':row.answer?'Not quite':'Left blank'} · ${esc(q.topic)}</h3>
  <p>Your answer: <strong>${row.answer?esc(row.answer)+' '+esc(q.unit):'—'}</strong>${row.correct?'':' · Answer: <strong>'+q.answer+' '+esc(q.unit)+'</strong>'}</p>
  ${row.working?`<details><summary>Your working</summary><p class="nm-work">${esc(row.working)}</p></details>`:''}
  <h4>How to solve it</h4><div>${q.solution}</div></section>
- ${button(s.submittedAt?'practiseOne':'retry',s.submittedAt?'Practise this question':'Try again')}`:`
+ ${button(s.submittedAt?'practiseOne':'retry',s.submittedAt?'Practise this question':'Try again')}`:
+ missed?`<section class="nm-feedback bad"><h3>Not quite yet</h3><p>You tried ${esc(row.answer)} ${esc(q.unit)}. Check one step before trying again.</p>
+ ${button('retry','Try again','nm-primary')}</section>`:`
  <label for="nmAnswer">Your answer</label>
  <div class="nm-entry"><input id="nmAnswer" inputmode="numeric" autocomplete="off" maxlength="10" pattern="[0-9]*" placeholder="Number only" value="${esc(row.answer)}"><span>${esc(q.unit)}</span>
  ${exam?'':button('check','Check','nm-primary')}</div>
  <div id="nmError" role="alert"></div>
  <details><summary>My working (optional)</summary><textarea id="nmWorking" aria-label="My working" rows="3" maxlength="1200" placeholder="Write a step or note here…">${esc(row.working)}</textarea></details>`}
+ ${exam?'':tutor.panel(s,index,button,esc)}
+ ${!exam&&!solution&&(missed||row.guide)?button('reveal','Show solution','nm-reveal'):''}
+ ${!N.timed(s)&&row.guide?'<small>Guided practice · Try a new version on your own when you’re ready.</small>':''}
  <div class="nm-actions">${button('q:'+(index-1),'← Back','',''+(index?'':'disabled'))}
  ${s.submittedAt?button('results','Results'):button('flag',row.flag?'⚑ Flagged':'⚐ Flag',row.flag?'flag':'','aria-pressed="'+!!row.flag+'"')}${next}</div>
+ ${related(s)}
  <details class="nm-jump"><summary>All 35 questions</summary>${grid(s)}</details>
  <div class="nm-actions">${exam?button('finish','Review & submit'):button('home','Paper menu')}
  <small>${exam?'Clock continues on exit':s.submittedAt?'':'Untimed practice'}</small></div>`;
@@ -162,15 +191,15 @@ function render(){
  if(page==='home'||(!s&&page!=='rules'))frame('NMOS 2024',home());
  else if(page==='rules')frame('NMOS 2024',rules());
  else if(page==='finish'||page==='results')frame('NMOS 2024',overview(s));
- else frame(s.submittedAt?'Review':N.timed(s)?'Timed paper':'Practice',question(s));
+ else frame(s.submittedAt?'Review':N.timed(s)?'Timed paper':N.form(s)?formLabel(s):'Practice',question(s));
 }
 function goTo(s,i){
  if(!s||!Number.isInteger(i)||i<0||i>=N.COUNT)return;
  runId=s.id;index=i;page='question';
  if(!s.submittedAt&&s.index!==i){s.index=i;s.updatedAt=Date.now();persist();}
 }
-function createRun(timed){
- const s=N.start(timed);S.nmos??={runs:[]};S.nmos.runs.unshift(s);persist();return s;
+function createRun(timed,form=0){
+ const s=N.start(timed,Date.now(),form);S.nmos??={runs:[]};S.nmos.runs.unshift(s);persist();return s;
 }
 function openPractice(one){
  if(active())return;
@@ -191,13 +220,30 @@ function click(event){
   case 'rules':if(!active())page='rules';break;
   case 'practice':openPractice(false);break;
   case 'practiseOne':openPractice(true);break;
+  case 'continueExtra':{
+   const p=runs().filter(N.form).sort((x,y)=>y.updatedAt-x.updatedAt)[0];
+   if(p&&!active())goTo(p,p.index);break;
+  }
+  case 'variant':{
+   if(active()||!['0','1','2','3'].includes(param))return;
+   const f=Number(param),p=find(N.extraIds[f-1]||'practice')||createRun(false,f);
+   goTo(p,index);break;
+  }
+  case 'hint':case 'right':case 'trap':case 'example':case 'reveal':
+   if(active()||!N.support(s,index,action))return;
+   persist();render();
+   (action==='reveal'?$('.nm-feedback'):$('.nm-guide'))?.scrollIntoView({block:'center'});
+   return;
+  case 'ask':
+   if(!active())tutor.ask(dialog,s,index,item(s,index),persist);
+   return;
   case 'start':if(!active())goTo(createRun(true),0);break;
   case 'resume':if(active())goTo(active(),active().index);break;
   case 'past':if(!active()&&find(param)?.submittedAt){runId=param;page='results';}break;
   case 'q':goTo(s,Number(param));break;
   case 'results':case 'finish':page=action;break;
   case 'check':
-   if(!N.check(s,index,bank[index])){$('#nmError').textContent='Enter a whole number first.';$('#nmAnswer').focus();return;}
+   if(!N.check(s,index,item(s,index))){$('#nmError').textContent='Enter a whole number first.';$('#nmAnswer').focus();return;}
    persist();break;
   case 'flag':if(N.edit(s,index,{flag:!s.entries[index]?.flag}))persist();break;
   case 'retry':if(N.retry(s,index))persist();break;
@@ -234,7 +280,7 @@ function init(){
  dialog.addEventListener('submit',e=>{e.preventDefault();open($('#nmCode').value);});
  dialog.addEventListener('input',input);
  dialog.addEventListener('click',click);
- dialog.addEventListener('close',()=>{flush();opening++;dialog.replaceChildren();});
+ dialog.addEventListener('close',()=>{tutor.stop();flush();opening++;dialog.replaceChildren();});
  document.addEventListener('mochi:cloud-merged',()=>{
   if(!bank)return;
   expire();watch();
