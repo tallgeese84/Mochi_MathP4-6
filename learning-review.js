@@ -27,6 +27,10 @@ function build(state,version){
  if(root.MochiEntrance&&state.entrance){data.entrance=root.MochiEntrance.exportData(state.entrance);data.entranceReview=root.MochiEntrance.report(data.entrance);}
  if(root.MochiSciencePath&&state.sciencePath){data.sciencePath=root.MochiSciencePath.exportData(state.sciencePath);data.sciencePathReview=root.MochiSciencePath.report(data.sciencePath);}
  if(root.MochiQuestRewards&&state.questRewards)data.questRewards=root.MochiQuestRewards.validate(state.questRewards);
+ if(root.MochiNMOS&&state.nmos){
+  data.nmos=root.MochiNMOS.validate(state.nmos);
+  data.nmosReview={paper:'NMOS 2024',questionNumbers:'Entry indexes are zero-based; report numbers start at 1.',runs:data.nmos.runs.map(root.MochiNMOS.report)};
+ }
  if(root.MochiContest&&state.contest){data.contest=root.MochiContest.exportData(state.contest);data.contestReview=root.MochiContest.report(data.contest);}
  if(root.MochiLearningGoals&&state.learningGoals){data.learningGoals=root.MochiLearningGoals.validate(state.learningGoals);data.learningGoalsReview=root.MochiLearningGoals.summary(state);}
  if(root.FamilyChinese)data.chinese=root.FamilyChinese.report();

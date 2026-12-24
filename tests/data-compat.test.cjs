@@ -18,13 +18,15 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 // v7.22 added the Chinese merge, changed-event listener and review summary.
 // These pins include exactly those three additions. The v7.24 oral exercises
 // use the existing report path and keep recordings and transcripts out of it.
+// v7.28 adds optional NMOS work and summary only. tests/nmos.test.cjs
+// checks older states, merge, expiry, grading and private review boundaries.
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const FROZEN={
- 'cloud-sync.js':'45326fea1047eb78088b2d9a34a76fc5a3236bd0a8bb487adc7d646de22aa4d8',
+ 'cloud-sync.js':'e1737da5c2c69ca772188f86a9fe427d44fedc2f2b618fa87f38d761f706c336',
  'cloud-backup.js':'a8237588bb7c0e9e0df0196d146b0c78e7fd471a7d00f399775be9c80c7532a8',
  'drive-mirror.js':'f4247f1bd82300fb7ade2f21e515a860ac4e76addec95e74020bf9daa98f122e',
- 'learning-review.js':'929ebd8f43d932be093d018c500ec0430dfb863f21a1f3c5ad24a39755d67216',
+ 'learning-review.js':'8fc8588bd4a9ca9c91c3f8cabcd7c98b2eb6fc252b4b80f7acaa9ab86115b3f4',
  'network.js':'9295381b7ad29d88db6c310a9b95565240ab49815711a99e2e3a62a33ca794e3',
  'tools/family-relay-tests/euna-only-v7.7.0.gs':'28722d9d45aaec8e3853f8af09efefbbe5d5062746306391089fa2164b4d967e'
 };

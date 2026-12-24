@@ -1,0 +1,94 @@
+#nmPaper {
+ --ink:#27223e;--purple:#6540ae;--muted:#655e79;--line:#e3dff0;
+ width:min(700px,96vw);max-width:none;max-height:94vh;max-height:94dvh;
+ border:0;border-radius:24px;background:white;color:var(--ink);
+ padding:0;box-shadow:0 20px 80px #24144c42;margin:auto;overscroll-behavior:contain;
+ font:500 17px/1.55 'DM Sans',system-ui,sans-serif;text-align:left;overflow:auto;
+}
+#nmPaper::backdrop{background:#21133782;backdrop-filter:blur(3px)}
+body:has(#nmPaper[open]){overflow:hidden}
+#nmPaper *{box-sizing:border-box}
+#nmPaper .nm-body{padding:clamp(16px,4vw,32px);outline:none}
+#nmPaper .nm-bar,#nmPaper .nm-row,#nmPaper .nm-actions,#nmPaper .nm-entry,#nmPaper .nm-stats{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap
+}
+#nmPaper .nm-bar{background:#f7f5fe;border-bottom:1px solid var(--line);padding:10px 20px;position:sticky;top:0;z-index:2}
+#nmPaper .nm-bar strong{font-size:16px;color:#4b2e88}
+#nmClock{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+#nmClock.nm-low,#nmError,#nmPaper [role="alert"]{color:#a83520}
+#nmPaper h2,#nmPaper h3,#nmPaper h4{font-family:inherit;color:var(--ink);font-weight:800;line-height:1.2;margin:0}
+#nmPaper h2{font-size:clamp(23px,4vw,30px);letter-spacing:-.7px}
+#nmPaper h3{font-size:21px}
+#nmPaper h4{margin:12px 0 6px;font-size:18px}
+#nmPaper p{margin:10px 0 15px}
+#nmPaper .nm-note,#nmPaper small,#nmPaper h2 span{display:block;color:var(--muted);font-size:15px;font-weight:500;letter-spacing:0}
+#nmPaper .nm-note{margin:15px 0 0}
+#nmPaper h2 span{display:inline}
+#nmPaper .nm-intro,#nmPaper .nm-box,#nmPaper .nm-feedback{padding:20px;border-radius:18px;background:#f4f1ff}
+#nmPaper .nm-intro p:last-child{margin-bottom:0}
+#nmPaper .nm-eyebrow{margin:0 0 8px;color:var(--purple);font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+#nmPaper .nm-stats{justify-content:flex-start;margin-top:14px}
+#nmPaper .nm-stats span,#nmPaper .nm-pill{padding:5px 10px;border-radius:12px;font-weight:700;font-size:14px;color:#533a92;background:white}
+#nmPaper .nm-pill{background:#f4f1ff}
+#nmPaper .nm-option{border-bottom:1px solid var(--line);padding:22px 0}
+#nmPaper .nm-option p{color:var(--muted)}
+#nmPaper .nm-score{font-weight:800;font-size:40px;line-height:1.15;color:#492e88}
+#nmPaper .nm-score span{font-size:20px}
+#nmPaper button,#nmPaper input,#nmPaper textarea{
+ border:1px solid #cdc3e2;border-radius:14px;padding:11px 16px;font:inherit;
+ line-height:1.3;min-height:46px;box-shadow:none;background:white;color:var(--ink);max-width:100%
+}
+#nmPaper button{font-weight:750;touch-action:manipulation;cursor:pointer;color:#4c2d84;white-space:normal}
+#nmPaper button.nm-close{font-size:15px;min-height:42px;padding:9px 12px}
+#nmPaper button.nm-primary{background:var(--purple);color:white;border-color:var(--purple)}
+#nmPaper button:disabled{opacity:.42;cursor:default}
+#nmPaper button:active:not(:disabled){transform:translateY(1px)}
+#nmPaper button:hover:not(:disabled){border-color:#6340ac}
+#nmPaper :is(button,input,textarea,summary):focus-visible{outline:3px solid #4e30ac;outline-offset:3px}
+#nmPaper label{display:block;margin:12px 0 5px;font-size:15px;font-weight:700}
+#nmPaper input,#nmPaper textarea{width:100%;background:#fcfbff}
+#nmPaper .nm-entry{justify-content:flex-start}
+#nmPaper #nmAnswer{flex:1 1 115px;min-width:0;font-size:20px;font-weight:700}
+#nmPaper input::placeholder{font-weight:400;font-size:16px}
+#nmPaper .nm-entry span{color:var(--muted);font-size:16px}
+#nmPaper .nm-track{height:5px;border-radius:3px;background:#eeeaf8;margin:14px 0 20px;overflow:hidden}
+#nmPaper .nm-track span{display:block;height:100%;background:#936cde}
+#nmPaper .nm-prompt{font-size:clamp(17px,2.8vw,20px);line-height:1.6;overflow-wrap:anywhere;margin:0 0 18px}
+#nmPaper .nm-prompt svg{display:block;height:auto;max-width:100%;margin:15px auto;background:white}
+#nmPaper .nm-prompt ul{padding-left:22px}
+#nmPaper .nm-prompt table{border-collapse:collapse;width:100%;font-size:clamp(14px,2.4vw,17px);margin:18px 0;text-align:center}
+#nmPaper .nm-prompt :is(th,td){border:1px solid #cec8e2;padding:8px}
+#nmPaper .nm-prompt th{background:#f4f1ff}
+#nmPaper .nm-frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.1;margin:0 .15em}
+#nmPaper .nm-frac span:first-child{border-bottom:1.5px solid;padding:0 .16em .07em}
+#nmPaper .nm-formula{font-family:Georgia,serif;text-align:center;font-size:1.15em;line-height:2.2;margin:12px 0}
+#nmPaper .nm-digits{font:600 clamp(12px,3.3vw,20px)/1.5 monospace;margin:14px 0;text-align:center}
+#nmPaper .nm-sum{width:max-content;margin:16px auto;text-align:right;font:500 1.3em/1.5 monospace}
+#nmPaper .nm-sum span{display:block;border-top:2px solid}
+#nmPaper details{margin-top:14px}
+#nmPaper summary{padding:8px 0;cursor:pointer;font-size:16px;color:var(--purple);font-weight:700}
+#nmPaper details button{margin:3px 0}
+#nmPaper .nm-jump{border-block:1px solid var(--line);padding:4px 0}
+#nmPaper .nm-work{white-space:pre-wrap;overflow-wrap:anywhere}
+#nmPaper .nm-feedback{margin-bottom:15px}
+#nmPaper .nm-actions{margin-top:18px}
+#nmPaper .nm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:10px}
+#nmPaper button.nm-cell{position:relative;min-height:50px;padding:8px 2px;font-size:17px;border-radius:10px;margin:0}
+#nmPaper .nm-cell small{position:absolute;top:0;right:3px;color:inherit;font-size:12px;font-weight:800}
+#nmPaper .nm-cell[aria-current]{outline:2px solid var(--purple);outline-offset:1px}
+#nmPaper .nm-cell.filled{background:#eae3fc;border-color:#b598eb}
+#nmPaper .good{color:#155137;background:#e9f8ee;border-color:#8acba9}
+#nmPaper .bad{color:#83371e;background:#fff0eb;border-color:#e5b9a8}
+#nmPaper .flag{color:#714705;background:#fff4c9;border-color:#d9b45b}
+@media(max-width:540px){
+ #nmPaper{width:100%;max-height:100dvh;border-radius:16px}
+ #nmPaper .nm-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #nmPaper .nm-actions{gap:6px}
+ #nmPaper button{padding-inline:10px;font-size:15px}
+ #nmPaper .nm-bar{padding:8px 10px;gap:5px}
+ #nmPaper .nm-bar strong,#nmPaper button.nm-close{font-size:14px}
+ #nmPaper .nm-intro,#nmPaper .nm-feedback{padding:15px}
+ #nmPaper .nm-entry{gap:6px}
+ #nmPaper .nm-stats{gap:6px}
+ #nmPaper .nm-stats span{padding:4px 6px;font-size:13px}
+}

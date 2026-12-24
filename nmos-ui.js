@@ -1,0 +1,259 @@
+/* NMOS 2024: an optional paper, separate from the admission mocks and daily targets. */
+(function(root){
+'use strict';
+const N=root.MochiNMOS,storageKey='mochi.family.nmos2024';
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const button=(action,label,cls='',attrs='')=>`<button type="button" data-nm="${action}" class="${cls}" ${attrs}>${label}</button>`;
+const date=stamp=>new Date(stamp).toLocaleString('en-SG',{timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const clock=ms=>{const seconds=Math.ceil(Math.max(ms,0)/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
+const bytes=base64=>Uint8Array.from(atob(base64.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+let dialog,bank,runId='',page='home',index=0,timer,pendingSave,notice='',opening=0;
+const $=sel=>dialog.querySelector(sel);
+const runs=()=>S.nmos?.runs||[];
+const find=id=>runs().find(s=>s.id===id);
+const current=()=>find(runId);
+const active=()=>runs().find(s=>N.timed(s)&&!s.submittedAt);
+function persist(){clearTimeout(pendingSave);pendingSave=null;save(S);}
+function flush(){if(pendingSave)persist();}
+function readLink(){
+ const code=new URLSearchParams(location.hash.slice(1)).get('nmos');
+ if(code!==null)try{root.history.replaceState(root.history.state,'',location.pathname+location.search);}catch{}
+ return code;
+}
+let incoming=readLink();
+// Only a fixed, authenticated package is rendered. Keys stay on this browser,
+// outside S; neither the book text nor its solutions are part of a backup.
+async function unlock(input){
+ const code=input.trim().split('#nmos=').pop().trim();
+ if(!/^[A-Za-z0-9_-]{22}$/.test(code))throw Error('Invalid code');
+ const data=bytes(root.MochiNMOSPack);
+ const key=await crypto.subtle.importKey('raw',bytes(code),'AES-GCM',false,['decrypt']);
+ const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
+ const questions=JSON.parse(new TextDecoder().decode(decoded));
+ if(questions.length!==N.COUNT)throw Error('Incomplete paper');
+ bank=questions;
+ try{localStorage.setItem(storageKey,code);}catch{notice='This browser cannot remember the paper link. Keep the link to reopen it.';}
+}
+function lockScreen(error=false){
+ return `<h2>NMOS 2024</h2><p>Open your family’s private link on this device once, or paste it here to unlock all 35 questions.</p>
+ <form id="nmUnlock"><label for="nmCode">Private link or paper code</label><input type="password" autocomplete="off" id="nmCode" spellcheck="false" required>
+ <p role="alert">${error?'That link didn’t open the paper. Copy the full family link, including the part after #.':''}</p>
+ <button class="nm-primary" type="submit">Unlock paper</button></form>`;
+}
+async function open(code=null){
+ const epoch=++opening;
+ root.MochiPlanUI?.pause('Your daily work is saved.');
+ if(!dialog.open)dialog.showModal();
+ if(!bank){
+  if(!code)try{code=localStorage.getItem(storageKey);}catch{}
+  if(!code){frame('Family paper',lockScreen());return;}
+  frame('Family paper','<p role="status">Opening your paper…</p>');
+  try{await unlock(code);}catch{if(epoch===opening)frame('Family paper',lockScreen(true));return;}
+ }
+ if(epoch!==opening||!dialog.open)return;
+ page='home';runId='';expire();render();
+}
+function expire(){
+ if(!bank)return false;
+ let changed=false;
+ for(const s of runs()){
+  if(!N.timed(s)||s.submittedAt||Date.now()<N.deadline(s))continue;
+  if(N.submit(s,bank)){
+   changed=true;
+   if(dialog.open&&(s.id===runId||page==='home')){runId=s.id;page='results';}
+  }
+ }
+ if(changed)persist();
+ return changed;
+}
+function tick(){
+ if(expire()&&dialog.open)render();
+ const s=active(),el=$('#nmClock');
+ if(s&&el){const left=N.deadline(s)-Date.now();el.textContent=clock(left);el.classList.toggle('nm-low',left<=300000);}
+ if(!s){clearInterval(timer);timer=null;}
+}
+function watch(){if(bank&&active()&&!timer)timer=setInterval(tick,500);}
+function frame(label,body){
+ const s=bank&&active();
+ dialog.innerHTML=`<div class="nm-bar"><strong>${label}</strong>
+ ${s?`<span id="nmClock" role="timer" aria-label="Time left">${clock(N.deadline(s)-Date.now())}</span>`:''}
+ ${button('close',s?'Exit · clock runs':'Close','nm-close')}</div>
+ <div class="nm-body" tabindex="-1">${notice?`<p role="status">${notice}</p>`:''}${body}</div>`;
+ dialog.scrollTop=0;$('.nm-body').focus({preventScroll:true});
+}
+function home(){
+ const p=find('practice'),a=active(),past=runs().filter(s=>s.submittedAt),last=past[0];
+ const prev=last?N.report(last):null;
+ return `<section class="nm-intro">
+ <p class="nm-eyebrow">16 July 2024 · Mathematics</p>
+ <h2>National Mathematical Olympiad of Singapore</h2>
+ <div class="nm-stats"><span>35 questions</span><span>80 marks</span><span>90 minutes</span></div>
+ </section>
+ ${a?`<section class="nm-option"><h3>Timed paper in progress</h3><p>${N.report(a).attempted} of 35 answered. The clock keeps running if you leave.</p>${button('resume','Resume paper','nm-primary')}</section>`:`
+ <section class="nm-option"><h3>Practise at your own pace</h3>
+ <p>${p?N.report(p).checked+' of 35 checked · '+N.report(p).firstCorrect+' right first time.':'Choose any question. Check your answer and see the worked solution.'}</p>
+ ${button('practice',p?'Continue practice':'Practise questions','nm-primary')}</section>
+ <section class="nm-option"><h3>Try the full paper</h3><p>One 90-minute sitting. See the answers only after you submit.</p>
+ ${button('rules',last?'Take the paper again':'Timed paper')}</section>
+ ${prev?`<section class="nm-option"><h3>Latest result · ${prev.marks}/80</h3><p>${prev.correct} correct · ${prev.wrong.length} incorrect · ${prev.blank.length} blank</p>${button('past:'+last.id,'Review answers')}
+ ${past.length>1?`<details><summary>Earlier papers</summary>${past.slice(1).map(s=>button('past:'+s.id,date(s.startedAt)+' · '+N.report(s).marks+'/80')).join('')}</details>`:''}</section>`:''}`}
+ <p class="nm-note">This Olympiad is separate from your NUS High selection practice. Figures may not be drawn to scale.</p>`;
+}
+function rules(){
+ return `<h2>Before you start</h2><p>Have pencil and paper ready. No calculators or mathematical instruments. Figures may not be drawn to scale. Enter only the final number.</p>
+ <p>Questions 1–10 are worth 1 mark each, 11–20 are worth 2, 21–30 are worth 3 and 31–35 are worth 4. Wrong and blank answers earn zero. There are no deductions.</p>
+ <div class="nm-box"><strong>You have 90 minutes.</strong> The clock continues if you leave or close Mochi. Your saved answers are marked when time runs out.</div>
+ <div class="nm-actions">${button('home','Back')}${button('start','Start 90 minutes','nm-primary')}</div>`;
+}
+function grid(s){
+ const reviewing=!!s.submittedAt,exam=N.timed(s)&&!reviewing;
+ const status=i=>{
+  const e=s.entries[i]||{};
+  if(!exam&&e.correct!==undefined)return e.correct?['good','correct','✓']:e.answer?['bad','incorrect','×']:['','blank','–'];
+  return e.answer?['filled','answered','•']:['','blank',''];
+ };
+ return `<div class="nm-grid" aria-label="Question list">${N.indexes.map(i=>{
+  const [cls,title,icon]=status(i),flag=s.entries[i]?.flag;
+  return button('q:'+i,`${i+1}<small>${flag?'⚑':icon}</small>`,'nm-cell '+(flag&&!reviewing?'flag':cls),
+   `aria-label="Question ${i+1}, ${title}${flag?', flagged':''}" ${i===index&&page==='question'?'aria-current="step"':''}`);
+ }).join('')}</div>
+ <p class="nm-note">${exam?'• Answered · Empty squares still need an answer':'✓ Correct · × Revisit'} · ⚑ Flagged</p>`;
+}
+function overview(s){
+ const r=N.report(s),review=!!s.submittedAt;
+ const revisit=[...r.wrong,...r.blank].sort((a,b)=>a-b);
+ const first=(review?revisit[0]:(r.flags[0]||r.blank[0]))||1;
+ return `<h2>${review?'Your result':'Check before submitting'}</h2>
+ ${review?`<section class="nm-intro"><div class="nm-score">${r.marks}<span> / ${N.total} marks</span></div>
+ <p>${r.correct} correct · ${r.wrong.length} incorrect · ${r.blank.length} blank</p>
+ <p>${s.submittedAt===N.deadline(s)?'Time up · ':'Finished in '}${clock(s.submittedAt-s.startedAt)} · ${date(s.startedAt)}</p></section>
+ <p>Choose a question to see your answer and the worked solution.</p>`:`<p>${r.attempted} answered · ${r.blank.length} blank · ${r.flags.length} flagged</p><p>Use any time left to check your answers. You can go back to any number below.</p>`}
+ ${grid(s)}
+ <div class="nm-actions">${review?
+ button('home','Paper menu')+button('q:'+(first-1),revisit.length?'Review from Q'+first:'View solutions','nm-primary'):
+ button('q:'+(first-1),r.flags.length?'Check flagged':r.blank.length?'Go to first blank':'Check answers')+button('submit','Submit paper','nm-primary')}
+ </div>`;
+}
+function question(s){
+ const q=bank[index],row=s.entries[index]||{},n=index+1,m=N.marks(index),exam=N.timed(s)&&!s.submittedAt;
+ const marked=!!s.submittedAt||!exam&&row.correct!==undefined;
+ const next=index<N.COUNT-1?button('q:'+n,'Next →',exam||marked?'nm-primary':''):button(exam?'finish':s.submittedAt?'results':'home',exam?'Check paper':s.submittedAt?'Results':'Paper menu','nm-primary');
+ return `<div class="nm-row"><h2>Question ${n} <span>of 35</span></h2><span class="nm-pill">${m} mark${m===1?'':'s'}</span></div>
+ <div class="nm-track"><span style="width:${n/N.COUNT*100}%"></span></div>
+ <div class="nm-prompt">${q.prompt}${q.figure}</div>
+ ${marked?`<section class="nm-feedback ${row.correct?'good':'bad'}"><h3>${row.correct?'Correct':row.answer?'Not quite':'Left blank'} · ${esc(q.topic)}</h3>
+ <p>Your answer: <strong>${row.answer?esc(row.answer)+' '+esc(q.unit):'—'}</strong>${row.correct?'':' · Answer: <strong>'+q.answer+' '+esc(q.unit)+'</strong>'}</p>
+ ${row.working?`<details><summary>Your working</summary><p class="nm-work">${esc(row.working)}</p></details>`:''}
+ <h4>How to solve it</h4><div>${q.solution}</div></section>
+ ${button(s.submittedAt?'practiseOne':'retry',s.submittedAt?'Practise this question':'Try again')}`:`
+ <label for="nmAnswer">Your answer</label>
+ <div class="nm-entry"><input id="nmAnswer" inputmode="numeric" autocomplete="off" maxlength="10" pattern="[0-9]*" placeholder="Number only" value="${esc(row.answer)}"><span>${esc(q.unit)}</span>
+ ${exam?'':button('check','Check','nm-primary')}</div>
+ <div id="nmError" role="alert"></div>
+ <details><summary>My working (optional)</summary><textarea id="nmWorking" aria-label="My working" rows="3" maxlength="1200" placeholder="Write a step or note here…">${esc(row.working)}</textarea></details>`}
+ <div class="nm-actions">${button('q:'+(index-1),'← Back','',''+(index?'':'disabled'))}
+ ${s.submittedAt?button('results','Results'):button('flag',row.flag?'⚑ Flagged':'⚐ Flag',row.flag?'flag':'','aria-pressed="'+!!row.flag+'"')}${next}</div>
+ <details class="nm-jump"><summary>All 35 questions</summary>${grid(s)}</details>
+ <div class="nm-actions">${exam?button('finish','Review & submit'):button('home','Paper menu')}
+ <small>${exam?'Clock continues on exit':s.submittedAt?'':'Untimed practice'}</small></div>`;
+}
+function render(){
+ const s=current();watch();
+ if(page==='home'||(!s&&page!=='rules'))frame('NMOS 2024',home());
+ else if(page==='rules')frame('NMOS 2024',rules());
+ else if(page==='finish'||page==='results')frame('NMOS 2024',overview(s));
+ else frame(s.submittedAt?'Review':N.timed(s)?'Timed paper':'Practice',question(s));
+}
+function goTo(s,i){
+ if(!s||!Number.isInteger(i)||i<0||i>=N.COUNT)return;
+ runId=s.id;index=i;page='question';
+ if(!s.submittedAt&&s.index!==i){s.index=i;s.updatedAt=Date.now();persist();}
+}
+function createRun(timed){
+ const s=N.start(timed);S.nmos??={runs:[]};S.nmos.runs.unshift(s);persist();return s;
+}
+function openPractice(one){
+ if(active())return;
+ const p=find('practice')||createRun(false);
+ if(one&&N.retry(p,index))persist();
+ goTo(p,one?index:p.index);
+}
+function click(event){
+ const b=event.target.closest('[data-nm]');if(!b)return;
+ const [action,param]=b.dataset.nm.split(':');
+ if(action==='close'){dialog.close();return;}
+ if(!bank)return;
+ flush();
+ if(expire()){render();return;}
+ const s=current();
+ switch(action){
+  case 'home':page='home';runId='';break;
+  case 'rules':if(!active())page='rules';break;
+  case 'practice':openPractice(false);break;
+  case 'practiseOne':openPractice(true);break;
+  case 'start':if(!active())goTo(createRun(true),0);break;
+  case 'resume':if(active())goTo(active(),active().index);break;
+  case 'past':if(!active()&&find(param)?.submittedAt){runId=param;page='results';}break;
+  case 'q':goTo(s,Number(param));break;
+  case 'results':case 'finish':page=action;break;
+  case 'check':
+   if(!N.check(s,index,bank[index])){$('#nmError').textContent='Enter a whole number first.';$('#nmAnswer').focus();return;}
+   persist();break;
+  case 'flag':if(N.edit(s,index,{flag:!s.entries[index]?.flag}))persist();break;
+  case 'retry':if(N.retry(s,index))persist();break;
+  case 'submit':
+   if(!root.confirm('Submit your answers now? You cannot change them afterwards.'))return;
+   if(N.submit(s,bank))persist();
+   page='results';break;
+ }
+ render();
+}
+function input(event){
+ const field=event.target,s=current();
+ if(!s||page!=='question'||!['nmAnswer','nmWorking'].includes(field.id))return;
+ if(expire()){render();return;}
+ const isAnswer=field.id==='nmAnswer';
+ if(isAnswer){
+  const original=field.value;
+  field.value=original.replace(/[\s,]/g,'');
+  if(!/^\d{0,10}$/.test(field.value)){
+   field.value=s.entries[index]?.answer||'';
+   $('#nmError').textContent='Use digits only. The unit is already shown.';return;
+  }
+  $('#nmError').textContent='';
+ }
+ if(N.edit(s,index,{[isAnswer?'answer':'working']:field.value})){
+  clearTimeout(pendingSave);pendingSave=setTimeout(persist,350);
+  if(isAnswer)$('.nm-jump').innerHTML='<summary>All 35 questions</summary>'+grid(s);
+ }
+}
+function init(){
+ dialog=document.createElement('dialog');dialog.id='nmPaper';
+ dialog.setAttribute('aria-label','NMOS 2024');document.body.append(dialog);
+ document.addEventListener('click',e=>{if(e.target.closest?.('[data-open-nmos]'))open();});
+ dialog.addEventListener('submit',e=>{e.preventDefault();open($('#nmCode').value);});
+ dialog.addEventListener('input',input);
+ dialog.addEventListener('click',click);
+ dialog.addEventListener('close',()=>{flush();opening++;dialog.replaceChildren();});
+ document.addEventListener('mochi:cloud-merged',()=>{
+  if(!bank)return;
+  expire();watch();
+  if(!dialog.open)return;
+  const s=current();
+  if(active()&&runId!==active().id){page='home';runId='';}
+  if(s?.submittedAt&&$('#nmAnswer'))page='results';
+  if(!s||!$('#nmAnswer')||page!=='question'||s.entries[index]?.correct!==undefined)render();
+ });
+ root.addEventListener('pagehide',flush);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)flush();else if(bank)tick();
+ });
+ root.addEventListener('hashchange',()=>{const code=readLink();if(code!==null)open(code);});
+ if(incoming!==null){open(incoming);incoming=null;}
+ else if(active()){
+  let code;try{code=localStorage.getItem(storageKey);}catch{}
+  if(code)unlock(code).then(()=>{expire();watch();}).catch(()=>{});
+ }
+}
+if(root.MochiReady)init();else document.addEventListener('mochi:ready',init,{once:true});
+})(window);
