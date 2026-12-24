@@ -108,3 +108,13 @@ body:has(#nmPaper[open]){overflow:hidden}
 #nmPaper .nm-option>button{margin:4px 6px 4px 0}
 #nmPaper .nm-guide strong{display:block}
 #nmPaper .nm-feedback{scroll-margin-top:70px}
+#nmPaper.nm-junior .nm-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+#nmPaper .nm-bridge .nm-eyebrow{margin:0 0 6px;color:var(--purple)}
+#nmPaper .nm-prompt small{margin-top:10px}
+#nmPaper .nm-options{display:grid;gap:8px;margin:12px 0}
+#nmPaper .nm-options button{display:flex;align-items:center;gap:14px;text-align:left;padding:8px 12px;font-weight:600}
+#nmPaper .nm-options b{display:grid;place-items:center;border-radius:50%;background:#f0ebfc;min-width:30px;height:30px;font-size:15px}
+#nmPaper .nm-options button[aria-pressed=true]{border-color:var(--purple);background:#f3eeff;box-shadow:inset 0 0 0 1px var(--purple)}
+#nmPaper .nm-options button[aria-pressed=true] b{background:var(--purple);color:#fff}
+#nmPaper .nm-options + .nm-entry{justify-content:space-between}
+#nmPaper .nm-feedback{overflow-wrap:anywhere}

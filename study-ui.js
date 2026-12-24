@@ -71,6 +71,7 @@ function studyInit(){
      if(sciencePathRestored)S.sciencePath=sciencePathRestored;
      if(contestRestored)S.contest=contestRestored;
      if(window.MochiNMOS&&raw.nmos)S.nmos=MochiNMOS.merge(S.nmos,raw.nmos);
+     if(window.MochiSMO&&raw.smo)S.smo=MochiSMO.merge(S.smo,raw.smo);
      if(goalsRestored)S.learningGoals=goalsRestored;
      S.learning=restored;if(scienceRestored)S.science=scienceRestored;if(courseRestored)S.course=courseRestored;studyAttempt=null;studyInit();if(typeof studioInit==='function')studioInit();save(S);renderQuestion();studyParent();if(typeof scInit==='function'){SCI.q=null;SCI.state=null;scInit();if(SCI.view!=='maths')scShow(SCI.view);}if(typeof courseRefresh==='function')courseRefresh();$('backupStatus').textContent='Learning history restored.';
      window.MochiEntranceUI?.refresh();window.MochiSciencePathUI?.refresh();window.MochiPlanUI?.refresh();window.MochiTodayUI?.refresh();window.MochiLearningGoalsUI?.refresh();

@@ -2,14 +2,14 @@
    typed question only, never the paper, key, saved work or answer sheet. */
 (function(root){
 'use strict';
-const N=root.MochiNMOS,G=root.MochiTutorGuard;
+const G=root.MochiTutorGuard;
 const connected=()=>typeof netReady==='function'&&netReady()&&typeof callModel==='function';
 const name=()=>connected()&&typeof shortName==='function'?shortName(provider()):'AI tutor';
 let controller;
 function stop(){controller?.abort();controller=null;}
-function panel(s,i,button,esc){
+function panel(s,i,button,esc,N,g){
  if(N.timed(s))return '';
- const e=s.entries[i]||{},g=root.MochiNMOSGuide[i];
+ const e=s.entries[i]||{};
  if(!e.guide)return button('hint','I’m stuck · Ask Mochi','nm-help');
  const choice=a=>button(a,esc(g[a]),'nm-choice');
  const options=(i+N.form(s)*7)%5<2?choice('right')+choice('trap'):choice('trap')+choice('right');
@@ -26,13 +26,13 @@ function panel(s,i,button,esc){
  <div id="nmReply" role="status" aria-live="polite"></div></details>
  </section>`;
 }
-async function ask(dialog,s,i,q,persist){
+async function ask(dialog,s,i,q,persist,N,g){
  if(!s||N.timed(s)||!s.entries[i]?.guide)return;
  const out=dialog.querySelector('#nmReply'),btn=dialog.querySelector('[data-nm="ask"]');
  if(!out||btn.disabled)return;
  const message=dialog.querySelector('#nmMessage').value.trim().slice(0,600);
  if(typeof concerning==='function'&&concerning(message)){out.textContent=CONCERN_REPLY;return;}
- const g=root.MochiNMOSGuide[i],row=s.entries[i];
+ const row=s.entries[i];
  const fallback='Built-in hint: '+(row.guide<2?g.hint:row.guide===2?g.why:g.example);
  if(!connected()){out.textContent='Built-in hint: '+(row.guide===1?g.why:g.example);return;}
  if(!message){out.textContent='Type a question about the step first.';return;}
@@ -48,8 +48,12 @@ async function ask(dialog,s,i,q,persist){
   const raw=await callModel({system,messages:[{role:'user',content:message}],maxTokens:500},ctrl.signal);
   if(controller!==ctrl||!out.isConnected)return;
   const reply=G?.clean(raw)||'';
-  const containsAnswer=(reply.replace(/,/g,'').match(/\d+/g)||[]).some(n=>Number(n)===q.answer);
-  out.textContent=ctrl.signal.aborted||!reply||reply.length>900||containsAnswer||G?.leaks(reply,{text:'',answerLabel:String(q.answer)})||/https?:|www\./i.test(reply)
+  const answer=q.choices?.[q.answer-1]??String(q.answer);
+  const normalise=t=>t.toLowerCase().replace(/−/g,'-').replace(/\s+/g,'');
+  const containsAnswer=q.choices
+    ?normalise(reply).includes(normalise(answer))||/\b(?:answer|option|choice|pick|choose|select)\s*(?:is\s*)?[:=]?\s*\(?[A-E]\b/i.test(reply)||/^\s*\(?[A-E]\)?[.!]?\s*$/i.test(reply)
+    :(reply.replace(/,/g,'').match(/\d+/g)||[]).some(n=>Number(n)===q.answer);
+  out.textContent=ctrl.signal.aborted||!reply||reply.length>900||containsAnswer||G?.leaks(reply,{text:'',answerLabel:answer,choices:q.choices})||/https?:|www\./i.test(reply)
     ?fallback:name()+' · '+reply;
  }catch{if(controller===ctrl&&out.isConnected)out.textContent=fallback;}
  finally{clearTimeout(limit);if(controller===ctrl){controller=null;btn.disabled=false;}}

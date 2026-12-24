@@ -111,3 +111,59 @@ test('integer price puzzles have only one possible answer, and factor-pair minim
   assert.equal(best,target);
  }
 });
+
+// Synthetic 25-question fixture; the private pack is tested separately.
+const J=globalThis.MochiSMO;
+const juniorBank=Array.from({length:25},(_,i)=>({answer:i+1,topic:'Skill',solution:'private solution'}));
+test('Junior keeps A–E choices distinct from whole numbers and enforces the 150-minute sitting',()=>{
+ const s=J.start(true,start);
+ const end=start+150*60000;
+ assert.equal(J.deadline(s),end);
+ J.edit(s,0,{answer:'6'},start+1);
+ J.edit(s,4,{answer:'51'},start+2);
+ assert.equal(J.report(s).attempted,0);
+ J.edit(s,0,{answer:'1'},start+3);
+ J.edit(s,4,{answer:'5'},start+4);
+ J.edit(s,5,{answer:'006'},start+5);
+ assert.equal(J.edit(s,25,{answer:'26'},start+6),false);
+ const again=J.validate({runs:[s]}).runs[0];
+ assert.equal(J.edit(again,24,{answer:25},end-1),true);
+ assert.equal(J.edit(again,24,{answer:24},end),false);
+ assert.equal(J.support(again,0,'hint'),false);
+ assert.equal(J.check(again,0,juniorBank[0]),false);
+ assert.equal(J.submit(again,bank,end),false);
+ assert.equal(J.submit(again,juniorBank,end+3000),true);
+ assert.equal(again.submittedAt,end);
+ const report=J.report(again);
+ assert.equal(report.total,25);
+ assert.equal(report.marks,4);
+ assert.equal(report.blank.length,21);
+ assert.equal(J.merge({runs:[again]},{runs:[s]}).runs[0].submittedAt,end);
+});
+test('Junior and NMOS practice with matching run IDs survive sync and backup independently',()=>{
+ const ctx={MochiLearning:L,MochiNMOS:N,MochiSMO:J,document:{addEventListener(){}},localStorage:{getItem:()=>null},addEventListener(){}};
+ ctx.window=ctx;
+ vm.runInNewContext(read('cloud-sync.js').replace(/\}\)\(\);\s*$/,'window.sync={mergeState,normalise,uploadState};})();'),ctx);
+ vm.runInNewContext(read('learning-review.js'),ctx);
+ const a=J.start(false,start),b=J.start(false,start+1),n=N.start(false,start);
+ N.edit(n,0,{answer:123},start+2);
+ J.support(a,0,'hint',start+3);J.edit(a,0,{answer:1},start+4);J.check(a,0,juniorBank[0],start+5);
+ J.edit(b,24,{answer:25},start+6);J.check(b,24,juniorBank[24],start+7);
+ const old={learning:L.fresh(),nmos:{runs:[n]}};
+ const state={learning:L.fresh(),smo:{runs:[a]}};
+ const sync=ctx.sync;
+ assert.equal(sync.mergeState(old,old,true).smo,undefined);
+ for(const order of [true,false]){
+  const pair=sync.mergeState(old,state,order);
+  const merged=sync.normalise(sync.mergeState(pair,{smo:{runs:[b]}},order));
+  assert.equal(sync.uploadState(merged).smo.runs[0].entries[0].answer,'1');
+  assert.equal(merged.nmos.runs[0].entries[0].answer,'123');
+  merged.smo.unlock='private code';merged.smo.runs[0].bank=juniorBank;
+  const review=ctx.MochiReview.build(merged,'test');
+  assert.equal(review.nmosReview.runs[0].total,80);
+  const r=review.smoReview.runs[0];
+  assert.equal(r.total,25);assert.equal(r.firstCorrect,2);assert.equal(r.firstUnaided,1);
+  assert.deepEqual(r.helpBeforeFirstCheck,[1]);
+  assert.doesNotMatch(JSON.stringify(review),/private code|private solution/);
+ }
+});

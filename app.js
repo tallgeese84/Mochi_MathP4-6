@@ -1235,12 +1235,12 @@ function isCorrect(input,q){
 
 /* The cat ships inside the markup; this just reads her back out. */
 const BUILTIN_PHOTO = ($('catImg').getAttribute('src') || '');
-const APP_VERSION = '7.29.0';
+const APP_VERSION = '7.30.0';
 const BUILD_KIND  = 'site';
 const BUILD_DATE  = '2026-12-24';
 const BUILD = BUILD_KIND + ' v' + APP_VERSION + ' \u00b7 ' + BUILD_DATE;
 const PHOTO_KEY = 'cat-photo-v1';
-const MOCHI_AVATAR = 'mochi-flat-avatar.svg?v=7.29.0';
+const MOCHI_AVATAR = 'mochi-flat-avatar.svg?v=7.30.0';
 function photoSource(url){
   return url==='__builtin__'||/^(?:\.\/)?mochi-(?:builtin\.webp|flat\.svg)(?:\?[^#]*)?$/.test(url)?BUILTIN_PHOTO:url;
 }
@@ -2531,6 +2531,7 @@ $('resetBtn').onclick = ()=>{
   if(window.MochiSciencePath)S.sciencePath=MochiSciencePath.fresh();
   if(window.MochiContest)S.contest=MochiContest.fresh();
   delete S.nmos;
+  delete S.smo;
   S.learning=MochiLearning.fresh();
   if(window.MochiCatFriends)S.catFriends=MochiCatFriends.fresh();
   if(window.MochiScience)S.science=MochiScience.fresh();
@@ -2558,6 +2559,7 @@ async function boot(){
   if(window.MochiSciencePath)S.sciencePath=MochiSciencePath.validate(S.sciencePath);
   if(window.MochiContest)S.contest=MochiContest.validate(S.contest);
   if(window.MochiNMOS&&S.nmos)S.nmos=MochiNMOS.validate(S.nmos);
+  if(window.MochiSMO&&S.smo)S.smo=MochiSMO.validate(S.smo);
   if(window.MochiLearningGoals)S.learningGoals=MochiLearningGoals.validate(S.learningGoals);
   MochiLearning.init(S);studyInit();if(typeof studioInit==='function')studioInit();renderQuestion();if(typeof scInit==='function')scInit();updateNet();
   window.MochiReady=true;document.dispatchEvent?.(new Event('mochi:ready'));
@@ -2589,5 +2591,5 @@ async function hydratePhoto(){
 }
 
 if('serviceWorker' in navigator){
-  document.addEventListener('mochi:ready', ()=> navigator.serviceWorker.register('sw.js?v=7.29.0',{updateViaCache:'none'}).catch(()=>{}),{once:true});
+  document.addEventListener('mochi:ready', ()=> navigator.serviceWorker.register('sw.js?v=7.30.0',{updateViaCache:'none'}).catch(()=>{}),{once:true});
 }

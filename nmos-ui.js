@@ -1,7 +1,26 @@
-/* NMOS 2024: an optional paper, separate from the admission mocks and daily targets. */
+/* Optional family papers. Each has independent runs, timing and marking. */
 (function(root){
 'use strict';
-const N=root.MochiNMOS,storageKey='mochi.family.nmos2024';
+const storageKey='mochi.family.nmos2024'; // Reuse the family's existing device access.
+const papers={};
+let visible;
+// Link by technique. These are suggestions; nothing is locked or assigned.
+const bridges=[
+ {nmos:5,smo:6,skill:'Meeting journeys'},
+ {nmos:10,smo:7,skill:'Averages and totals'},
+ {nmos:15,smo:13,skill:'Angles in crossing lines'},
+ {nmos:6,smo:15,skill:'Digits and divisibility'},
+ {nmos:17,smo:25,skill:'Squares and shaded area'}
+];
+function independent(key,n){
+ return S[key]?.runs?.some(s=>{
+  if(s.id.startsWith('paper-')&&!s.submittedAt)return false;
+  const e=s.entries[n-1];
+  return e?.firstCorrect&&!e.firstHelp;
+ });
+}
+function register(stateKey,N,title,heading,edition,pack){
+const junior=stateKey==='smo';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,cls='',attrs='')=>`<button type="button" data-nm="${action}" class="${cls}" ${attrs}>${label}</button>`;
 const date=stamp=>new Date(stamp).toLocaleString('en-SG',{timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
@@ -9,17 +28,23 @@ const clock=ms=>{const seconds=Math.ceil(Math.max(ms,0)/1000);return Math.floor(
 const bytes=base64=>Uint8Array.from(atob(base64.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 let dialog,bank,runId='',page='home',index=0,timer,pendingSave,notice='',opening=0;
 const $=sel=>dialog.querySelector(sel);
-const runs=()=>S.nmos?.runs||[];
+const runs=()=>S[stateKey]?.runs||[];
 const find=id=>runs().find(s=>s.id===id);
 const current=()=>find(runId);
 const tutor=root.MochiNMOSTutor;
-const item=(s,i)=>N.form(s)?{...root.MochiNMOSPractice[N.form(s)-1][i],topic:bank[i].topic}:bank[i];
+const guide=i=>junior?bank[i].guide:root.MochiNMOSGuide[i];
+function item(s,i){
+ const form=N.form(s),q=bank[i];
+ if(!form)return q;
+ const variant=junior?q.variants[form-1]:root.MochiNMOSPractice[form-1][i];
+ return {...variant,topic:q.topic};
+}
 const formLabel=s=>N.form(s)?'Similar '+('ABC'[N.form(s)-1]):'Original';
 const active=()=>runs().find(s=>N.timed(s)&&!s.submittedAt);
 function persist(){clearTimeout(pendingSave);pendingSave=null;save(S);}
 function flush(){if(pendingSave)persist();}
 function readLink(){
- const code=new URLSearchParams(location.hash.slice(1)).get('nmos');
+ const code=new URLSearchParams(location.hash.slice(1)).get(stateKey);
  if(code!==null)try{root.history.replaceState(root.history.state,'',location.pathname+location.search);}catch{}
  return code;
 }
@@ -27,9 +52,9 @@ let incoming=readLink();
 // Only a fixed, authenticated package is rendered. Keys stay on this browser,
 // outside S; neither the book text nor its solutions are part of a backup.
 async function unlock(input){
- const code=input.trim().split('#nmos=').pop().trim();
+ const code=input.trim().split(/#(?:nmos|smo)=/).pop().trim();
  if(!/^[A-Za-z0-9_-]{22}$/.test(code))throw Error('Invalid code');
- const data=bytes(root.MochiNMOSPack);
+ const data=bytes(pack);
  const key=await crypto.subtle.importKey('raw',bytes(code),'AES-GCM',false,['decrypt']);
  const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
  const questions=JSON.parse(new TextDecoder().decode(decoded));
@@ -38,15 +63,17 @@ async function unlock(input){
  try{localStorage.setItem(storageKey,code);}catch{notice='This browser cannot remember the paper link. Keep the link to reopen it.';}
 }
 function lockScreen(error=false){
- return `<h2>NMOS 2024</h2><p>Open your family’s private link on this device once, or paste it here to unlock all 35 questions.</p>
+ return `<h2>${title}</h2><p>Open your family’s private link on this device once, or paste it here to unlock all ${N.COUNT} questions.</p>
  <form id="nmUnlock"><label for="nmCode">Private link or paper code</label><input type="password" autocomplete="off" id="nmCode" spellcheck="false" required>
  <p role="alert">${error?'That link didn’t open the paper. Copy the full family link, including the part after #.':''}</p>
  <button class="nm-primary" type="submit">Unlock paper</button></form>`;
 }
-async function open(code=null){
+async function open(code=null,practiceIndex){
  const epoch=++opening;
  root.MochiPlanUI?.pause('Your daily work is saved.');
- if(!dialog.open)dialog.showModal();
+ if(visible&&visible!==dialog){visible.close();visible.remove();}
+ visible=dialog;
+ if(!dialog.open){document.body.append(dialog);dialog.showModal();}
  if(!bank){
   if(!code)try{code=localStorage.getItem(storageKey);}catch{}
   if(!code){frame('Family paper',lockScreen());return;}
@@ -54,7 +81,19 @@ async function open(code=null){
   try{await unlock(code);}catch{if(epoch===opening)frame('Family paper',lockScreen(true));return;}
  }
  if(epoch!==opening||!dialog.open)return;
- page='home';runId='';expire();render();
+ page='home';runId='';expire();
+ if(Number.isInteger(practiceIndex)&&!active())suggest(practiceIndex);
+ render();
+}
+function suggest(i){
+ // Follow a guided success with a fresh version, leaving saved work intact.
+ const forms=['practice',...N.extraIds];
+ const next=forms.findIndex(id=>{
+  const e=find(id)?.entries[i];
+  return !e||(!e.correct&&!e.revealed);
+ });
+ const f=next<0?0:next;
+ goTo(find(forms[f])||createRun(false,f),i);
 }
 function expire(){
  if(!bank)return false;
@@ -85,33 +124,48 @@ function frame(label,body){
  <div class="nm-body" tabindex="-1">${notice?`<p role="status">${notice}</p>`:''}${body}</div>`;
  dialog.scrollTop=0;$('.nm-body').focus({preventScroll:true});
 }
+function pathCard(){
+ if(!junior)return '';
+ const pending=bridges.filter(b=>!independent('smo',b.smo));
+ const ready=pending.find(b=>independent('nmos',b.nmos));
+ const step=ready||pending[0];
+ if(!step)return '';
+ const warmup=!ready&&!papers.nmos.active()?button('bridge:'+step.nmos,'Warm up · NMOS Q'+step.nmos):'';
+ return `<section class="nm-option nm-bridge">
+ <p class="nm-eyebrow">Suggested practice</p><h3>${step.skill}</h3>
+ <p>${ready?'You got NMOS Q'+step.nmos+' right on your own. Try the next challenge.':'Start with a shorter NMOS problem or go straight to SMO.'}</p>
+ ${warmup}${button('suggest:'+step.smo,'Try SMO Q'+step.smo,'nm-primary')}</section>`;
+}
 function home(){
  const p=find('practice'),a=active(),past=runs().filter(s=>s.submittedAt),last=past[0];
  const extra=runs().filter(N.form).sort((x,y)=>y.updatedAt-x.updatedAt);
  const stats=extra.map(N.report);
  const prev=last?N.report(last):null;
  return `<section class="nm-intro">
- <p class="nm-eyebrow">16 July 2024 · Mathematics</p>
- <h2>National Mathematical Olympiad of Singapore</h2>
- <div class="nm-stats"><span>35 questions</span><span>80 marks</span><span>90 minutes</span></div>
+ <p class="nm-eyebrow">${edition}</p>
+ <h2>${heading}</h2>
+ <div class="nm-stats"><span>${N.COUNT} questions</span><span>${N.total} marks</span><span>${N.minutes} minutes</span></div>
  </section>
- ${a?`<section class="nm-option"><h3>Timed paper in progress</h3><p>${N.report(a).attempted} of 35 answered. The clock keeps running if you leave.</p>${button('resume','Resume paper','nm-primary')}</section>`:`
+ ${a?`<section class="nm-option"><h3>Timed paper in progress</h3><p>${N.report(a).attempted} of ${N.COUNT} answered. The clock keeps running if you leave.</p>${button('resume','Resume paper','nm-primary')}</section>`:`
  <section class="nm-option"><h3>Practise at your own pace</h3>
- <p>${p?N.report(p).checked+' of 35 checked · '+N.report(p).firstUnaided+' right first try without hints.':'Ask Mochi for a first step, then try a similar problem on your own.'}</p>
+ <p>${p?N.report(p).checked+' of '+N.COUNT+' checked · '+N.report(p).firstUnaided+' right first try without hints.':'Ask Mochi for a first step, then try a similar problem on your own.'}</p>
  ${button('practice',p?'Continue practice':'Practise questions','nm-primary')}
  ${extra.length?`<p>Similar problems: ${stats.reduce((n,x)=>n+x.checked,0)} checked · ${stats.reduce((n,x)=>n+x.firstUnaided,0)} right first try without hints.</p>
  ${button('continueExtra','Resume Q'+(extra[0].index+1)+' · '+formLabel(extra[0]))}`:''}</section>
- <section class="nm-option"><h3>Try the full paper</h3><p>One 90-minute sitting. See the answers only after you submit.</p>
+ ${pathCard()}
+ <section class="nm-option"><h3>Try the full paper</h3><p>One ${N.minutes}-minute sitting. See the answers only after you submit.</p>
  ${button('rules',last?'Take the paper again':'Timed paper')}</section>
- ${prev?`<section class="nm-option"><h3>Latest result · ${prev.marks}/80</h3><p>${prev.correct} correct · ${prev.wrong.length} incorrect · ${prev.blank.length} blank</p>${button('past:'+last.id,'Review answers')}
- ${past.length>1?`<details><summary>Earlier papers</summary>${past.slice(1).map(s=>button('past:'+s.id,date(s.startedAt)+' · '+N.report(s).marks+'/80')).join('')}</details>`:''}</section>`:''}`}
+ ${prev?`<section class="nm-option"><h3>Latest result · ${prev.marks}/${N.total}</h3><p>${prev.correct} correct · ${prev.wrong.length} incorrect · ${prev.blank.length} blank</p>${button('past:'+last.id,'Review answers')}
+ ${past.length>1?`<details><summary>Earlier papers</summary>${past.slice(1).map(s=>button('past:'+s.id,date(s.startedAt)+' · '+N.report(s).marks+'/'+N.total)).join('')}</details>`:''}</section>`:''}`}
  <p class="nm-note">This Olympiad is separate from your NUS High selection practice. Figures may not be drawn to scale.</p>`;
 }
 function rules(){
- return `<h2>Before you start</h2><p>Have pencil and paper ready. No calculators or mathematical instruments. Figures may not be drawn to scale. Enter only the final number.</p>
- <p>Questions 1–10 are worth 1 mark each, 11–20 are worth 2, 21–30 are worth 3 and 31–35 are worth 4. Wrong and blank answers earn zero. There are no deductions.</p>
- <div class="nm-box"><strong>You have 90 minutes.</strong> The clock continues if you leave or close Mochi. Your saved answers are marked when time runs out.</div>
- <div class="nm-actions">${button('home','Back')}${button('start','Start 90 minutes','nm-primary')}</div>`;
+ const info=junior?
+  '<p>No calculators. For Q1–5, tap an option from A to E. For Q6–25, enter just the final number.</p><p>All 25 questions carry 1 mark each. You can change your answers until you submit or time runs out.</p>':
+  '<p>No calculators or mathematical instruments. Enter only the final number.</p><p>Questions 1–10 are worth 1 mark each, 11–20 are worth 2, 21–30 are worth 3 and 31–35 are worth 4. Wrong and blank answers earn zero. There are no deductions.</p>';
+ return `<h2>Before you start</h2><p>Have pencil and paper ready. Figures may not be drawn to scale.</p>${info}
+ <div class="nm-box"><strong>You have ${N.minutes} minutes.</strong> The clock continues if you leave or close Mochi. Your saved answers are marked when time runs out.</div>
+ <div class="nm-actions">${button('home','Back')}${button('start','Start '+N.minutes+' minutes','nm-primary')}</div>`;
 }
 function grid(s){
  const reviewing=!!s.submittedAt,exam=N.timed(s)&&!reviewing;
@@ -145,6 +199,10 @@ function overview(s){
 }
 function related(s){
  if(active())return '';
+ const bridge=bridges.find(b=>b[stateKey]===index+1);
+ const other=junior?'nmos':'smo';
+ const link=bridge&&!papers[other].active()&&(junior||independent('nmos',index+1))?
+  button('bridge:'+bridge[other],(junior?'Warm up · NMOS Q':'Try SMO Q')+bridge[other]):'';
  const form=N.form(s);
  const options=[1,2,3].filter(f=>f!==form);
  const fresh=options.find(f=>!find(N.extraIds[f-1])?.entries[index]);
@@ -153,44 +211,56 @@ function related(s){
   return button('variant:'+f,(f?'Similar '+('ABC'[f-1]):'Original')+(e?.correct?' ✓':''),'',f===form?'disabled':'');
  }).join('');
  return `<div class="nm-related">${fresh?button('variant:'+fresh,'Try a similar question','nm-similar'):''}
- ${form?button('variant:0','Back to original'):''}
+ ${form?button('variant:0','Back to original'):''}${link}
  <details><summary>All versions of Q${index+1}</summary>${variantButtons}</details></div>`;
+}
+function answerText(q,value){
+ if(!value)return '—';
+ if(q.choices)return 'ABCDE'[value-1]+' · '+esc(q.choices[value-1]);
+ return esc(value)+(q.unit?' '+esc(q.unit):'');
+}
+function answerEntry(q,row,exam){
+ const check=exam?'':button('check','Check','nm-primary');
+ if(!q.choices)return `<label for="nmAnswer">Your answer</label>
+ <div class="nm-entry"><input id="nmAnswer" inputmode="numeric" autocomplete="off" maxlength="10" pattern="[0-9]*" placeholder="Number only" value="${esc(row.answer)}"><span>${esc(q.unit)}</span>
+ ${check}</div>`;
+ return `<div id="nmAnswer" role="group" aria-label="Your answer" class="nm-options">
+ ${q.choices.map((v,i)=>button('choose:'+(i+1),'<b>'+'ABCDE'[i]+'</b> '+esc(v),'','aria-pressed="'+(Number(row.answer)===i+1)+'"')).join('')}
+ </div><div class="nm-entry"><small>Tap again to clear.</small>${check}</div>`;
 }
 function question(s){
  const q=item(s,index),row=s.entries[index]||{},n=index+1,m=N.marks(index),exam=N.timed(s)&&!s.submittedAt;
  const solution=!!s.submittedAt||!!row.correct||!!row.revealed;
  const missed=!solution&&row.correct===false;
  const next=index<N.COUNT-1?button('q:'+n,'Next →',exam||solution?'nm-primary':''):button(exam?'finish':s.submittedAt?'results':'home',exam?'Check paper':s.submittedAt?'Results':'Paper menu','nm-primary');
- return `<div class="nm-row"><h2>Question ${n} <span>of 35</span></h2><span class="nm-pill">${m} mark${m===1?'':'s'}</span></div>
+ return `<div class="nm-row"><h2>Question ${n} <span>of ${N.COUNT}</span></h2><span class="nm-pill">${m} mark${m===1?'':'s'}</span></div>
  <div class="nm-track"><span style="width:${n/N.COUNT*100}%"></span></div>
  <div class="nm-prompt">${q.prompt}${q.figure}</div>
  ${solution?`<section class="nm-feedback ${row.correct?'good':'bad'}"><h3>${row.correct?'Correct':row.revealed?'Worked solution':row.answer?'Not quite':'Left blank'} · ${esc(q.topic)}</h3>
- <p>Your answer: <strong>${row.answer?esc(row.answer)+' '+esc(q.unit):'—'}</strong>${row.correct?'':' · Answer: <strong>'+q.answer+' '+esc(q.unit)+'</strong>'}</p>
+ <p>Your answer: <strong>${answerText(q,row.answer)}</strong>${row.correct?'':' · Answer: <strong>'+answerText(q,q.answer)+'</strong>'}</p>
  ${row.working?`<details><summary>Your working</summary><p class="nm-work">${esc(row.working)}</p></details>`:''}
  <h4>How to solve it</h4><div>${q.solution}</div></section>
  ${button(s.submittedAt?'practiseOne':'retry',s.submittedAt?'Practise this question':'Try again')}`:
- missed?`<section class="nm-feedback bad"><h3>Not quite yet</h3><p>You tried ${esc(row.answer)} ${esc(q.unit)}. Check one step before trying again.</p>
+ missed?`<section class="nm-feedback bad"><h3>Not quite yet</h3><p>You tried ${answerText(q,row.answer)}. Check one step before trying again.</p>
  ${button('retry','Try again','nm-primary')}</section>`:`
- <label for="nmAnswer">Your answer</label>
- <div class="nm-entry"><input id="nmAnswer" inputmode="numeric" autocomplete="off" maxlength="10" pattern="[0-9]*" placeholder="Number only" value="${esc(row.answer)}"><span>${esc(q.unit)}</span>
- ${exam?'':button('check','Check','nm-primary')}</div>
+ ${answerEntry(q,row,exam)}
  <div id="nmError" role="alert"></div>
  <details><summary>My working (optional)</summary><textarea id="nmWorking" aria-label="My working" rows="3" maxlength="1200" placeholder="Write a step or note here…">${esc(row.working)}</textarea></details>`}
- ${exam?'':tutor.panel(s,index,button,esc)}
+ ${exam?'':tutor.panel(s,index,button,esc,N,guide(index))}
  ${!exam&&!solution&&(missed||row.guide)?button('reveal','Show solution','nm-reveal'):''}
  ${!N.timed(s)&&row.guide?'<small>Guided practice · Try a new version on your own when you’re ready.</small>':''}
  <div class="nm-actions">${button('q:'+(index-1),'← Back','',''+(index?'':'disabled'))}
  ${s.submittedAt?button('results','Results'):button('flag',row.flag?'⚑ Flagged':'⚐ Flag',row.flag?'flag':'','aria-pressed="'+!!row.flag+'"')}${next}</div>
  ${related(s)}
- <details class="nm-jump"><summary>All 35 questions</summary>${grid(s)}</details>
+ <details class="nm-jump"><summary>All ${N.COUNT} questions</summary>${grid(s)}</details>
  <div class="nm-actions">${exam?button('finish','Review & submit'):button('home','Paper menu')}
  <small>${exam?'Clock continues on exit':s.submittedAt?'':'Untimed practice'}</small></div>`;
 }
 function render(){
  const s=current();watch();
- if(page==='home'||(!s&&page!=='rules'))frame('NMOS 2024',home());
- else if(page==='rules')frame('NMOS 2024',rules());
- else if(page==='finish'||page==='results')frame('NMOS 2024',overview(s));
+ if(page==='home'||(!s&&page!=='rules'))frame(title,home());
+ else if(page==='rules')frame(title,rules());
+ else if(page==='finish'||page==='results')frame(title,overview(s));
  else frame(s.submittedAt?'Review':N.timed(s)?'Timed paper':N.form(s)?formLabel(s):'Practice',question(s));
 }
 function goTo(s,i){
@@ -199,7 +269,7 @@ function goTo(s,i){
  if(!s.submittedAt&&s.index!==i){s.index=i;s.updatedAt=Date.now();persist();}
 }
 function createRun(timed,form=0){
- const s=N.start(timed,Date.now(),form);S.nmos??={runs:[]};S.nmos.runs.unshift(s);persist();return s;
+ const s=N.start(timed,Date.now(),form);S[stateKey]??={runs:[]};S[stateKey].runs.unshift(s);persist();return s;
 }
 function openPractice(one){
  if(active())return;
@@ -216,6 +286,12 @@ function click(event){
  if(expire()){render();return;}
  const s=current();
  switch(action){
+  case 'bridge':{
+   const other=junior?'nmos':'smo';
+   if(!active()&&!papers[other].active())papers[other].open(null,Number(param)-1);
+   return;
+  }
+  case 'suggest':if(!active())suggest(Number(param)-1);break;
   case 'home':page='home';runId='';break;
   case 'rules':if(!active())page='rules';break;
   case 'practice':openPractice(false);break;
@@ -235,15 +311,30 @@ function click(event){
    (action==='reveal'?$('.nm-feedback'):$('.nm-guide'))?.scrollIntoView({block:'center'});
    return;
   case 'ask':
-   if(!active())tutor.ask(dialog,s,index,item(s,index),persist);
+   if(!active())tutor.ask(dialog,s,index,item(s,index),persist,N,guide(index));
    return;
   case 'start':if(!active())goTo(createRun(true),0);break;
   case 'resume':if(active())goTo(active(),active().index);break;
   case 'past':if(!active()&&find(param)?.submittedAt){runId=param;page='results';}break;
   case 'q':goTo(s,Number(param));break;
   case 'results':case 'finish':page=action;break;
+  case 'choose':{
+   if(!s||!item(s,index).choices||!/^\d$/.test(param))return;
+   const value=s.entries[index]?.answer===param?'':param;
+   if(N.edit(s,index,{answer:value})){
+    persist();
+    for(const opt of dialog.querySelectorAll('.nm-options button'))opt.setAttribute('aria-pressed',String(opt.dataset.nm==='choose:'+value));
+    $('#nmError').textContent='';
+    $('.nm-jump').innerHTML='<summary>All '+N.COUNT+' questions</summary>'+grid(s);
+   }
+   return;
+  }
   case 'check':
-   if(!N.check(s,index,item(s,index))){$('#nmError').textContent='Enter a whole number first.';$('#nmAnswer').focus();return;}
+   if(!N.check(s,index,item(s,index))){
+    const choices=item(s,index).choices;
+    $('#nmError').textContent=choices?'Choose an option first.':'Enter a whole number first.';
+    $(choices?'#nmAnswer button':'#nmAnswer').focus();return;
+   }
    persist();break;
   case 'flag':if(N.edit(s,index,{flag:!s.entries[index]?.flag}))persist();break;
   case 'retry':if(N.retry(s,index))persist();break;
@@ -270,17 +361,17 @@ function input(event){
  }
  if(N.edit(s,index,{[isAnswer?'answer':'working']:field.value})){
   clearTimeout(pendingSave);pendingSave=setTimeout(persist,350);
-  if(isAnswer)$('.nm-jump').innerHTML='<summary>All 35 questions</summary>'+grid(s);
+  if(isAnswer)$('.nm-jump').innerHTML='<summary>All '+N.COUNT+' questions</summary>'+grid(s);
  }
 }
 function init(){
  dialog=document.createElement('dialog');dialog.id='nmPaper';
- dialog.setAttribute('aria-label','NMOS 2024');document.body.append(dialog);
- document.addEventListener('click',e=>{if(e.target.closest?.('[data-open-nmos]'))open();});
+ dialog.setAttribute('aria-label',title);dialog.classList.toggle('nm-junior',junior);
+ document.addEventListener('click',e=>{if(e.target.closest?.('[data-open-'+stateKey+']'))open();});
  dialog.addEventListener('submit',e=>{e.preventDefault();open($('#nmCode').value);});
  dialog.addEventListener('input',input);
  dialog.addEventListener('click',click);
- dialog.addEventListener('close',()=>{tutor.stop();flush();opening++;dialog.replaceChildren();});
+ dialog.addEventListener('close',()=>{tutor.stop();flush();opening++;if(!dialog.open){dialog.replaceChildren();dialog.remove();if(visible===dialog)visible=null;}});
  document.addEventListener('mochi:cloud-merged',()=>{
   if(!bank)return;
   expire();watch();
@@ -301,5 +392,9 @@ function init(){
   if(code)unlock(code).then(()=>{expire();watch();}).catch(()=>{});
  }
 }
+papers[stateKey]={open,active};
 if(root.MochiReady)init();else document.addEventListener('mochi:ready',init,{once:true});
+}
+register('nmos',root.MochiNMOS,'NMOS 2024','National Mathematical Olympiad of Singapore','16 July 2024 · Mathematics',root.MochiNMOSPack);
+register('smo',root.MochiSMO,'SMO Junior 2026','Singapore Mathematical Olympiad','3 June 2026 · Junior · Round 1',root.MochiSMOPack);
 })(window);

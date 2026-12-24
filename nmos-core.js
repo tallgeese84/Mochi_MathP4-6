@@ -2,8 +2,8 @@
    The question bank and its unlock code never go into the learning record. */
 (function(root){
 'use strict';
-const COUNT=35, LIMIT=90*60000;
-const marks=i=>1+Math.floor(i/10);
+function paper(COUNT,minutes,marks,choiceCount=0){
+const LIMIT=minutes*60000;
 const indexes=Array.from({length:COUNT},(_,i)=>i);
 const total=indexes.reduce((sum,i)=>sum+marks(i),0);
 const time=x=>Number.isSafeInteger(x)&&x>0?x:0;
@@ -18,8 +18,9 @@ const form=s=>extraIds.indexOf(s.id)+1;
 const timed=s=>s.id.startsWith('paper-');
 const deadline=s=>timed(s)?s.startedAt+LIMIT:Infinity;
 const locked=(s,now=Date.now())=>!!s.submittedAt||now>=deadline(s);
-function cleanEntry(e){
- const row={answer:digits(e.answer),working:str(e.working,1200),flag:!!e.flag,at:time(e.at)};
+const answerFor=(i,x)=>i<choiceCount?(/^[1-5]$/.test(String(x))?String(x):''):digits(x);
+function cleanEntry(e,i){
+ const row={answer:answerFor(i,e.answer),working:str(e.working,1200),flag:!!e.flag,at:time(e.at)};
  if(e.guide){
   row.guide=Math.min(3,time(e.guide));
   if(typeof e.methodRight==='boolean')row.methodRight=e.methodRight;
@@ -43,7 +44,7 @@ function cleanRun(s){
  for(const i of indexes){
   const e=s.entries?.[i];
   if(!e||typeof e!=='object'||time(e.at)>deadline(s))continue;
-  out.entries[i]=cleanEntry(e);
+  out.entries[i]=cleanEntry(e,i);
  }
  return out;
 }
@@ -74,10 +75,10 @@ function edit(s,i,patch,now=Date.now()){
  const row=s.entries[i]||{};
  if('flag' in patch)row.flag=!!patch.flag;
  if(row.correct===undefined&&!row.revealed){
-  if('answer' in patch)row.answer=digits(patch.answer);
+  if('answer' in patch)row.answer=answerFor(i,patch.answer);
   if('working' in patch)row.working=str(patch.working,1200);
  }
- row.at=s.updatedAt=now;s.entries[i]=cleanEntry(row);
+ row.at=s.updatedAt=now;s.entries[i]=cleanEntry(row,i);
  return true;
 }
 function grade(row,q){
@@ -98,7 +99,7 @@ function retry(s,i,now=Date.now()){
 }
 function support(s,i,action,now=Date.now()){
  if(!s||timed(s)||!valid(i))return false;
- const e=s.entries[i]||cleanEntry({});
+ const e=s.entries[i]||cleanEntry({},i);
  if(action==='reveal'){
   if(!e.guide&&e.correct!==false)return false;
   e.revealed=true;
@@ -130,6 +131,9 @@ function report(s){
   attempted:COUNT-blank.length,checked:ids(e=>e.tries).length,correct:correct.length,firstCorrect:ids(e=>e.firstCorrect).length,
   marks:s.submittedAt?correct.reduce((sum,n)=>sum+marks(n-1),0):null,total,wrong,blank,flags};
 }
-root.MochiNMOS={COUNT,LIMIT,total,indexes,marks,timed,deadline,locked,start,merge,validate,edit,check,retry,submit,report,form,extraIds,support};
+return {COUNT,LIMIT,minutes,total,indexes,marks,timed,deadline,locked,start,merge,validate,edit,check,retry,submit,report,form,extraIds,support};
+}
+root.MochiNMOS=paper(35,90,i=>1+Math.floor(i/10));
+root.MochiSMO=paper(25,150,()=>1,5);
 if(typeof module!=='undefined'&&module.exports)module.exports=root.MochiNMOS;
 })(typeof window!=='undefined'?window:globalThis);

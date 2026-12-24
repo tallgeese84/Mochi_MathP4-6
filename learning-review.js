@@ -31,6 +31,10 @@ function build(state,version){
   data.nmos=root.MochiNMOS.validate(state.nmos);
   data.nmosReview={paper:'NMOS 2024',questionNumbers:'Entry indexes are zero-based; report numbers start at 1.',runs:data.nmos.runs.map(root.MochiNMOS.report)};
  }
+ if(root.MochiSMO&&state.smo){
+  data.smo=root.MochiSMO.validate(state.smo);
+  data.smoReview={paper:'SMO Junior 2026 · Round 1',questionNumbers:'Entries start at 0; reports start at 1. For Q1–5, answers 1–5 mean A–E.',runs:data.smo.runs.map(root.MochiSMO.report)};
+ }
  if(root.MochiContest&&state.contest){data.contest=root.MochiContest.exportData(state.contest);data.contestReview=root.MochiContest.report(data.contest);}
  if(root.MochiLearningGoals&&state.learningGoals){data.learningGoals=root.MochiLearningGoals.validate(state.learningGoals);data.learningGoalsReview=root.MochiLearningGoals.summary(state);}
  if(root.FamilyChinese)data.chinese=root.FamilyChinese.report();
